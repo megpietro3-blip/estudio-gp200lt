@@ -8,3 +8,4 @@ test/emu/
 test/tmp*/
 test/results/
 shots/
+mac/ref/

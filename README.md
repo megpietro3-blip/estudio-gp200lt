@@ -1,11 +1,20 @@
-# Estúdio LT
+# Estúdio GP-200 / GP-200LT
 
-Editor não oficial para a pedaleira **Valeton GP-200LT** no Windows. Um único `.exe`, sem instalação, que edita presets, importa capturas NAM e controla a cadeia paralela A/B.
+Editores não oficiais para as pedaleiras Valeton. Editam presets, importam capturas NAM e controlam a cadeia paralela A/B.
+
+| Sua pedaleira | Programa | Sistema |
+|---|---|---|
+| **GP-200LT** | Estúdio LT (`EstudioLT-1.1.exe`) | Windows |
+| **GP-200 comum** | Estúdio GP-200 (`Estudio-GP200-Mac.zip`) | Mac |
+
+Cada programa serve só para a pedaleira da sua linha. A versão Mac **não funciona na GP-200LT**.
 
 > Projeto de fã. Não tem ligação com a Valeton. Use por sua conta e risco e faça backup antes.
-> **Só para a GP-200LT.** Não use na GP-200 comum nem na GP-200 JR.
+> Nenhum dos dois serve na GP-200 JR.
 
-## O que faz
+## Windows: GP-200LT
+
+### O que faz
 
 - Edita presets ao vivo: troca modelos, gira knobs, liga e desliga blocos, muda a ordem.
 - Coloca qualquer tipo de efeito em qualquer bloco, ou deixa o bloco vazio.
@@ -18,7 +27,7 @@ Editor não oficial para a pedaleira **Valeton GP-200LT** no Windows. Um único 
 
 NAM, cadeia A/B e troca livre de tipo de bloco dependem de um firmware modificado. **Nenhum firmware é distribuído aqui**, porque ele contém código da Valeton.
 
-## Como usar
+### Como usar
 
 1. Baixe o `.exe` em *Releases*. Precisa do Windows 10 ou 11 com Edge ou Chrome.
 2. Feche o programa da Valeton e ligue a pedaleira no USB.
@@ -26,7 +35,7 @@ NAM, cadeia A/B e troca livre de tipo de bloco dependem de um firmware modificad
 
 O `.exe` não é assinado, então o Windows pode mostrar um aviso.
 
-## Compilar
+### Compilar
 
 Usa só o compilador que já vem no Windows (.NET Framework 4):
 
@@ -36,7 +45,7 @@ Usa só o compilador que já vem no Windows (.NET Framework 4):
 
 O resultado sai em `dist\EstudioLT.exe`.
 
-## Estado
+### Estado
 
 A versão 1.1 foi testada com o firmware em emulador. A cadeia A/B e os knobs novos do NAM ainda não foram confirmados numa pedaleira real.
 
@@ -44,18 +53,39 @@ A versão 1.1 foi testada com o firmware em emulador. A cadeia A/B e os knobs no
 
 Os testes em `test/` que usam o emulador precisam de um firmware, que não está incluído.
 
+## Mac: GP-200 comum
+
+Edita presets, blocos e ajustes gerais, importa NAM e IR, e faz backup dos presets. NAM, cadeia A/B e troca livre de blocos precisam do firmware [Custom 0.8.2 do Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS). No firmware original esses três não funcionam.
+
+1. Instale o Chrome, o Edge ou o Brave. O Safari não conversa com a pedaleira.
+2. Baixe `Estudio-GP200-Mac.zip` em *Releases*, abra o zip e arraste o app para Aplicativos.
+3. O app não é assinado pela Apple e o Mac vai bloquear na primeira vez. Vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+4. Feche o programa da Valeton, ligue a pedaleira no USB, clique em **Conectar**, permita o MIDI e faça um **Backup**.
+
+Se o app não abrir, use `Estudio-GP200.html` direto no Chrome, Edge ou Brave.
+
+O backup guarda só os presets: IR, NAM, SnapTone e as Scenes A-D ficam de fora. Restaurar um backup, desfazer uma gravação ou salvar em outro slot apaga as Scenes do slot gravado.
+
+**Estado:** o app abre num Mac real, mas a comunicação foi testada só com uma pedaleira simulada.
+
+Para compilar (Python 3 com Pillow), dentro de `mac/`: crie a pasta `dist` e rode `python tools/build.py`.
+
+Os testes em `mac/test/` dependem da especificação do firmware Custom, em `mac/ref/spec/`, que não está incluída. Sem ela, eles não rodam.
+
 ## Pastas
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/` | Tela e lógica (HTML, CSS, JavaScript) |
-| `host/` | Janela e servidor local do Windows (C#) |
+| `src/` | Windows: tela e lógica (HTML, CSS, JavaScript) |
+| `host/` | Windows: janela e servidor local (C#) |
 | `docs/` | Anotações do protocolo USB/MIDI |
-| `test/` | Testes |
+| `test/` | Windows: testes |
+| `mac/` | Versão Mac: código, montagem do app e testes |
 
 ## Créditos
 
 - [Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS): o mod da GP-200 (GPL-3.0) serviu de referência para o formato de NAM e a cadeia paralela.
+- [GP200_Custom_Editor](https://github.com/Goaltoday/GP200_Custom_Editor) (GPL-3.0): referência para o formato das mensagens.
 - [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler), de Steven Atkinson: formato `.nam`.
 
 "Valeton" e "GP-200LT" são marcas dos seus donos. As figuras oficiais não vêm no projeto.

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Estúdio GP-200 (não oficial)</title><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/app.css"></head>
+<body><div id="view"><div id="stage">
+<header>
+  <div class="logo"><svg viewBox="0 0 48 34"><rect x="1.5" y="1.5" width="45" height="31" rx="5"/><circle cx="12" cy="11" r="4"/><circle cx="24" cy="11" r="4"/><circle cx="36" cy="11" r="4"/><path d="M8 25h8M20 25h8M32 25h8"/></svg><div><b>ESTÚDIO GP-200</b><span>editor não oficial para a GP-200</span></div></div>
+  <button id="conn" class="conn">Conectar</button>
+  <div class="hb"><button id="b-ir">IR</button><button id="b-nam">NAM</button><button id="b-snap">SnapTone</button></div>
+  <div class="hb drum"><span>BATERIA</span><button id="d-play" title="Tocar / parar">▶</button><select id="d-pat" title="Ritmo"></select><input id="d-bpm" type="number" min="40" max="250" title="BPM"><span class="u">BPM</span><input id="d-vol" type="range" min="0" max="100" title="Volume da bateria"><output id="d-volv">0</output></div>
+  <div class="hb"><span>TAMANHO</span><select id="zoom"><option value="0">Ajustar</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.2">120%</option></select></div>
+  <div class="hb"><button id="b-glob" title="Entrada, saída, USB, MIDI, chaves e EQ global">Ajustes gerais</button><button id="b-fw" title="Verificar um arquivo de firmware">Firmware</button><button id="b-bak" title="Cópia de segurança">Backup</button><button id="b-cfg" title="Ajuda e opções">?</button></div>
+</header>
+<section id="panel">
+  <div id="art"></div>
+  <aside id="models"><select id="mtype" title="Tipo de efeito deste bloco"></select><input id="msearch" placeholder="Buscar"><div id="mlist"></div></aside>
+  <div id="patch">
+    <div class="pname"><b id="pno">--</b><input id="pnm" maxlength="16" title="Nome do preset" spellcheck="false"><button id="pprev" title="Preset anterior">◀</button><button id="pnext" title="Próximo preset">▶</button></div>
+    <div class="card"><label>Volume<input id="pvol" type="range" min="0" max="100"><output id="pvolv"></output></label><label>Pan<input id="ppan" type="range" min="-100" max="100"><output id="ppanv"></output></label><label>Tempo<input id="ptempo" type="number" min="40" max="250"><span class="u">BPM</span></label><label>Estilo<select id="pstyle" title="Categoria do preset"></select></label></div>
+    <div class="card set"><div class="hd">Ajustes do preset<button id="b-set" title="Expressão, acesso rápido e FX loop">⚙</button></div><div id="psum"></div></div>
+  </div>
+</section>
+<section id="ab" class="hidden"><div id="ab-no" class="hidden"></div><div id="ab-yes"><button id="ab-on">Ligar A/B</button><button id="ab-help" title="Como funciona">?</button><span id="ab-tip">Divide a cadeia em dois caminhos paralelos.</span>
+  <div id="ab-ctl"><span id="ab-mv"><b id="ab-bk"></b><button id="ab-l" title="Mover para a esquerda">◀</button><button data-g="0" title="Antes da divisão">Antes</button><button data-g="1">A</button><button data-g="2">B</button><button data-g="3" title="Depois da junção">Depois</button><button id="ab-r" title="Mover para a direita">▶</button></span>
+  <label title="Duplo clique: metade">Mistura<input id="ab-blend" type="range" min="0" max="100"><output id="ab-blend-v"></output></label><label>Pan A<input id="ab-panA" type="range" min="-100" max="100"><output id="ab-panA-v"></output></label><label>Pan B<input id="ab-panB" type="range" min="-100" max="100"><output id="ab-panB-v"></output></label><button id="ab-inv" title="Troca a polaridade do caminho B">Inverter B</button><label title="Direita atrasa A, esquerda atrasa B">Atraso<input id="ab-align" type="range" min="-32" max="32"><output id="ab-align-v"></output></label></div><button id="ab-w" class="hidden"></button></div></section>
+<section id="chain"></section>
+<section id="list">
+  <h3>Presets <span id="dirty"></span></h3><input id="psearch" placeholder="Buscar">
+  <div class="tools"><button id="t-save" title="Salvar na pedaleira">Salvar</button><button id="t-as" title="Salvar em outro slot">Salvar em…</button><button id="t-in" title="Abrir arquivo .prst">Abrir</button><button id="t-out" title="Guardar em arquivo .prst">Exportar</button></div>
+  <div class="tools"><button id="t-undo" title="Volta o que estava gravado antes do último salvamento">Desfazer gravação</button><button id="t-names" title="Reler os nomes">Reler</button></div>
+  <div id="plist"></div>
+  <div id="info"><h4>Informações</h4><label>Autor<input id="iauthor" maxlength="16" spellcheck="false"></label><label>Nota<textarea id="inote" maxlength="40" rows="2" spellcheck="false"></textarea></label></div>
+</section>
+<div id="status"><span id="stxt">Desconectada</span></div>
+</div></div>
+<div id="pop" class="hidden"></div><div id="ov" class="hidden"></div><div id="toast"></div>
+<!--DATA--><script src="/gp200usb.js"></script><script src="/nam_engine.js"></script><script src="/dsp_fit.js"></script><script src="/nam_a2lite.js"></script><script src="/importers.js"></script><script src="/guard.js"></script><script src="/core.js"></script><script src="/app.js"></script></body></html>

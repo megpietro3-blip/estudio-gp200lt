@@ -1,0 +1,2 @@
+const C=require('../../gp200_our_app/src/core.js'),fs=require('fs');const tpl=Uint8Array.from(Buffer.from(fs.readFileSync(__dirname+'/../../gp200_our_app/src/template.txt','utf8').trim(),'base64'));
+const d=C.fromPrst(tpl).data;console.log('lido de arquivo  ',Buffer.from(d.slice(0,8)).toString('hex'));const e=Uint8Array.from(d);e.set([0,0,4,0,1,0,5,0],0);console.log('exporta (arquivo)',Buffer.from(C.toPrst(d,tpl).slice(36,52)).toString('hex'));console.log('exporta (da pedaleira)',Buffer.from(C.toPrst(e,tpl).slice(36,52)).toString('hex'));

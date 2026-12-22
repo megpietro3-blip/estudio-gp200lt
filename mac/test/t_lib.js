@@ -1,0 +1,26 @@
+// NAM, IR, SnapTone, memoria cheia, silencio, firmware original
+const {C,U,M,t,boot,liveOf,same,done,sleep}=require('./lib.js');const X=require('../src/engine/nam_a2lite.js'),NM=X.create?X:(globalThis.REXXELNamModels||X);const fs=require('fs');
+process.on('unhandledRejection',e=>{console.log('REJEITADO',e.stack);process.exit(3);});
+const mkRec=(i,name)=>{const u=new Uint8Array(7552),d=new DataView(u.buffer);d.setUint32(0,0x314D414E,true);d.setUint32(4,i,true);d.setUint32(12,0x41324C31,true);for(let k=0;k<name.length;k++)u[16+k]=name.charCodeAt(k);for(let k=0;k<1871;k++)d.setFloat32(64+4*k,k===1870?.02:Math.sin(k*1.7+i)*.5,true);d.setUint32(8,C.G.crc32(u.subarray(64,7548)),true);return u;};
+const snapBlob=()=>U.buildSnapBlob({pre:[1,0,0,0,0],firA:[1,.5,.25],nl:[1,1,1,1],post:[1,0,0,0,0],firB:[1,.3]});
+(async()=>{let {m,cat,ped,l}=await boot();const clean=n=>{t(n+': sim sem erro',!m.bad.length,m.bad.slice(0,3));t(n+': guarda',!ped.guard.refused.length,ped.guard.refused.slice(0,3));};
+ for(const chunk of [1024,128]){({m,cat,ped,l}=await boot({chunk}));let c=await ped.namCatalog();t('32 NAM vazios '+chunk,c.length===32&&c.every(x=>!x.name));const r=mkRec(4,'Randall Teste');let w=await ped.namWrite(4,r);t('grava NAM '+chunk,w.ok&&m.bankCommits===1,w);const q=await ped.namRead(4);t('le NAM igual',Buffer.compare(Buffer.from(q.rec),Buffer.from(r))===0);c=await ped.namCatalog();t('nome no catalogo',c[4].name==='Randall Teste',c[4]);
+  const n=NM.rename(q.rec,4,'Outro Nome');w=await ped.namWrite(4,n);t('renomeia',w.ok);c=await ped.namCatalog();t('nome novo',c[4].name==='Outro Nome');
+  const sw=await ped.swap(3,11,4);t('usa NAM',sw.ok,sw);const e=await ped.namWrite(4,r).then(x=>x,e=>e);t('NAM em uso recusado',e.code==='inuse'||e.ok===false,e.message);t('nada mudou',Buffer.compare(Buffer.from(m.nam[4]),Buffer.from(n))===0);const two=await ped.swap(5,11,5);t('dois NAM recusado',!two.ok,two);clean('nam '+chunk);}
+ {const z=await boot({namFail:1});const r=mkRec(1,'Falha');const e=await z.ped.namWrite(1,r).then(x=>x,e=>e);t('NAM falha no meio',!(e.ok===true)&&z.m.nam[1].every(x=>!x)&&z.m.aborts>=1,[e.message||e,z.m.aborts]);}
+ {const z=await boot({namMute:1});const e=await z.ped.namWrite(1,mkRec(1,'Mudo')).then(x=>x,e=>e);t('NAM sem resposta do commit: um so commit',z.m.bankCommits===1,z.m.bankCommits);t('NAM mudo resolvido por leitura',e.ok===true,e.message||e);}
+ // SnapTone
+ {let b;try{b=U.snapToClo(snapBlob());}catch(e){t('blob',false,e.message);}if(b){t('formato clo',C.G.snapOk(b));const r=await ped.job(null,()=>l.snapUpload(7,'Meu Drive',b,{}));t('grava snap',m.clo[7]&&m.clo[7].name==='Meu Drive'&&Buffer.compare(Buffer.from(m.clo[7].data),Buffer.from(b))===0,r);t('snap confirmado',r.confirmed,r);const rn=await ped.job(null,()=>l.snapRename(7,'Novo'));t('renomeia snap',m.clo[7].name==='Novo'&&rn.confirmed,rn);ped.guard.permitDelete('snap',7);const dl=await ped.job(null,()=>l.snapDelete(7));t('apaga snap',!m.clo[7]&&dl.confirmed,dl);}
+  const c=await ped.job(null,()=>l.snapCatalog([0,1,2,3,4,5,6,7,8,9],{}));t('catalogo snap',c[0].name==='Clo 0'&&c[5].name==='Clo 5'&&c[1].state!==0,c);const e=await ped.job(null,()=>l.snapUpload(10,'X',b,{})).then(()=>0,e=>1);t('snap 10 recusado',e===1);}
+ // IR
+ {const ir=new Float32Array(1024).map((_,i)=>Math.exp(-i/80)*Math.sin(i));const K=Object.keys(l.constructor.prototype).concat(Object.getOwnPropertyNames(l.constructor.prototype)).filter(x=>/^ir/i.test(x));console.log(K.join());const u=new Uint8Array(ir.buffer);const r=await ped.job(null,()=>l.irUpload(12,'Mesa 4x12',u,{})).catch(e=>e);t('grava IR',m.ir[12]&&m.ir[12].name==='Mesa 4x12'&&r.confirmed,r.message||r);}clean('biblioteca');
+ // memoria cheia
+ {const z=await boot({full:2});let n=0,r;for(const k of [0,1,2,3]){r=await z.ped.swap(k,9,3);if(r.ok)n++;}t('cheio para em 2',n<=2&&!r.ok&&r.why==='mem',[n,r]);t('tela = pedaleira apos cheio',same(z.ped,liveOf(z.m)));}
+ // pulo do NONE quando indice igual
+ {const z=await boot({quirk:1});await z.ped.swap(0,2,1);const r=await z.ped.swap(0,3,1);t('indice igual outra familia',r.ok&&same(z.ped,liveOf(z.m)),r);}
+ // firmware original
+ {const z=await boot({stock:1,flags:0,peq:false});t('original conecta',z.ped.isLive&&!z.ped.mx&&!z.ped.abOk&&!z.cat.peq);const a=await z.ped.swap(3,3,5);t('original troca modelo',a.ok&&same(z.ped,liveOf(z.m)),a);const b=await z.ped.swap(3,7,2);t('original nao troca tipo',!b.ok&&b.why==='fw',b);const c=await z.ped.swap(3,3,z.cat.count(3));t('original sem vazio',!c.ok,c);t('original sem ab',!z.ped.setAB(C.abStart(z.ped.p)));const s=await z.ped.save(40);t('original salva',s.ok&&z.m.replaces===1,s);const e=await z.ped.namCatalog().then(()=>0,e=>e.code);t('original sem NAM',e==='nonam',e);t('original sem erro',!z.m.bad.length,z.m.bad);t('original guarda',!z.ped.guard.refused.length,z.ped.guard.refused);}
+ // sem confirmacao das edicoes (pedaleira calada)
+ {const z=await boot({silent:1},{confirmMs:60});const r=await z.ped.swap(2,9,1);t('calada: confere por leitura',r.ok&&same(z.ped,liveOf(z.m)),r);z.ped.setNum('pvol',30);await z.ped.idle();await z.ped.select(30);t('calada: troca de preset',z.ped.p.pc===30);t('calada sem erro',!z.m.bad.length,z.m.bad);}
+ // CAB com mapa diferente do catalogo
+ done();})().catch(e=>{console.log('ERRO',e.stack);process.exit(2);});
