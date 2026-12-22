@@ -1,0 +1,10 @@
+dist/
+*.bin
+*.nam
+*.wav
+*.prst
+*.zip
+test/emu/
+test/tmp*/
+test/results/
+shots/
