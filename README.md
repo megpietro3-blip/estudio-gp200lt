@@ -4,8 +4,10 @@ Editores não oficiais para as pedaleiras Valeton. Editam presets, importam capt
 
 | Sua pedaleira | Programa | Sistema |
 |---|---|---|
-| **GP-200LT** | Estúdio LT (`EstudioLT-1.1.exe`) | Windows |
+| **GP-200LT** | Estúdio LT (`EstudioLT-1.2.exe`) | Windows |
 | **GP-200 comum** | Estúdio GP-200 (`Estudio-GP200-Mac.zip`) | Mac |
+
+As fotos foram feitas com uma pedaleira simulada.
 
 Cada programa serve só para a pedaleira da sua linha. A versão Mac **não funciona na GP-200LT**.
 
@@ -13,6 +15,24 @@ Cada programa serve só para a pedaleira da sua linha. A versão Mac **não func
 > Nenhum dos dois serve na GP-200 JR.
 
 ## Windows: GP-200LT
+
+### Telas
+
+Tela inicial:
+
+![Tela inicial](docs/prints/lt-inicio.png)
+
+Cadeia dupla de sinal (A/B):
+
+![Cadeia dupla A/B](docs/prints/lt-ab.png)
+
+| NAM (32 slots) | SnapTone |
+|---|---|
+| ![NAM](docs/prints/lt-nam.png) | ![SnapTone](docs/prints/lt-snaptone.png) |
+
+Ajustes gerais:
+
+![Ajustes gerais](docs/prints/lt-ajustes.png)
 
 ### O que faz
 
@@ -47,15 +67,35 @@ O resultado sai em `dist\EstudioLT.exe`.
 
 ### Estado
 
-A versão 1.1 foi testada com o firmware em emulador. A cadeia A/B e os knobs novos do NAM ainda não foram confirmados numa pedaleira real.
+A versão 1.2 foi testada com o firmware em emulador. A cadeia A/B e os knobs novos do NAM ainda não foram confirmados numa pedaleira real.
 
-**Problema conhecido:** o `.prst` exportado com a pedaleira conectada sai com parte do cabeçalho errada. Este programa abre o arquivo, mas o editor oficial pode recusar.
+A 1.2 corrige o `.prst` exportado com a pedaleira conectada, que saía com parte do cabeçalho errada. O arquivo ainda não foi aberto no editor oficial para confirmar.
 
 Os testes em `test/` que usam o emulador precisam de um firmware, que não está incluído.
 
 ## Mac: GP-200 comum
 
 Edita presets, blocos e ajustes gerais, importa NAM e IR, e faz backup dos presets. NAM, cadeia A/B e troca livre de blocos precisam do firmware [Custom 0.8.2 do Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS). No firmware original esses três não funcionam.
+
+### Telas
+
+Tela inicial:
+
+![Tela inicial](docs/prints/mac-inicio.png)
+
+Cadeia dupla de sinal (A/B):
+
+![Cadeia dupla A/B](docs/prints/mac-ab.png)
+
+| NAM (32 slots) | SnapTone |
+|---|---|
+| ![NAM](docs/prints/mac-nam.png) | ![SnapTone](docs/prints/mac-snaptone.png) |
+
+Ajustes gerais:
+
+![Ajustes gerais](docs/prints/mac-ajustes.png)
+
+### Como usar
 
 1. Instale o Chrome, o Edge ou o Brave. O Safari não conversa com a pedaleira.
 2. Baixe `Estudio-GP200-Mac.zip` em *Releases*, abra o zip e arraste o app para Aplicativos.

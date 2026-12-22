@@ -1,7 +1,7 @@
 // Estudio LT (nao oficial): serve a tela embutida so em 127.0.0.1 e abre o Edge em janela de aplicativo.
 using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets; using System.Reflection;
 using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Text; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyTitle("Estudio LT (nao oficial)")] [assembly: AssemblyProduct("Estudio LT")] [assembly: AssemblyVersion("1.1.0.0")] [assembly: AssemblyDescription("Editor independente para GP-200LT")]
+[assembly: AssemblyTitle("Estudio LT (nao oficial)")] [assembly: AssemblyProduct("Estudio LT")] [assembly: AssemblyVersion("1.2.0.0")] [assembly: AssemblyDescription("Editor independente para GP-200LT")]
 static class Program {
   const string Title = "Estúdio LT (não oficial)"; static readonly int[] Ports = { 47200, 47201, 47202, 47203 };
   static readonly Dictionary<string, string> Mime = new Dictionary<string, string> { {".html","text/html; charset=utf-8"},{".js","text/javascript; charset=utf-8"},{".css","text/css; charset=utf-8"},{".json","application/json; charset=utf-8"},{".txt","text/plain"},{".png","image/png"} };

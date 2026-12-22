@@ -80,7 +80,8 @@ function fromPrst(u8){
   if(String.fromCharCode(...u8.subarray(0,4))!=='TSRP') throw new PedalError('file','não e um preset .prst da GP-200');
   const d=Uint8Array.from(u8.subarray(40,40+RD)); parseData(d); return {data:d, sumOk:((u8[0x4C6]<<8)|u8[0x4C7])===prstSum(u8)};
 }
-function toPrst(d,tpl){ const o=Uint8Array.from(tpl); o.set(d,40); if(!o[44]) o[44]=1; const c=prstSum(o); o[0x4C6]=c>>8; o[0x4C7]=c&255; return o; }
+/** 1176 bytes -> .prst. Os 8 primeiros bytes sao o cabecalho da mensagem USB; no arquivo esse lugar e de 'MRAP' + tamanho, que vem do modelo. */
+function toPrst(d,tpl){ const o=Uint8Array.from(tpl); o.set(d.subarray(8),48); const c=prstSum(o); o[0x4C6]=c>>8; o[0x4C7]=c&255; return o; }
 
 // ------------------------------------------------------------- sessao
 const H0={type:0,value:new Uint8Array(4)};
