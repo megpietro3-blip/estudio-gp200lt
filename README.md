@@ -45,7 +45,15 @@ Ajustes gerais:
 - Backup e restauração de presets, abrir e exportar `.prst`.
 - Filtro de segurança: só saem para a pedaleira as mensagens de uma lista fechada.
 
-NAM, cadeia A/B e troca livre de tipo de bloco dependem de um firmware modificado. **Nenhum firmware é distribuído aqui**, porque ele contém código da Valeton.
+NAM, cadeia A/B, 12 SnapTones de AMP e troca livre de tipo de bloco dependem do firmware completo, abaixo.
+
+### Firmware completo
+
+**[Passo a passo para instalar](docs/INSTALAR-GP-200LT.md)**
+
+Traz cadeia dupla A/B, 32 slots de NAM com seis knobs, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
+
+Em resumo: baixe o firmware oficial V1.8.0 no [site da Valeton](https://valeton.net/firmware/), solte o arquivo em `GP200LT-firmware-completo.html` e instale o `.bin` que a página gerar. O `.bin` pronto não é distribuído porque contém o firmware da Valeton.
 
 ### Como usar
 
@@ -118,12 +126,14 @@ Os testes em `mac/test/` dependem da especificação do firmware Custom, em `mac
 |---|---|
 | `src/` | Windows: tela e lógica (HTML, CSS, JavaScript) |
 | `host/` | Windows: janela e servidor local (C#) |
-| `docs/` | Anotações do protocolo USB/MIDI |
+| `firmware/` | Páginas que montam o firmware completo da GP-200LT |
+| `docs/` | Passo a passo de instalação e anotações do protocolo USB/MIDI |
 | `test/` | Windows: testes |
 | `mac/` | Versão Mac: código, montagem do app e testes |
 
 ## Créditos
 
+- **ANLX** v0.4.7: base do firmware completo da GP-200LT, usada com autorização do autor.
 - [Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS): o mod da GP-200 (GPL-3.0) serviu de referência para o formato de NAM e a cadeia paralela.
 - [GP200_Custom_Editor](https://github.com/Goaltoday/GP200_Custom_Editor) (GPL-3.0): referência para o formato das mensagens.
 - [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler), de Steven Atkinson: formato `.nam`.

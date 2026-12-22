@@ -1,0 +1,68 @@
+# Como instalar na GP-200LT
+
+Só para a **GP-200LT**. Não use na GP-200 comum nem na GP-200 JR.
+
+> **Experimental.** A cadeia A/B e os knobs novos do NAM só foram testados em emulador, não numa pedaleira real. Instale por sua conta e risco.
+
+## O que baixar
+
+| Arquivo | Onde |
+|---|---|
+| Firmware oficial **V1.8.0 da GP-200LT** | [Site da Valeton](https://valeton.net/firmware/) |
+| Programa da Valeton para a GP-200LT | [Site da Valeton](https://valeton.net/software/) |
+| `GP200LT-firmware-completo.html` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
+| `EstudioLT-1.2.exe` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
+
+Se o firmware oficial vier num `.zip`, extraia o `.bin`.
+
+## 1. Guarde o que é seu
+
+1. Ligue a pedaleira no USB e exporte seus presets pelo programa da Valeton.
+2. Confira se você tem no computador os arquivos das suas capturas SnapTone e dos seus IRs. A instalação pode apagar o que está na pedaleira.
+3. Guarde o `.bin` oficial. É com ele que você volta ao original.
+
+## 2. Monte o firmware
+
+1. Abra `GP200LT-firmware-completo.html` no Chrome ou no Edge.
+2. Solte o `.bin` oficial na página.
+3. Espere a mensagem **Pronto** e clique em **Baixar o firmware completo**.
+
+O arquivo baixado se chama `INSTALAR_GP-200LT_AB+NAM+12snap.bin`. Tudo acontece no seu computador, sem enviar nada.
+
+Já usa o ANLX v0.4.7? Pode usar `GP200LT-para-quem-ja-tem-ANLX.html` e soltar nele o `.bin` do ANLX (arquivo c3c8b324). O resultado é o mesmo.
+
+## 3. Instale na pedaleira
+
+1. Feche o Estúdio LT, se estiver aberto.
+2. Abra o programa da Valeton com a pedaleira no USB.
+3. Vá em **Firmware Update** e escolha o `INSTALAR_GP-200LT_AB+NAM+12snap.bin`.
+4. Espere terminar. **Não desligue a pedaleira nem tire o cabo.**
+5. Quando ela reiniciar, comece com o **volume baixo** e sem fone.
+
+## 4. Confira
+
+1. Veja se os presets, as capturas e os IRs continuam lá.
+2. Toque alguns presets e troque de preset pelo footswitch.
+3. As luzes dos footswitches ficam apagadas. É de propósito.
+
+## 5. Use o Estúdio LT
+
+1. Feche o programa da Valeton.
+2. Abra `EstudioLT-1.2.exe`. O Windows pode mostrar um aviso, porque o programa não é assinado.
+3. Clique em **Conectar** e faça um **Backup**. Ele guarda presets e ajustes gerais, não capturas, IRs nem NAMs.
+4. **NAM:** importe um arquivo `.nam` A2 Lite (48 kHz) num dos 32 slots. Cada preset usa um NAM. Os seis knobs em 50 dão o som da captura.
+5. **Cadeia A/B:** ligue a A/B, coloque blocos nos caminhos A e B, ajuste a mistura e salve o preset.
+
+A cadeia A/B não aparece na tela da pedaleira. Ela é controlada pelo Estúdio LT e fica salva no preset. Não edite esse preset pelo programa da Valeton, porque ele pode apagar a divisão.
+
+## Se algo der errado
+
+| Problema | O que fazer |
+|---|---|
+| A página recusa o arquivo | Baixe de novo o V1.8.0 da **GP-200LT**. Outra versão ou outro modelo não serve. |
+| A atualização não começa | Teste com o `.bin` oficial. Se ele também falhar, o problema é o programa, o driver ou o cabo. |
+| A pedaleira parou na tela de atualização | Tente instalar o `.bin` oficial. Há relatos de falha do atualizador no Windows 11, e nesse caso ajuda usar um Windows 10 ou um Mac. |
+| O som falha, estala ou trava | Volte ao original. |
+| O Estúdio LT não conecta | Feche o programa da Valeton e clique em **Conectar** de novo. |
+
+**Para voltar ao original:** instale o `.bin` oficial V1.8.0 pelo mesmo caminho do passo 3. Os NAMs, a cadeia A/B e os SnapTones extras deixam de funcionar.
