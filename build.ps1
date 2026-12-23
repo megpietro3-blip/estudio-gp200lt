@@ -1,6 +1,6 @@
 # Gera dist\EstudioLT.exe (GP-200LT) e dist\EstudioGP200.exe (GP-200 comum). Usa so o compilador que ja vem no Windows (.NET Framework 4).
 $ErrorActionPreference='Stop'; $r=$PSScriptRoot; $csc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"; New-Item -ItemType Directory -Force "$r\dist" | Out-Null
-$base=@('index.html','app.css','app.js','guard.js','core.js','catalog.json','drums.json','engine\gp200usb.js','engine\nam_engine.js','engine\dsp_fit.js','engine\nam_a2lite.js','engine\importers.js')
+$base=@('index.html','app.css','app.js','guard.js','core.js','catalog.json','drums.json','engine\gp200usb.js','engine\nam_engine.js','engine\dsp_fit.js','engine\nam_a2lite.js','engine\importers.js','engine\desenhos.js')
 function New-App($exe,$src,$files,$def){
   $a=@('/nologo','/target:winexe','/optimize+','/codepage:65001',"/out:$r\dist\$exe","/win32icon:$r\host\icon.ico",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll',"/resource:$r\host\icon.png,icon.png"); if($def){ $a+="/define:$def" }
   foreach($x in $files){ $a+="/resource:$r\$src\$x,$(Split-Path $x -Leaf)" }

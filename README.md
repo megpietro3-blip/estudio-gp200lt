@@ -6,8 +6,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.0.exe` | `GP-200-Mac-2.0.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.0.exe` | `GP-200LT-Mac-2.0.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.1.exe` | `GP-200-Mac-2.1.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.1.exe` | `GP-200LT-Mac-2.1.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -47,13 +47,13 @@ O firmware da GP-200LT traz cadeia A/B, 32 slots de NAM com seis knobs calibrado
 2. Feche o programa da Valeton e ligue a pedaleira no USB.
 3. Abra o `.exe`, clique em **Conectar** e faça um **Backup**.
 
-O `.exe` não é assinado, então o Windows pode mostrar um aviso.
+O `.exe` não é assinado, então o Windows pode mostrar um aviso. [Veja o que fazer](#pode-conter-malware-o-que-fazer).
 
 ### Mac
 
 1. Instale o Chrome, o Edge ou o Brave. O Safari não conversa com a pedaleira.
 2. Abra o `.zip` e arraste o app para Aplicativos.
-3. O app não é assinado pela Apple e o Mac vai bloquear na primeira vez. Vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+3. O app não é assinado pela Apple e o Mac vai bloquear na primeira vez. [Veja o que fazer](#pode-conter-malware-o-que-fazer).
 4. Feche o programa da Valeton, ligue a pedaleira no USB, clique em **Conectar**, permita o MIDI e faça um **Backup**.
 
 Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no mesmo `.zip`, no Chrome, Edge ou Brave.
@@ -63,6 +63,31 @@ Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no 
 Presets, e na GP-200LT também os ajustes gerais. IR, NAM e SnapTone ficam de fora.
 
 Na **GP-200 comum**, as Scenes A-D também ficam de fora. Restaurar um backup, desfazer uma gravação ou salvar em outro slot apaga as Scenes do slot gravado.
+
+## "Pode conter malware": o que fazer
+
+Esse aviso aparece porque o programa não é assinado: a assinatura da Apple e a da Microsoft são pagas, e este é um projeto gratuito de fã. Ele não quer dizer que um vírus foi encontrado, só que a Apple ou a Microsoft não conhecem o programa. O código está todo aberto aqui, para quem quiser conferir. Baixe **somente desta página**.
+
+### No Mac
+
+A mensagem diz que o app **não foi aberto** e que a Apple não pôde verificar se ele contém malware.
+
+1. Clique em **OK** ou **Concluído**. **Não** clique em "Mover para o Lixo".
+2. Abra o menu **Apple** (a maçã no canto da tela) e entre em **Ajustes do Sistema**.
+3. Clique em **Privacidade e Segurança** e role até a parte **Segurança**.
+4. Ao lado do nome do app, clique em **Abrir Mesmo Assim**.
+5. Digite a senha do seu Mac ou use o Touch ID e confirme em **Abrir Mesmo Assim**.
+
+Só é preciso fazer isso na primeira vez. O botão some cerca de uma hora depois da tentativa: se ele não estiver lá, tente abrir o app de novo e volte aos Ajustes.
+
+### No Windows
+
+Se aparecer a tela azul **"O Windows protegeu o computador"**:
+
+1. Clique em **Mais informações**.
+2. Clique em **Executar assim mesmo**.
+
+Se o navegador segurar o download, abra a lista de downloads e escolha **Manter**. Se o antivírus apontar um vírus pelo nome, não force: abra uma issue e conte qual foi.
 
 ## Telas
 
@@ -147,4 +172,8 @@ Os testes que usam o emulador precisam de um firmware, e os de `gp200/test/` pre
 - [GP200_Custom_Editor](https://github.com/Goaltoday/GP200_Custom_Editor) (GPL-3.0): referência para o formato das mensagens.
 - [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler), de Steven Atkinson: formato `.nam`.
 
-"Valeton", "GP-200" e "GP-200LT" são marcas dos seus donos. As figuras oficiais não vêm no projeto.
+- Outros componentes, licenças e origens: [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Projeto de fã, gratuito e não oficial, sem ligação com a Valeton. "Valeton", "GP-200" e "GP-200LT" são marcas dos seus donos e aparecem só para dizer com qual aparelho o programa funciona. Os desenhos da tela são nossos; as figuras oficiais e o firmware oficial não vêm no projeto.
+
+Se você é titular de algum direito e quer que algo seja corrigido, creditado ou retirado, [abra uma issue](https://github.com/megpietro3-blip/estudio-gp200lt/issues). Eu respondo e ajusto.

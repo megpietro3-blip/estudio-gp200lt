@@ -1,7 +1,7 @@
 // Estudio LT e Estudio GP-200 (nao oficiais): o mesmo programa, compilado com ou sem GP200. Serve a tela embutida so em 127.0.0.1 e abre o Edge em janela de aplicativo.
 using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets; using System.Reflection;
 using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Text; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
 #if GP200
 [assembly: AssemblyTitle("Estudio GP-200 (nao oficial)")] [assembly: AssemblyProduct("Estudio GP-200")] [assembly: AssemblyDescription("Editor independente para a GP-200")]
 #else
@@ -71,7 +71,7 @@ static class Program {
   static string FindBrowser() { foreach (string n in new[] { "msedge.exe", "chrome.exe" }) { foreach (var r in new[] { Registry.LocalMachine, Registry.CurrentUser }) try { using (var k = r.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\" + n)) { string p = k == null ? null : k.GetValue(null) as string; if (p != null && File.Exists(p.Trim('"'))) return p.Trim('"'); } } catch { }
       foreach (var f in new[] { Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.LocalApplicationData }) { string p = Path.Combine(Environment.GetFolderPath(f), n[0] == 'm' ? @"Microsoft\Edge\Application\msedge.exe" : @"Google\Chrome\Application\chrome.exe"); if (File.Exists(p)) return p; } } return null; }
   static bool OpenEdge() { string b = FindBrowser(); if (b == null) return false;
-    edge = Process.Start(new ProcessStartInfo(b, "--app=http://" + host + "/ --user-data-dir=\"" + Path.Combine(data, "janela") + "\" --window-size=1750,940 --no-first-run --no-default-browser-check --disable-background-mode --disable-sync --disable-extensions") { UseShellExecute = false }); return edge != null; }
+    edge = Process.Start(new ProcessStartInfo(b, "--app=http://" + host + "/ --user-data-dir=\"" + Path.Combine(data, "janela") + "\" --window-size=1750,940 --no-first-run --no-default-browser-check --disable-background-mode --disable-sync --disable-extensions --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows") { UseShellExecute = false }); return edge != null; }
   static void Front() { try { if (edge == null) return; if (edge.HasExited) { if (Volatile.Read(ref live) == 0) OpenEdge(); return; } edge.Refresh(); IntPtr h = edge.MainWindowHandle; if (h != IntPtr.Zero) { if (IsIconic(h)) ShowWindow(h, 9); SetForegroundWindow(h); } } catch { } }
 
   // ---- HTTP
@@ -99,5 +99,5 @@ static class Program {
   }
   static string Js(string t) { var o = new StringBuilder("\""); foreach (char c in t) { if (c == '"' || c == '\\' || c < 32 || c > 126) o.AppendFormat("\\u{0:x4}", (int)c); else o.Append(c); } return o + "\""; }
   static void Send(Stream s, int code, string mime, byte[] b) { b = b ?? new byte[0]; string st = code == 200 ? "OK" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : "Error";
-    byte[] h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " " + st + "\r\nContent-Type: " + (mime ?? "text/plain") + "\r\nContent-Length: " + b.Length + "\r\nCache-Control: " + (mime == "image/png" ? "private, max-age=3600" : "no-store") + "\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\nPermissions-Policy: midi=(self)\r\nConnection: close\r\n\r\n"); s.Write(h, 0, h.Length); s.Write(b, 0, b.Length); s.Flush(); }
+    byte[] h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " " + st + "\r\nContent-Type: " + (mime ?? "text/plain") + "\r\nContent-Length: " + b.Length + "\r\nCache-Control: " + (mime == "image/png" ? "private, max-age=3600" : "no-store") + "\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Security-Policy: default-src 'self'; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\nPermissions-Policy: midi=(self)\r\nConnection: close\r\n\r\n"); s.Write(h, 0, h.Length); s.Write(b, 0, b.Length); s.Flush(); }
 }

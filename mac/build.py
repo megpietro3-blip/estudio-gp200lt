@@ -1,7 +1,7 @@
 # para cada pedaleira: junta tudo em um HTML so e monta o .app dentro de um zip com permissao de execucao.  uso: python mac/build.py
 import json,os,re,base64,zipfile,io,plistlib,hashlib,sys,time
 from PIL import Image
-VER='2.0'; os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs('dist',exist_ok=True); rd=lambda p:open(p,encoding='utf8').read()
+VER='2.1'; os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs('dist',exist_ok=True); rd=lambda p:open(p,encoding='utf8').read()
 def build(LT,S,NAME,ASCII,FILE,ZIP,BID,EXE):
     h=rd(S+'index.html'); safe=lambda s:s.replace('</script','<\\/script').replace('<!--','<\\!--')
     css=rd(S+'app.css'); icon=open('mac/pkg/icon.png','rb').read()

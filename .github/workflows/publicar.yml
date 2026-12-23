@@ -1,0 +1,38 @@
+# Ao receber uma etiqueta v*, monta os 4 programas e cria o post com os arquivos.
+name: Publicar versão
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: windows-latest
+    steps:
+      # sem isto o Windows troca os finais de linha e o abridor do Mac deixa de funcionar
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Montar os 4 programas
+        shell: powershell
+        run: |
+          ./build.ps1
+          if (Select-String -Path mac/pkg/launcher.sh -Pattern "`r" -Quiet) { throw 'launcher.sh com CRLF' }
+          python -m pip install --quiet pillow
+          python mac/build.py
+          if ($LASTEXITCODE) { throw 'mac/build.py falhou' }
+          $v = $env:GITHUB_REF_NAME.TrimStart('v'); New-Item -ItemType Directory saida | Out-Null
+          Copy-Item dist/EstudioGP200.exe "saida/GP-200-Windows-$v.exe"
+          Copy-Item dist/EstudioLT.exe "saida/GP-200LT-Windows-$v.exe"
+          Copy-Item dist/Estudio-GP200-Mac.zip "saida/GP-200-Mac-$v.zip"
+          Copy-Item dist/Estudio-LT-Mac.zip "saida/GP-200LT-Mac-$v.zip"
+          Copy-Item firmware/GP200LT-firmware-completo.html saida/
+          if ((Get-ChildItem saida -File | Where-Object Length -gt 100kb).Count -ne 5) { throw 'faltou arquivo' }
+          Get-FileHash saida/* | Format-Table Hash, Path -Wrap
+      - name: Criar o post
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = $env:GITHUB_REF_NAME; $f = Get-ChildItem saida -File | ForEach-Object FullName
+          gh release create $v @f --verify-tag --latest --title "Estúdio GP-200 e GP-200LT $($v.TrimStart('v')) (Windows e Mac)" --notes-file "docs/versoes/$v.md"
+          if ($LASTEXITCODE) { throw 'gh release falhou' }

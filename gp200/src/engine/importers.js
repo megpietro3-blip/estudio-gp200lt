@@ -42,7 +42,8 @@ function irFromWav(buf){
   const info=`${w.rate} Hz · ${w.flt?'float 32':w.bits+' bits'} · ${w.ch===2?'estéreo (usa o canal esquerdo)':'mono'} · ${ms<10?ms.toFixed(1):Math.round(ms)} ms`+(w.rate!==44100?' · <b>convertido para 44,1 kHz</b>':'')+(n>=1024&&ms>23.3?' · <b>a GP-200 usa só os primeiros 23 ms</b>':'')+(peak===0?' · <b>silencioso!</b>':'');
   return {samples:out, n, peak, info};
 }
-function namShort(s){ const w=irAsciiLong(s).split(' ').filter(Boolean); while(w.length&&w.join(' ').length>15){ let k=0; w.forEach((x,i)=>{ if(x.length>=w[k].length) k=i; }); if(w[k].length>2) w[k]=w[k].slice(0,-1); else w.splice(Math.floor(w.length/2),1); } return w.join(' '); }
+/** Nome de ate 15 letras. O fim do nome do arquivo e o que distingue as capturas de um pacote, entao ele fica; do comeco sobra a primeira palavra abreviada, se couber. */
+function namShort(s){ let w=irAsciiLong(String(s||'').replace(/^\s*\[[^\]]*\]/,'').replace(/[_.]+/g,' ')).split(' ').filter(x=>/[A-Za-z0-9]/.test(x)); while(w.length>1&&/^(DI|X*S|X*L|nano|lite|standard)$/i.test(w[w.length-1])&&w.join(' ').length>15) w.pop(); if(w.join(' ').length<=15) return w.join(' '); const t=[w.pop().slice(0,15)]; while(w.length>1&&(w[w.length-1]+' '+t.join(' ')).length<=15) t.unshift(w.pop()); const z=14-t.join(' ').length; return (w.length&&z>=2?w[0].slice(0,z)+' ':'')+t.join(' '); }
 const irAsciiLong=s=>String(s||'').normalize('NFD').replace(/[^A-Za-z0-9 _-]/g,c=>/[\u0300-\u036f]/.test(c)?'':' ').replace(/\s+/g,' ').trim();
 const namAscii=s=>irAscii(s).replace(/[^A-Za-z0-9 _-]/g,' ').replace(/\s+/g,' ').trim().slice(0,15).trim();
 function namPick(text,fileName){
@@ -50,6 +51,7 @@ function namPick(text,fileName){
   if(!j||typeof j!=='object'||!j.architecture) throw new Error('não parece um .nam (falta "architecture")');
   let v; try{ v=REXXELNamModels.validate(j); }catch(e){
     const subs=j.config&&Array.isArray(j.config.submodels)?j.config.submodels:null, n=Array.isArray(j.weights)?j.weights.length:0, lite=m=>!!m&&Array.isArray(m.weights)&&m.weights.length===1871;
+    const sm=subs&&subs.map(x=>x&&x.model).find(lite), sr=+((sm&&sm.sample_rate)||j.sample_rate||0); if(sr&&sr!==48000) throw new Error('esta captura foi feita em '+sr+' Hz; a pedaleira só roda capturas de 48000 Hz (48 kHz)');
     if(j.architecture==='SlimmableContainer') throw new Error(subs&&subs.some(s=>s&&lite(s.model))?'o submodelo Lite deste arquivo está corrompido ou não é A2 Lite de 48 kHz':'este .nam não traz o submodelo A2 Lite. Baixe a versão A2 (com Lite) da captura');
     if(j.architecture!=='WaveNet') throw new Error('arquitetura '+j.architecture+' não roda na pedaleira; é preciso WaveNet A2 Lite');
     throw new Error('este .nam não é A2 Lite ('+(n||'?')+' pesos'+(j.sample_rate?', '+j.sample_rate+' Hz':'')+'); a pedaleira só roda A2 Lite: 1.871 pesos, 48 kHz');

@@ -308,7 +308,8 @@ function abStart(p){ const a=p.chain.indexOf(3), c=p.chain.indexOf(CAB), e=(c>a?
 const abGain=s=>{ const t=s.blend/200, q=t*t*(3-2*t); return [Math.sqrt(1-q),Math.sqrt(q)]; };
 /** Avisos do protocolo. g: ajustes globais lidos, ou null. */
 function abWarn(p,s,cat,g){ const W=[]; if(!s) return W; const L=abLanes(p,s), sig=l=>JSON.stringify(l.filter(k=>{ const d=cat.dec(k,p.blocks[k].id); return p.blocks[k].on&&d&&!d.none; }).map(k=>{ const d=cat.dec(k,p.blocks[k].id), m=cat.model(d.f,d.i); return [d.f,d.i,m?m.p.map(q=>+fin(p.blocks[k].fl[q.s],0).toFixed(3)):0]; }));
-  if(sig(L[1])===sig(L[2])&&s.blend>0&&s.blend<200) W.push(s.invert&&s.blend===100&&!s.align&&s.panA===s.panB?'A e B estão iguais e B está invertido: os dois se cancelam e o som some.':'A e B estão iguais: na metade da mistura o som fica 3 dB mais alto.');
+  if(sig(L[1])===sig(L[2])&&s.blend>0&&s.blend<200) W.push(s.invert?(s.blend===100&&!s.align&&s.panA===s.panB?'A e B estão iguais e B está invertido: os dois se cancelam e o som some.':'A e B estão iguais e B está invertido: um anula parte do outro e o som fica fraco.'):'A e B estão iguais: na metade da mistura o som fica 3 dB mais alto.');
+  const nam=l=>l.some(k=>{ const d=cat.dec(k,p.blocks[k].id); return p.blocks[k].on&&d&&!d.none&&d.f===NAM; }); if(nam(L[1])!==nam(L[2])&&s.blend>0&&s.blend<200&&s.panA===s.panB) W.push('Só um caminho tem NAM. Ele atrasa o som mais do que o controle Atraso alcança, e a soma pode ficar oca. Se isso acontecer, abra o Pan A e o Pan B para lados opostos.');
   if(p.chain.indexOf(10)<s.end) W.push('O bloco VOL está antes da junção. Coloque-o depois dela para controlar o som todo.');
   if(g&&!!g.g[3]!==!!g.g[4]) W.push('“Sem CAB” está ligado em uma saída só: na outra, o CAB age depois da cadeia inteira, sobre a mistura.');
   return W; }

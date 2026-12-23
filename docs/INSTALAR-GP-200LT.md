@@ -11,7 +11,7 @@ Só para a **GP-200LT**, no Windows ou no Mac. Não use na GP-200 comum nem na G
 | Firmware oficial da Valeton para a GP-200LT, **versão 1.8.0** (só essa serve) | [Site da Valeton](https://valeton.net/firmware/) |
 | Programa da Valeton para a GP-200LT | [Site da Valeton](https://valeton.net/software/) |
 | `GP200LT-firmware-completo.html` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
-| `GP-200LT-Windows-2.0.exe` ou `GP-200LT-Mac-2.0.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
+| `GP-200LT-Windows-2.1.exe` ou `GP-200LT-Mac-2.1.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
 
 Se o firmware oficial vier num `.zip`, extraia o `.bin`.
 
@@ -48,7 +48,7 @@ Já usa o ANLX v0.4.7? Pode usar [`GP200LT-para-quem-ja-tem-ANLX.html`](../firmw
 ## 5. Use o Estúdio LT
 
 1. Feche o programa da Valeton.
-2. **Windows:** abra `GP-200LT-Windows-2.0.exe`. Pode aparecer um aviso, porque o programa não é assinado.
+2. **Windows:** abra `GP-200LT-Windows-2.1.exe`. Pode aparecer um aviso, porque o programa não é assinado.
    **Mac:** instale o Chrome, o Edge ou o Brave, abra o `.zip` e arraste o app para Aplicativos. Se o Mac bloquear, vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 3. Clique em **Conectar** e faça um **Backup**. Ele guarda presets e ajustes gerais, não capturas, IRs nem NAMs.
 4. **NAM:** importe um arquivo `.nam` A2 Lite (48 kHz) num dos 32 slots. Cada preset usa um NAM. Os seis knobs em 50 dão o som da captura.
