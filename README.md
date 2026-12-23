@@ -35,6 +35,8 @@ NAM, cadeia A/B e troca livre de tipo de bloco **precisam de um firmware modific
 | **GP-200LT** | O nosso, montado no seu computador a partir do **1.8.0 oficial da Valeton**. [Passo a passo](docs/INSTALAR-GP-200LT.md) |
 | **GP-200** (comum) | [Custom 0.8.2 do Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS). Não temos um firmware próprio para ela. |
 
+**GP-200 comum:** antes de instalar, exporte os seus presets pelo programa da Valeton. Siga as instruções do Goaltoday para instalar e para voltar ao original. Depois abra o nosso programa, clique em **Conectar** e faça um **Backup**.
+
 **GP-200LT, em resumo:** baixe o firmware oficial **versão 1.8.0** no [site da Valeton](https://valeton.net/firmware/), solte o arquivo em `GP200LT-firmware-completo.html` e instale o `.bin` que a página gerar. Nenhuma outra versão serve. O `.bin` pronto não é distribuído.
 
 O firmware da GP-200LT traz cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.

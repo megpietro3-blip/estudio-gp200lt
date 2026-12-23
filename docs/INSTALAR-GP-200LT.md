@@ -48,9 +48,9 @@ Já usa o ANLX v0.4.7? Pode usar [`GP200LT-para-quem-ja-tem-ANLX.html`](../firmw
 ## 5. Use o Estúdio LT
 
 1. Feche o programa da Valeton.
-2. **Windows:** abra `GP-200LT-Windows-2.1.exe`. Pode aparecer um aviso, porque o programa não é assinado.
-   **Mac:** instale o Chrome, o Edge ou o Brave, abra o `.zip` e arraste o app para Aplicativos. Se o Mac bloquear, vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
-3. Clique em **Conectar** e faça um **Backup**. Ele guarda presets e ajustes gerais, não capturas, IRs nem NAMs.
+2. **Windows:** abra `GP-200LT-Windows-2.1.exe`. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
+   **Mac:** instale o Chrome, o Edge ou o Brave, abra o `.zip` e arraste o app para Aplicativos. Se o Mac bloquear, clique em **OK** ou **Concluído** (não mova para o Lixo), vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. [Mais detalhes](../README.md#pode-conter-malware-o-que-fazer).
+3. Clique em **Conectar** (no Mac, permita o MIDI quando o navegador pedir) e faça um **Backup**. Ele guarda presets e ajustes gerais, não capturas, IRs nem NAMs.
 4. **NAM:** importe um arquivo `.nam` A2 Lite (48 kHz) num dos 32 slots. Cada preset usa um NAM. Os seis knobs em 50 dão o som da captura.
 5. **Cadeia A/B:** ligue a A/B, coloque blocos nos caminhos A e B, ajuste a mistura e salve o preset.
 

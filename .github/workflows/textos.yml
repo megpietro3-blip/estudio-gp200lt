@@ -1,0 +1,20 @@
+# Quando o texto de uma versao muda no main, atualiza a descricao do post que ja existe.
+name: Atualizar textos
+on:
+  push:
+    branches: [main]
+    paths: ['docs/versoes/**']
+permissions:
+  contents: write
+jobs:
+  textos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in docs/versoes/v*.md; do
+            v=$(basename "$f" .md)
+            if gh release view "$v" >/dev/null 2>&1; then gh release edit "$v" --notes-file "$f"; fi
+          done
