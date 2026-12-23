@@ -87,6 +87,10 @@ function toPrst(d,tpl){ const o=Uint8Array.from(tpl); o.set(d.subarray(8),48); c
 const H0={type:0,value:new Uint8Array(4)};
 const f32=x=>[...new Uint8Array(new Float32Array([x]).buffer)];
 const T_CONF=0x16,T_PAR=5,T_SET=6,T_CHAIN=8,T_EXP=0x0C,T_CTRL=0x0F,T_QUICK=0x10,T_BYP=0x15,T_CMD=0x1008,T_WACK=0x2010;
+/** Saida MIDI da GP-200LT. A GP-200 comum e a JR falam outro dialeto: nunca escolher a porta delas. */
+function findLT(acc){ const O=[]; acc.outputs.forEach(p=>{ if(p.state!=='disconnected') O.push(p); }); const L=O.filter(p=>/gp-?200[\s_-]*lt/i.test(p.name||'')), o=L.find(p=>!/subdevice/i.test(p.name))||L[0];
+  if(!o){ if(O.some(p=>/gp-?200/i.test(p.name||''))) throw new PedalError('model','esta pedaleira é uma GP-200 comum ou JR. Este programa é só para a GP-200LT'); throw new PedalError('noport','não encontrei a GP-200LT. Confira o cabo USB e se ela está ligada'); } return o.id; }
+
 /** Eventos: on('change'), on('state'), on('log',txt), on('note',{kind,...}) */
 class Pedal{
   constructor(cat,o={}){ this.cat=cat; this.o=o; this.sleep=o.sleep||sleep; this.gap=o.gap===undefined?30:o.gap; this.confirmMs=o.confirmMs||1500; this.L={};
@@ -316,5 +320,5 @@ function clean(x){ const d=Uint8Array.from(x), v=new DataView(d.buffer); for(let
 function frames(cmd,p){ const fr=[]; for(let off=0;off<p.length;off+=183){ const c=Math.min(183,p.length-off), f=new Uint8Array(14+2*c); f[0]=0xF0; f.set(U.NUX_ID,1); f[8]=cmd; f[9]=p.length&127; f[10]=p.length>>7; f[11]=off&127; f[12]=off>>7; for(let i=0;i<c;i++){ f[13+2*i]=p[off+i]>>4; f[14+2*i]=p[off+i]&15; } f[f.length-1]=0xF7; fr.push(f); } return fr; }
 function effMsg(k,id){ const n=[]; for(let i=0;i<4;i++){ const b=(id>>>(8*i))&255; n.push(b>>4,b&15); }
   return Uint8Array.from([0xF0,0x21,0x25,0x7E,0x47,0x50,0x2D,0x32,0x12,0x14,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,1,6,0,0,0,8,0,0,0,k&15,0,0,7,6,0,2,...n,0xF7]); }
-return {G,abGet,abPut,abOk,abLanes,abMove,abStart,abGain,abWarn,clean,unknowns,DIVS,eff,MODS,NB,CAB,NAM,RD,PR,Catalog,Pedal,PedalError,parseData,buildData,fromPrst,toPrst,prstSum,ascii,legal,isPerm,frames,effMsg,clamp};
+return {G,abGet,abPut,abOk,abLanes,abMove,abStart,abGain,abWarn,clean,unknowns,DIVS,eff,MODS,NB,CAB,NAM,RD,PR,Catalog,Pedal,PedalError,parseData,buildData,fromPrst,toPrst,prstSum,ascii,legal,isPerm,frames,effMsg,clamp,findLT};
 });

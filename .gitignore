@@ -8,4 +8,5 @@ test/emu/
 test/tmp*/
 test/results/
 shots/
-mac/ref/
+gp200/ref/
+gp200/test/shots/

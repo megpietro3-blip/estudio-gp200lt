@@ -13,5 +13,5 @@ function run(n,x){ const P=RF-1, N=x.length+P, z3=()=>[0,1,2].map(()=>new Float3
   const y=new Float32Array(x.length); for(let c=0;c<3;c++) for(let t=0;t<16;t++){ const w=n.h[c*16+t]*n.s, s=15-t, h=H[c]; for(let i=0;i<y.length;i++) y[i]+=w*h[i+P-s]; } const o=n.hb*n.s; for(let i=0;i<y.length;i++) y[i]+=o; return y; }
 const calib=(w,KN,tick)=>{ const n=parse(w), c=KN.calibrate(x=>run(n,x),{tick}); return {ceil:c.ceil,voice:c.voice,drive:Array.from(c.drive),makeup:Array.from(c.makeup)}; };
 if(typeof module!=='undefined'&&module.exports) module.exports={parse,run,calib,RF};
-else if(typeof importScripts==='function'){ importScripts('/kmodel.js'); root.onmessage=e=>{ try{ const cal=calib(e.data,root.KnobsV2,f=>root.postMessage({f})); root.postMessage({cal}); }catch(x){ root.postMessage({err:x.message}); } }; }
+else if(typeof importScripts==='function'){ if(!root.KnobsV2) importScripts('/kmodel.js'); root.onmessage=e=>{ try{ const cal=calib(e.data,root.KnobsV2,f=>root.postMessage({f})); root.postMessage({cal}); }catch(x){ root.postMessage({err:x.message}); } }; }
 })(typeof self!=='undefined'?self:this);

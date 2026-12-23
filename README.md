@@ -1,22 +1,74 @@
 # Estúdio GP-200 / GP-200LT
 
-Editores não oficiais para as pedaleiras Valeton. Editam presets, importam capturas NAM e controlam a cadeia paralela A/B.
+Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac. Editam presets, importam capturas NAM e controlam a cadeia paralela A/B.
 
-| Sua pedaleira | Programa | Sistema |
+## Baixe o seu
+
+| Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200LT** | Estúdio LT (`EstudioLT-1.2.exe`) | Windows |
-| **GP-200 comum** | Estúdio GP-200 (`Estudio-GP200-Mac.zip`) | Mac |
+| **GP-200** (comum) | `GP-200-Windows-2.0.exe` | `GP-200-Mac-2.0.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.0.exe` | `GP-200LT-Mac-2.0.zip` |
+
+Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
+
+Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na GP-200 JR.
+
+> Projeto de fã. Não tem ligação com a Valeton. Use por sua conta e risco e faça backup antes.
+
+## O que faz
+
+- Edita presets ao vivo: troca modelos, gira knobs, liga e desliga blocos, muda a ordem.
+- Coloca qualquer tipo de efeito em qualquer bloco, ou deixa o bloco vazio.
+- **Cadeia A/B**: dois caminhos paralelos com mistura, pan, polaridade e atraso.
+- **NAM**: importa arquivos `.nam` A2 Lite (48 kHz, 1.871 pesos) em 32 slots.
+- Importa IR `.wav` e capturas SnapTone.
+- Ajustes gerais: entrada e saída, USB, MIDI, EQ global, chaves e pedais externos.
+- Backup e restauração de presets, abrir e exportar `.prst`.
+- Filtro de segurança: só saem para a pedaleira as mensagens de uma lista fechada.
+
+NAM, cadeia A/B e troca livre de tipo de bloco **precisam de um firmware modificado**. No original eles não funcionam.
+
+## Firmware
+
+| Pedaleira | Firmware |
+|---|---|
+| **GP-200LT** | O nosso, montado no seu computador a partir do **1.8.0 oficial da Valeton**. [Passo a passo](docs/INSTALAR-GP-200LT.md) |
+| **GP-200** (comum) | [Custom 0.8.2 do Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS). Não temos um firmware próprio para ela. |
+
+**GP-200LT, em resumo:** baixe o firmware oficial **versão 1.8.0** no [site da Valeton](https://valeton.net/firmware/), solte o arquivo em `GP200LT-firmware-completo.html` e instale o `.bin` que a página gerar. Nenhuma outra versão serve. O `.bin` pronto não é distribuído.
+
+O firmware da GP-200LT traz cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
+
+## Como usar
+
+### Windows
+
+1. Use o Windows 10 ou 11 com Edge ou Chrome.
+2. Feche o programa da Valeton e ligue a pedaleira no USB.
+3. Abra o `.exe`, clique em **Conectar** e faça um **Backup**.
+
+O `.exe` não é assinado, então o Windows pode mostrar um aviso.
+
+### Mac
+
+1. Instale o Chrome, o Edge ou o Brave. O Safari não conversa com a pedaleira.
+2. Abra o `.zip` e arraste o app para Aplicativos.
+3. O app não é assinado pela Apple e o Mac vai bloquear na primeira vez. Vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+4. Feche o programa da Valeton, ligue a pedaleira no USB, clique em **Conectar**, permita o MIDI e faça um **Backup**.
+
+Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no mesmo `.zip`, no Chrome, Edge ou Brave.
+
+### O que o backup guarda
+
+Presets, e na GP-200LT também os ajustes gerais. IR, NAM e SnapTone ficam de fora.
+
+Na **GP-200 comum**, as Scenes A-D também ficam de fora. Restaurar um backup, desfazer uma gravação ou salvar em outro slot apaga as Scenes do slot gravado.
+
+## Telas
 
 As fotos foram feitas com uma pedaleira simulada.
 
-Cada programa serve só para a pedaleira da sua linha. A versão Mac **não funciona na GP-200LT**.
-
-> Projeto de fã. Não tem ligação com a Valeton. Use por sua conta e risco e faça backup antes.
-> Nenhum dos dois serve na GP-200 JR.
-
-## Windows: GP-200LT
-
-### Telas
+### GP-200LT
 
 Tela inicial:
 
@@ -34,102 +86,59 @@ Ajustes gerais:
 
 ![Ajustes gerais](docs/prints/lt-ajustes.png)
 
-### O que faz
+### GP-200 comum
 
-- Edita presets ao vivo: troca modelos, gira knobs, liga e desliga blocos, muda a ordem.
-- Coloca qualquer tipo de efeito em qualquer bloco, ou deixa o bloco vazio.
-- **Cadeia A/B**: dois caminhos paralelos com mistura, pan, polaridade e atraso.
-- **NAM**: importa arquivos `.nam` A2 Lite (48 kHz, 1.871 pesos) em 32 slots, com seis knobs calibrados pela própria captura.
-- Importa IR `.wav` e capturas SnapTone.
-- Ajustes gerais: entrada e saída, USB, MIDI, EQ global, chaves e pedais externos.
-- Backup e restauração de presets, abrir e exportar `.prst`.
-- Filtro de segurança: só saem para a pedaleira as mensagens de uma lista fechada.
+Tela inicial:
 
-NAM, cadeia A/B, 12 SnapTones de AMP e troca livre de tipo de bloco dependem do firmware completo, abaixo.
+![Tela inicial](docs/prints/gp200-inicio.png)
 
-### Firmware completo
+Cadeia dupla de sinal (A/B):
 
-**[Passo a passo para instalar](docs/INSTALAR-GP-200LT.md)**
+![Cadeia dupla A/B](docs/prints/gp200-ab.png)
 
-Traz cadeia dupla A/B, 32 slots de NAM com seis knobs, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
+| NAM (32 slots) | SnapTone |
+|---|---|
+| ![NAM](docs/prints/gp200-nam.png) | ![SnapTone](docs/prints/gp200-snaptone.png) |
 
-Em resumo: baixe o firmware oficial V1.8.0 no [site da Valeton](https://valeton.net/firmware/), solte o arquivo em `GP200LT-firmware-completo.html` e instale o `.bin` que a página gerar. O `.bin` pronto não é distribuído porque contém o firmware da Valeton.
+Ajustes gerais:
 
-### Como usar
+![Ajustes gerais](docs/prints/gp200-ajustes.png)
 
-1. Baixe o `.exe` em *Releases*. Precisa do Windows 10 ou 11 com Edge ou Chrome.
-2. Feche o programa da Valeton e ligue a pedaleira no USB.
-3. Abra o programa, clique em **Conectar** e faça um **Backup**.
+## Estado
 
-O `.exe` não é assinado, então o Windows pode mostrar um aviso.
+Tudo foi testado com pedaleira simulada ou com o firmware em emulador. Ainda não foi confirmado numa pedaleira real:
 
-### Compilar
+- a cadeia A/B e os knobs novos do NAM na GP-200LT;
+- a comunicação com a GP-200 comum;
+- o programa da GP-200LT num Mac;
+- o `.prst` exportado, aberto no editor oficial.
 
-Usa só o compilador que já vem no Windows (.NET Framework 4):
+## Compilar
+
+Windows (gera os dois `.exe` em `dist`, só com o compilador que já vem no sistema):
 
 ```powershell
 .\build.ps1
 ```
 
-O resultado sai em `dist\EstudioLT.exe`.
+Mac (gera os dois `.zip` em `dist`; precisa de Python 3 com Pillow):
 
-### Estado
+```
+python mac/build.py
+```
 
-A versão 1.2 foi testada com o firmware em emulador. A cadeia A/B e os knobs novos do NAM ainda não foram confirmados numa pedaleira real.
-
-A 1.2 corrige o `.prst` exportado com a pedaleira conectada, que saía com parte do cabeçalho errada. O arquivo ainda não foi aberto no editor oficial para confirmar.
-
-Os testes em `test/` que usam o emulador precisam de um firmware, que não está incluído.
-
-## Mac: GP-200 comum
-
-Edita presets, blocos e ajustes gerais, importa NAM e IR, e faz backup dos presets. NAM, cadeia A/B e troca livre de blocos precisam do firmware [Custom 0.8.2 do Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS). No firmware original esses três não funcionam.
-
-### Telas
-
-Tela inicial:
-
-![Tela inicial](docs/prints/mac-inicio.png)
-
-Cadeia dupla de sinal (A/B):
-
-![Cadeia dupla A/B](docs/prints/mac-ab.png)
-
-| NAM (32 slots) | SnapTone |
-|---|---|
-| ![NAM](docs/prints/mac-nam.png) | ![SnapTone](docs/prints/mac-snaptone.png) |
-
-Ajustes gerais:
-
-![Ajustes gerais](docs/prints/mac-ajustes.png)
-
-### Como usar
-
-1. Instale o Chrome, o Edge ou o Brave. O Safari não conversa com a pedaleira.
-2. Baixe `Estudio-GP200-Mac.zip` em *Releases*, abra o zip e arraste o app para Aplicativos.
-3. O app não é assinado pela Apple e o Mac vai bloquear na primeira vez. Vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
-4. Feche o programa da Valeton, ligue a pedaleira no USB, clique em **Conectar**, permita o MIDI e faça um **Backup**.
-
-Se o app não abrir, use `Estudio-GP200.html` direto no Chrome, Edge ou Brave.
-
-O backup guarda só os presets: IR, NAM, SnapTone e as Scenes A-D ficam de fora. Restaurar um backup, desfazer uma gravação ou salvar em outro slot apaga as Scenes do slot gravado.
-
-**Estado:** o app abre num Mac real, mas a comunicação foi testada só com uma pedaleira simulada.
-
-Para compilar (Python 3 com Pillow), dentro de `mac/`: crie a pasta `dist` e rode `python tools/build.py`.
-
-Os testes em `mac/test/` dependem da especificação do firmware Custom, em `mac/ref/spec/`, que não está incluída. Sem ela, eles não rodam.
+Os testes que usam o emulador precisam de um firmware, e os de `gp200/test/` precisam da especificação do firmware Custom em `gp200/ref/spec/`. Nenhum dos dois está incluído.
 
 ## Pastas
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/` | Windows: tela e lógica (HTML, CSS, JavaScript) |
+| `src/`, `test/` | GP-200LT: tela, lógica e testes |
+| `gp200/` | GP-200 comum: tela, lógica e testes |
 | `host/` | Windows: janela e servidor local (C#) |
-| `firmware/` | Páginas que montam o firmware completo da GP-200LT |
-| `docs/` | Passo a passo de instalação e anotações do protocolo USB/MIDI |
-| `test/` | Windows: testes |
-| `mac/` | Versão Mac: código, montagem do app e testes |
+| `mac/` | Mac: abridor e montagem dos apps |
+| `firmware/` | Páginas que montam o firmware da GP-200LT |
+| `docs/` | Passo a passo, fotos e anotações do protocolo |
 
 ## Créditos
 
@@ -138,4 +147,4 @@ Os testes em `mac/test/` dependem da especificação do firmware Custom, em `mac
 - [GP200_Custom_Editor](https://github.com/Goaltoday/GP200_Custom_Editor) (GPL-3.0): referência para o formato das mensagens.
 - [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler), de Steven Atkinson: formato `.nam`.
 
-"Valeton" e "GP-200LT" são marcas dos seus donos. As figuras oficiais não vêm no projeto.
+"Valeton", "GP-200" e "GP-200LT" são marcas dos seus donos. As figuras oficiais não vêm no projeto.

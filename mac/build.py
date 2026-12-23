@@ -1,0 +1,34 @@
+# para cada pedaleira: junta tudo em um HTML so e monta o .app dentro de um zip com permissao de execucao.  uso: python mac/build.py
+import json,os,re,base64,zipfile,io,plistlib,hashlib,sys,time
+from PIL import Image
+VER='2.0'; os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs('dist',exist_ok=True); rd=lambda p:open(p,encoding='utf8').read()
+def build(LT,S,NAME,ASCII,FILE,ZIP,BID,EXE):
+    h=rd(S+'index.html'); safe=lambda s:s.replace('</script','<\\/script').replace('<!--','<\\!--')
+    css=rd(S+'app.css'); icon=open('mac/pkg/icon.png','rb').read()
+    im=Image.open(io.BytesIO(icon)).convert('RGBA'); b=io.BytesIO(); im.resize((64,64),Image.LANCZOS).save(b,'PNG')
+    h=h.replace('href="/icon.png"','href="data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()+'"',1)
+    csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; worker-src blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'
+    h=h.replace('<meta charset="utf-8">','<meta charset="utf-8">'+csp,1)
+    h=h.replace('<link rel="stylesheet" href="/app.css">','<style>\n'+css+'\n</style>',1)
+    data={'catalog':json.loads(rd(S+'catalog.json')),'drums':json.loads(rd(S+'drums.json'))}
+    if LT: data.update(template=rd(S+'template.txt').strip(),worker=rd(S+'engine/kmodel.js')+'\n'+rd(S+'engine/calworker.js'))
+    h=h.replace('<!--DATA-->','<script>window.APPDATA='+safe(json.dumps(data,ensure_ascii=False,separators=(',',':')))+';</script>',1)
+    def js(m):
+        n=m.group(1); p=S+n if n in('app.js','core.js','guard.js') else S+'engine/'+n
+        return '<script'+(' type="module"' if 'type="module"' in m.group(0) else '')+'>\n'+safe(rd(p))+'\n</script>'
+    h=re.sub(r'<script(?: type="module")? src="/([\w.]+)"></script>',js,h)
+    left=re.findall(r'(?:src|href)="/[^"]*"',h); assert not left,left
+    open('dist/'+FILE,'w',encoding='utf8',newline='\n').write(h); hb=h.encode()
+    ic=io.BytesIO(); big=im.resize((1024,1024),Image.LANCZOS); big.save(ic,'ICNS')
+    pl=plistlib.dumps({'CFBundleName':NAME,'CFBundleDisplayName':NAME,'CFBundleIdentifier':BID,'CFBundleVersion':VER,'CFBundleShortVersionString':VER,'CFBundlePackageType':'APPL','CFBundleExecutable':EXE,'CFBundleIconFile':'icon','CFBundleInfoDictionaryVersion':'6.0','LSMinimumSystemVersion':'11.0','LSArchitecturePriority':['arm64','x86_64'],'LSRequiresNativeExecution':True,'LSUIElement':True,'NSHighResolutionCapable':True})
+    A=ASCII+'.app/'
+    with zipfile.ZipFile('dist/'+ZIP,'w',zipfile.ZIP_DEFLATED) as z:
+        def put(n,b,mode):
+            i=zipfile.ZipInfo(n,time.localtime()[:6]); i.create_system=3; i.external_attr=mode<<16|(0x10 if n.endswith('/') else 0); i.compress_type=zipfile.ZIP_DEFLATED if b else zipfile.ZIP_STORED; z.writestr(i,b)
+        for d in ('','Contents/','Contents/MacOS/','Contents/Resources/'): put(A+d,b'',0o40755)
+        put(A+'Contents/Info.plist',pl,0o100644); put(A+'Contents/PkgInfo',b'APPL????',0o100644); put(A+'Contents/MacOS/'+EXE,rd('mac/pkg/launcher.sh').replace('\r','').replace('@ASCII@',ASCII).replace('@NAME@',NAME).replace('@FILE@',FILE).encode(),0o100755)
+        put(A+'Contents/Resources/icon.icns',ic.getvalue(),0o100644); put(A+'Contents/Resources/'+FILE,hb,0o100644)
+        put('Se o app nao abrir - '+FILE,hb,0o100644)
+    print(ZIP,'html',len(hb),hashlib.sha256(hb).hexdigest()[:16])
+build(False,'gp200/src/','Estúdio GP-200','Estudio GP-200','Estudio-GP200.html','Estudio-GP200-Mac.zip','br.estudio.gp200','estudio-gp200')
+build(True,'src/','Estúdio LT','Estudio LT','Estudio-LT.html','Estudio-LT-Mac.zip','br.estudio.gp200lt','estudio-lt')

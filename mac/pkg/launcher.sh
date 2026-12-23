@@ -1,11 +1,11 @@
 #!/bin/sh
-# Abre o Estudio GP-200 numa janela propria do navegador. Nao instala nada e nao usa a internet.
+# Abre o @ASCII@ numa janela propria do navegador. Nao instala nada e nao usa a internet.
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
-DEST="$HOME/Library/Application Support/Estudio GP-200"
-PAGE="$DEST/Estudio-GP200.html"
-say() { /usr/bin/osascript -e "display dialog \"$1\" with title \"Estúdio GP-200\" buttons {\"OK\"} default button 1 with icon caution" >/dev/null 2>&1; }
+DEST="$HOME/Library/Application Support/@ASCII@"
+PAGE="$DEST/@FILE@"
+say() { /usr/bin/osascript -e "display dialog \"$1\" with title \"@NAME@\" buttons {\"OK\"} default button 1 with icon caution" >/dev/null 2>&1; }
 # copia para um lugar fixo: o macOS pode abrir programas baixados de uma pasta temporaria
-if ! mkdir -p "$DEST" || ! cp -f "$RES/Estudio-GP200.html" "$PAGE"; then say "Não consegui preparar o programa na sua pasta Biblioteca."; exit 1; fi
+if ! mkdir -p "$DEST" || ! cp -f "$RES/@FILE@" "$PAGE"; then say "Não consegui preparar o programa na sua pasta Biblioteca."; exit 1; fi
 /usr/bin/xattr -d com.apple.quarantine "$PAGE" >/dev/null 2>&1
 URL="file://$(printf '%s' "$PAGE" | sed -e 's/%/%25/g' -e 's/ /%20/g' -e 's/#/%23/g' -e 's/?/%3F/g')"
 for NAME in "Google Chrome" "Microsoft Edge" "Brave Browser" "Chromium"; do

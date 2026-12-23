@@ -1,25 +1,34 @@
-// Estudio LT (nao oficial): serve a tela embutida so em 127.0.0.1 e abre o Edge em janela de aplicativo.
+// Estudio LT e Estudio GP-200 (nao oficiais): o mesmo programa, compilado com ou sem GP200. Serve a tela embutida so em 127.0.0.1 e abre o Edge em janela de aplicativo.
 using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets; using System.Reflection;
 using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Text; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyTitle("Estudio LT (nao oficial)")] [assembly: AssemblyProduct("Estudio LT")] [assembly: AssemblyVersion("1.2.0.0")] [assembly: AssemblyDescription("Editor independente para GP-200LT")]
+[assembly: AssemblyVersion("2.0.0.0")]
+#if GP200
+[assembly: AssemblyTitle("Estudio GP-200 (nao oficial)")] [assembly: AssemblyProduct("Estudio GP-200")] [assembly: AssemblyDescription("Editor independente para a GP-200")]
+#else
+[assembly: AssemblyTitle("Estudio LT (nao oficial)")] [assembly: AssemblyProduct("Estudio LT")] [assembly: AssemblyDescription("Editor independente para GP-200LT")]
+#endif
 static class Program {
-  const string Title = "Estúdio LT (não oficial)"; static readonly int[] Ports = { 47200, 47201, 47202, 47203 };
+#if GP200
+  const string Title = "Estúdio GP-200 (não oficial)", Key = "EstudioGP200", PortsTxt = "47210 a 47213"; static readonly int[] Ports = { 47210, 47211, 47212, 47213 };
+#else
+  const string Title = "Estúdio LT (não oficial)", Key = "EstudioLT", PortsTxt = "47200 a 47203"; static readonly int[] Ports = { 47200, 47201, 47202, 47203 };
+#endif
   static readonly Dictionary<string, string> Mime = new Dictionary<string, string> { {".html","text/html; charset=utf-8"},{".js","text/javascript; charset=utf-8"},{".css","text/css; charset=utf-8"},{".json","application/json; charset=utf-8"},{".txt","text/plain"},{".png","image/png"} };
   static readonly Dictionary<string, byte[]> Files = new Dictionary<string, byte[]>(); static volatile Dictionary<string, string> Art = new Dictionary<string, string>();
   static string data, valeton, token, host; static int port, live; static long lastLive; static Process edge; static Form ui; static volatile bool quit; static bool noEdge;
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n); [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
 
   [STAThread] static int Main(string[] a) {
-    data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EstudioLT"); string force = null; bool dry = false;
+    data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Key); string force = null; bool dry = false;
     for (int i = 0; i < a.Length; i++) { if (a[i] == "--data" && i + 1 < a.Length) data = Path.GetFullPath(a[++i]); else if (a[i] == "--valeton" && i + 1 < a.Length) force = a[++i]; else if (a[i] == "--no-window") noEdge = true; else if (a[i] == "--quiet") dry = true; }
     string id; using (var m5 = SHA256.Create()) id = BitConverter.ToString(m5.ComputeHash(Encoding.UTF8.GetBytes(data.ToLowerInvariant())), 0, 6).Replace("-", "");
-    bool first; using (var mx = new Mutex(true, "Local\\EstudioLT_" + id, out first)) using (var ev = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\EstudioLT_show_" + id)) {
+    bool first; using (var mx = new Mutex(true, "Local\\" + Key + "_" + id, out first)) using (var ev = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + Key + "_show_" + id)) {
       if (!first) { ev.Set(); return 2; }
       try {
         Directory.CreateDirectory(data); LoadFiles(); valeton = force ?? FindValeton(); ScanArt();
         var rnd = new byte[24]; using (var g = RandomNumberGenerator.Create()) g.GetBytes(rnd); token = BitConverter.ToString(rnd).Replace("-", "");
         TcpListener l = null; foreach (int p in Ports) { try { l = new TcpListener(IPAddress.Loopback, p); l.ExclusiveAddressUse = true; l.Start(64); port = p; break; } catch (SocketException) { l = null; } }
-        if (l == null) { Say("As portas internas 47200 a 47203 estão em uso por outro programa. Reinicie o computador e tente de novo.", dry); return 3; }
+        if (l == null) { Say("As portas internas " + PortsTxt + " estão em uso por outro programa. Reinicie o computador e tente de novo.", dry); return 3; }
         host = "127.0.0.1:" + port; File.WriteAllText(Path.Combine(data, "port.txt"), port.ToString());
         new Thread(() => { while (!quit) { try { var c = l.AcceptTcpClient(); ThreadPool.QueueUserWorkItem(_ => Serve(c)); } catch { if (!quit) Thread.Sleep(50); } } }) { IsBackground = true }.Start();
         ThreadPool.SetMinThreads(24, 24);
@@ -34,7 +43,12 @@ static class Program {
   }
   static volatile bool everLive;
   static void Say(string t, bool dry) { if (dry) Console.Error.WriteLine(t); else MessageBox.Show(t, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
-  static void LoadFiles() { var asm = Assembly.GetExecutingAssembly(); foreach (string n in asm.GetManifestResourceNames()) { if (!Mime.ContainsKey(Path.GetExtension(n))) continue; using (var s = asm.GetManifestResourceStream(n)) using (var m = new MemoryStream()) { s.CopyTo(m); Files["/" + n] = m.ToArray(); } } Files["/"] = Files["/index.html"]; }
+  static void LoadFiles() { var asm = Assembly.GetExecutingAssembly(); foreach (string n in asm.GetManifestResourceNames()) { if (!Mime.ContainsKey(Path.GetExtension(n))) continue; using (var s = asm.GetManifestResourceStream(n)) using (var m = new MemoryStream()) { s.CopyTo(m); Files["/" + n] = m.ToArray(); } }
+#if GP200
+    Files["/data.js"] = Encoding.UTF8.GetBytes("window.APPDATA={win:1,catalog:" + Encoding.UTF8.GetString(Files["/catalog.json"]) + ",drums:" + Encoding.UTF8.GetString(Files["/drums.json"]) + "};");
+    Files["/index.html"] = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Files["/index.html"]).Replace("<!--DATA-->", "<script src=\"/data.js\"></script>"));
+#endif
+    Files["/"] = Files["/index.html"]; }
 
   // ---- pasta da Valeton: so leitura
   static bool IsValeton(string d) { try { return !string.IsNullOrEmpty(d) && Directory.Exists(Path.Combine(d, @"Resource\GP-200\effects_bg")); } catch { return false; } }

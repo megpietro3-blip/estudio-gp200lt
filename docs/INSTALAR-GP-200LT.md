@@ -1,6 +1,6 @@
 # Como instalar na GP-200LT
 
-Só para a **GP-200LT**. Não use na GP-200 comum nem na GP-200 JR.
+Só para a **GP-200LT**, no Windows ou no Mac. Não use na GP-200 comum nem na GP-200 JR.
 
 > **Experimental.** A cadeia A/B e os knobs novos do NAM só foram testados em emulador, não numa pedaleira real. Instale por sua conta e risco.
 
@@ -8,10 +8,10 @@ Só para a **GP-200LT**. Não use na GP-200 comum nem na GP-200 JR.
 
 | Arquivo | Onde |
 |---|---|
-| Firmware oficial **V1.8.0 da GP-200LT** | [Site da Valeton](https://valeton.net/firmware/) |
+| Firmware oficial da Valeton para a GP-200LT, **versão 1.8.0** (só essa serve) | [Site da Valeton](https://valeton.net/firmware/) |
 | Programa da Valeton para a GP-200LT | [Site da Valeton](https://valeton.net/software/) |
 | `GP200LT-firmware-completo.html` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
-| `EstudioLT-1.2.exe` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
+| `GP-200LT-Windows-2.0.exe` ou `GP-200LT-Mac-2.0.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
 
 Se o firmware oficial vier num `.zip`, extraia o `.bin`.
 
@@ -23,13 +23,13 @@ Se o firmware oficial vier num `.zip`, extraia o `.bin`.
 
 ## 2. Monte o firmware
 
-1. Abra `GP200LT-firmware-completo.html` no Chrome ou no Edge.
-2. Solte o `.bin` oficial na página.
+1. Abra `GP200LT-firmware-completo.html` no Chrome, no Edge ou no Brave.
+2. Solte o `.bin` oficial 1.8.0 na página.
 3. Espere a mensagem **Pronto** e clique em **Baixar o firmware completo**.
 
 O arquivo baixado se chama `INSTALAR_GP-200LT_AB+NAM+12snap.bin`. Tudo acontece no seu computador, sem enviar nada.
 
-Já usa o ANLX v0.4.7? Pode usar `GP200LT-para-quem-ja-tem-ANLX.html` e soltar nele o `.bin` do ANLX (arquivo c3c8b324). O resultado é o mesmo.
+Já usa o ANLX v0.4.7? Pode usar [`GP200LT-para-quem-ja-tem-ANLX.html`](../firmware/GP200LT-para-quem-ja-tem-ANLX.html) e soltar nele o `.bin` do ANLX (arquivo c3c8b324). O resultado é o mesmo.
 
 ## 3. Instale na pedaleira
 
@@ -48,7 +48,8 @@ Já usa o ANLX v0.4.7? Pode usar `GP200LT-para-quem-ja-tem-ANLX.html` e soltar n
 ## 5. Use o Estúdio LT
 
 1. Feche o programa da Valeton.
-2. Abra `EstudioLT-1.2.exe`. O Windows pode mostrar um aviso, porque o programa não é assinado.
+2. **Windows:** abra `GP-200LT-Windows-2.0.exe`. Pode aparecer um aviso, porque o programa não é assinado.
+   **Mac:** instale o Chrome, o Edge ou o Brave, abra o `.zip` e arraste o app para Aplicativos. Se o Mac bloquear, vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 3. Clique em **Conectar** e faça um **Backup**. Ele guarda presets e ajustes gerais, não capturas, IRs nem NAMs.
 4. **NAM:** importe um arquivo `.nam` A2 Lite (48 kHz) num dos 32 slots. Cada preset usa um NAM. Os seis knobs em 50 dão o som da captura.
 5. **Cadeia A/B:** ligue a A/B, coloque blocos nos caminhos A e B, ajuste a mistura e salve o preset.
