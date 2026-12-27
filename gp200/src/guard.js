@@ -46,7 +46,7 @@ class Guard{
     const m=this.m; if(!m||m.cmd!==cmd||m.n!==n||m.at!==off) no('quadro fora de ordem');
     m.d.set(p,off); m.at+=c; if(m.at<n) return; this.m=null; this._msg(cmd,m.d);                          // o ultimo quadro so sai se a mensagem inteira for valida
   }
-  _head(p,n){ const len=p[2]|p[3]<<8, t=p[0]|p[1]<<8; if(n===1184){ this._wrHead(p); return; } if(len!==n-4) no('tamanho incoerente'); if(t===0x1009){ if(!this.nam||p[6]!==5||p[7]!==2) no('bloco de NAM sem pedido do usuário'); return; } this._item(t,p.subarray(4)); }
+  _head(p,n){ const len=p[2]|p[3]<<8, t=p[0]|p[1]<<8; if(n===1184){ this._wrHead(p); return; } if(len!==n-4) no('tamanho incoerente'); if(t===0x1009){ if((p[6]===2||p[6]===7)&&p[7]===3) return; if(!this.nam||p[6]!==5||p[7]!==2) no('bloco de NAM sem pedido do usuário'); return; } this._item(t,p.subarray(4)); }
   _item(t,v){ const s=v[0]|v[1]<<8; if(s>=(t===0x100A?20:10)) no('slot '+s); if(v[2]||v[3]) no('cabeçalho'); this._name(v.subarray(8,24)); }
   _name(a,empty){ if(!a[0]&&!empty) no('nome vazio'); let end=false; for(const c of a){ if(!c) end=true; else if(end||c<32||c>126) no('nome inválido'); } }
   _wrHead(p){ const pc=p[6]; if(p[0]||p[1]||p[2]!==4||p[3]||p[4]!==1||p[5]||p[7]||p[8]!==1||p[9]||p[10]!==4||p[11]||p[12]!==pc||p[13]||p[14]!==pc||p[15]) no('cabeçalho de preset'); }
@@ -60,11 +60,11 @@ class Guard{
     if(cmd===0x11){ switch(t){
       case 1: return need(pre&&n===4&&!v[3]&&(d[4]===1?v[0]===v[2]&&!v[1]&&d[6]===v[2]:v[0]===0xFF&&v[1]===0xFF&&!v[2]&&!d[6]),'leitura');
       case 0x1006: return need(!pre&&n===0);
-      case 0x1009: if(n>=32) return need(!pre&&this._mx(x,v,n),'extensão'); return need(!pre&&n===24&&v[0]<20&&!v[1]&&v[2]===1&&z(3,24));
+      case 0x1009: if(n===32&&u16le(v,0)===0x5346) return need(!pre&&sfuOk(v,x),'chave de cena'); if(n>=32) return need(!pre&&this._mx(x,v,n),'extensão'); return need(!pre&&n===24&&v[0]<20&&!v[1]&&v[2]===1&&z(3,24));
       case 0x1012: return need(!pre&&n===24&&v[0]<10&&!v[1]&&v[2]===1&&z(3,24));
       default: return need(false,'leitura fora da lista'); } }
     switch(t){
-      case 5: { const m=n===12&&v[0]<=10&&this.cat.dec(v[0],x.getUint32(4,true)), q=m&&!m.none&&this.cat.model(m.f,m.i).p.find(p=>p.s===v[1]), y=q?x.getFloat32(8,true):NaN; return need(pre&&z(2,4)&&!!q&&!(v[0]===10&&v[1]>=13)&&Number.isFinite(y)&&((y>=q.mn-1e-3&&y<=q.mx+1e-3)||(q.sy!==undefined&&y>=0&&y<=10)),'parâmetro'); }
+      case 5: if(n===12&&v[1]===15) return need(pre&&v[0]===10&&z(2,4)&&!!this.cat.dec(10,x.getUint32(4,true))&&v[8]<=6&&v[10]===0x43&&v[11]===0x53,'cena'); { const m=n===12&&v[0]<=10&&this.cat.dec(v[0],x.getUint32(4,true)), q=m&&!m.none&&this.cat.model(m.f,m.i).p.find(p=>p.s===v[1]), y=q?x.getFloat32(8,true):NaN; return need(pre&&z(2,4)&&!!q&&!(v[0]===10&&v[1]>=13)&&Number.isFinite(y)&&((y>=q.mn-1e-3&&y<=q.mx+1e-3)||(q.sy!==undefined&&y>=0&&y<=10)),'parâmetro'); }
       case 0x15: return need(pre&&n===4&&v[0]<=10&&v[1]<=1&&z(2,4),'liga/desliga');
       case 0x16: { const m=n===8&&v[0]<=10&&this.cat.dec(v[0],x.getUint32(4,true)); return need(pre&&!!m&&z(1,4),'modelo'); }
       case 6: { const k=PNUM[v[0]], u=n===4?x.getInt16(2,true):NaN; return need(pre&&n===4&&!v[1]&&!!k&&u>=k[0]&&u<=k[1],'valor'); }
@@ -95,6 +95,12 @@ class Guard{
       case '2/1': return !l&&a<4144&&!!b;
       case '3/0': case '5/0': return !l&&!r&&a<32&&!b;
       case '4/0': return l===44&&!r&&!a&&!b&&[...Array(11).keys()].every(i=>!!this.cat.dec(i,x.getUint32(32+4*i,true)));
+      case '7/0': case '7/7': case '2/6': case '7/6': return !l&&!r&&!a&&!b;
+      case '2/2': case '7/2': if(l||b||a!==(v[2]===7?6800:4144)) return false; this.sc={sv:v[2],r,at:0,len:a,tok:0}; return true;
+      case '2/3': case '7/3': { const S=this.sc; if(!S||S.sv!==v[2]||r!==S.r||a!==S.at||!b||(S.tok&&b!==S.tok)||!l||a+l>S.len) return false; S.tok=b; S.at+=l; return true; }
+      case '2/4': case '7/4': { const S=this.sc; this.sc=null; return !l&&!!S&&S.sv===v[2]&&S.at===S.len&&r===S.r&&b===S.tok&&!a; }
+      case '2/5': return !l&&!a&&!b;
+      case '7/1': return !l&&a<6800;
       case '5/5': return !l&&a<32&&b<NAMREC;
       case '5/1': if(l||!N||N.st!==0||a!==N.slot||b!==NAMREC) return false; N.st=1; N.rev=r; return true;
       case '5/2': if(!N||N.st!==1||r!==N.rev||a!==N.at||!b||(N.tok&&b!==N.tok)||!l||a+l>NAMREC||!p.every((y,i)=>y===N.r[a+i])) return false; N.tok=b; N.at+=l; return true;
@@ -111,6 +117,8 @@ const u16le=(v,o)=>v[o]|v[o+1]<<8, expId=b=>b>>4<=2&&(b&15)<=2;
 function perm(a){ let m=0; for(const x of a){ if(x>10||m>>x&1) return false; m|=1<<x; } return m===2047; }
 /** Estado A/B de 32 bytes, com a conferencia do capitulo 3. */
 function abOk(p){ const d=new DataView(p.buffer,p.byteOffset,32), u=o=>d.getUint32(o,true), f=d.getFloat32(16,true); return u(0)<=1&&u(4)<=u(8)&&u(8)<=u(12)&&u(12)<=11&&f>=0&&f<=100&&Math.abs(d.getInt32(20,true))<=32&&u(24)<=1&&u(28)===crc32(p.subarray(0,28)); }
+/** Tabela das chaves de cena (SFU1 / SFU2): ler, ou mudar uma posicao. */
+function sfuOk(v,x){ const two=v[12]===2, op=u16le(v,2), id=x.getUint32(4,true); if(id!==(two?0x32554653:0x31554653)||(!two&&v[12]!==1)||!x.getUint32(8,true)||v[15]||v.subarray(20).some(y=>y)) return false; if(op===0) return !v[13]&&!v[14]&&!x.getUint32(16,true); if(op!==1) return false; const f=v[14]; return v[13]<16&&(f<=26||(f>=27&&f<=30)||(two&&(f===35||(f>=47&&f<=50)))); }
 /** Captura SnapTone como a especificacao pede (capitulo 6). */
 function snapOk(b){ const d=new DataView(b.buffer,b.byteOffset,b.byteLength), u=o=>d.getUint32(o,true); if(b.length!==8192||String.fromCharCode(b[0],b[1],b[2],b[3])!=='VTSI'||u(4)!==0x1288||u(0x14)!==0x1200||u(0x78)||u(0x7C)!==0x80||u(0x80)!==0x80||u(0x84)!==0x400||d.getUint16(8,false)!==crc16(b.subarray(12,0x1288))) return false;
   for(let o=0x18;o<0x68;o+=8) if(!Number.isFinite(d.getFloat64(o,true))) return false; for(let o=0x68;o<0x1288;o+=4) if((o<0x78||o>=0x88)&&!Number.isFinite(d.getFloat32(o,true))) return false; for(let i=0x1288;i<8192;i++) if(b[i]) return false; return true; }

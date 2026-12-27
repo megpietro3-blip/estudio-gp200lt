@@ -1,6 +1,6 @@
 /* core.js - logica do Estudio GP-200LT, sem DOM: catalogo, IDs, preset, sessao com a pedaleira.
    Fonte: PROTOCOL.md (firmware ANLX v0.4.7 + NAM). Usa MidiLink (engine/gp200usb.js) para portas e leituras. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD); })(typeof self!=='undefined'?self:this,function(U,G){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS); })(typeof self!=='undefined'?self:this,function(U,G,SC){
 'use strict';
 const MODS=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'], NB=11, CAB=5, NAM=11;
 const RD=1176, PR=1224, B0=0x78, BS=72;
@@ -99,7 +99,7 @@ class Pedal{
   emit(k,a){ for(const f of this.L[k]||[]) f(a); }
   log(t){ this.emit('log',t); }
 
-  async attach(link){ this.link=link; this.guard=link.guard=new G.Guard(this.cat); this.abOk=null; this.abRun=false; this.glob=null; this.orig=null; this.gen++; this.asm=U.recAssembler(); link.onrx=m=>this._rx(m); link.onnotify=null; this.emit('state'); }
+  async attach(link){ this.link=link; this.guard=link.guard=new G.Guard(this.cat); this.abOk=null; this.scFw=null; this.abRun=false; this.glob=null; this.orig=null; this.gen++; this.asm=U.recAssembler(); link.onrx=m=>this._rx(m); link.onnotify=null; this.emit('state'); }
   detach(){ this.gen++; this.link=null; this.abOk=null; this.glob=null; this.live=false; this.pend={}; for(const j of this.q.splice(0)) j.rej(new PedalError('gone','a pedaleira foi desconectada')); for(const w of this.wait.splice(0)) w.res(null); this.busy=''; this.emit('state'); }
   _need(){ if(!this.link) throw new PedalError('gone','conecte a pedaleira primeiro'); }
   _send(bytes){ this._need(); this.link._send(bytes); }
@@ -195,10 +195,11 @@ class Pedal{
 
   // ----- ajustes da pedaleira (APP_MIDI.md). Tudo volta com o valor que ficou valendo.
   /** Le tudo: {g:{id:valor}, eq:{id:valor}, fs:[[20]x3], styles:[20]} */
-  readGlobals(){ return this.job('glob',async()=>{ this._need(); const o={g:{},eq:{},fs:[],styles:[]}, w=this.expect((t,x,dv)=>{ if(t===0x1007&&x.length===72){ for(const id in G.SET) o.g[id]=x[G.SET[id][2]]<<24>>24; }
+  readGlobals(){ return this.job('glob',()=>this._globRead()); }
+  async _globRead(){ this._need(); const o={g:{},eq:{},fs:[],styles:[]}, w=this.expect((t,x,dv)=>{ if(t===0x1007&&x.length===72){ for(const id in G.SET) o.g[id]=x[G.SET[id][2]]<<24>>24; }
         else if(t===0x1004&&x.length===124){ for(const id in G.EQ) o.eq[id]=fin(dv.getFloat32(4*id,true),0); } else if(t===0x0A&&x.length===20&&x[0]<20) o.styles[x[0]]=txt(x,4,16);
         else if(t===0x100E&&x.length===40&&x[0]<3){ o.fs[x[0]]=Array.from(x.subarray(20)); if(x[0]===2) return true; } },2500);
-      this._send(U.buildSystemRead()); if(!await w||!o.fs[0]||!o.fs[1]||!('1' in o.g)||!('1' in o.eq)) throw new PedalError('timeout','a pedaleira não respondeu à leitura dos ajustes'); this.glob=o; this.emit('glob'); return o; }); }
+      this._send(U.buildSystemRead()); if(!await w||!o.fs[0]||!o.fs[1]||!('1' in o.g)||!('1' in o.eq)) throw new PedalError('timeout','a pedaleira não respondeu à leitura dos ajustes'); this.glob=o; this.emit('glob'); return o; }
   async _setGlobal(id,val){ if(!G.setOk(id,val)) throw new PedalError('arg','ajuste fora da faixa'); const ask=(cmd,v,ms)=>{ const w=this.expect((t,x,dv)=>t===T_CMD&&x.length>=4&&dv.getUint16(0,true)===id?dv.getInt16(2,true):undefined,ms); this._recs([{type:T_CMD,value:Uint8Array.from([id,0,v&255,v>>8&255])}],cmd); return w; };
     let r=await ask(0x12,val,500); if(r===null) r=await ask(0x11,0,1000);       // o liga/desliga do EQ nao responde quando o valor ja era esse: pergunta
     if(r===null) throw new PedalError('timeout','a pedaleira não confirmou o ajuste'); if(this.glob) this.glob.g[id]=r; await this.sleep(this.gap); this.emit('glob'); return r; }
@@ -206,7 +207,7 @@ class Pedal{
   async _setEq(id,val){ if(!G.eqOk(id,val)) throw new PedalError('arg','EQ fora da faixa'); const w=this.expect((t,x,dv)=>t===0x1005&&x.length>=8&&dv.getUint16(0,true)===id?dv.getFloat32(4,true):undefined,1200); this._recs([{type:0x1005,value:Uint8Array.from([id,0,0,0,...f32(val)])}]);
     const r=await w; if(r===null) throw new PedalError('timeout','a pedaleira não confirmou o EQ'); if(this.glob) this.glob.eq[id]=r; await this.sleep(this.gap); this.emit('glob'); return r; }
   setEq(id,val){ id=+id; val=+val; return this.job('eq'+id,()=>this._setEq(id,val)); }
-  async _setFs(t,slot,fn){ if(!(t>=0&&t<=2)||!G.SLOTS.includes(slot)||!G.fnOk(G.slotKind(slot),fn)) throw new PedalError('arg','função não permitida nesta chave');
+  async _setFs(t,slot,fn){ if(!(t>=0&&t<=2)||!G.SLOTS.includes(slot)||!G.fnOk(G.slotKind(slot),fn,t)) throw new PedalError('arg','função não permitida nesta chave');
     const ask=(cmd,f)=>{ const w=this.expect((ty,x)=>ty===0x100F&&x.length>=4&&x[0]===t&&x[2]===slot?x[3]:undefined,1200); this._recs([{type:0x100F,value:Uint8Array.from([t,0,slot,f])}],cmd); return w; };
     await ask(0x12,fn); const r=await ask(0x11,0); if(r===null) throw new PedalError('timeout','a pedaleira não respondeu à releitura da chave'); if(this.glob) this.glob.fs[t][slot]=r; await this.sleep(this.gap); this.emit('glob'); if(r!==fn) throw new PedalError('verify','a pedaleira ficou com outra função nesta chave'); return r; }
   setFs(t,slot,fn){ return this.job('fs'+t+'.'+slot,()=>this._setFs(t,slot,fn)); }
@@ -262,10 +263,10 @@ class Pedal{
     n.exp.forEach((_,i)=>{ if(q.has('e'+i)) n.exp[i]=p.exp[i]; }); n.quick.forEach((_,i)=>{ if(q.has('q'+i)) n.quick[i]=p.quick[i]; }); n.ctrl.forEach((_,i)=>{ if(q.has('c'+i)) n.ctrl[i]=p.ctrl[i]; });
     this.p=n; this.emit('change'); }
   async _swapSave(k,f,i,want){
-    const p=this.p, before=buildData(p,this.cat), stored=await this._origOf(p.pc); this.undo[p.pc]=stored;
+    const p=this.p, before=buildData(p,this.cat), stored=await this._origOf(p.pc), keep=this.scn&&this.scn.have?this.scn:null, cenas=async()=>{ if(keep){ await this._scCarry(keep); await this._scRefresh(); await this._scStore(()=>this._store()); } this.undo[p.pc]=stored; }; this.undo[p.pc]=stored;
     const t=parseData(before); t.blocks[k].id=want; const d=this.cat.defaults(f,i), m=this.cat.model(f,i); if(m) for(const q of m.p) t.blocks[k].fl[q.s]=d[q.s];
-    const r=await this._write(p.pc,buildData(t,this.cat)); if(r.ok){ this._adoptAll(r.now); this.dirty=false; return {ok:true,saved:true}; }
-    const back=await this._write(p.pc,before); this._adoptAll(back.now); this.dirty=false;
+    const r=await this._write(p.pc,buildData(t,this.cat)); if(r.ok){ this._adoptAll(r.now); this.dirty=false; await cenas(); return {ok:true,saved:true}; }
+    const back=await this._write(p.pc,before); this._adoptAll(back.now); this.dirty=false; await cenas();
     return {ok:false,why:'mem',saved:true,msg:'Não coube na memória da pedaleira. O preset voltou ao que era antes da troca.'};
   }
   _adoptAll(n){ this.p=n; this.live=true; this.emit('change'); }
@@ -288,9 +289,49 @@ class Pedal{
   }
   _cid(k,id){ const d=this.cat.dec(k,id); return this.cat.enc(k,d.f,d.i); }
   /** Salva o preset da tela no slot pc. Resolve {ok, bad:[blocos que nao couberam]}. */
-  save(pc,o={}){ return this.job(null,async()=>{ this._need(); if(!(Number.isInteger(pc)&&pc>=0&&pc<256)) throw new PedalError('arg','slot inválido'); const src=o.data?clean(o.data):buildData(this.p,this.cat); parseData(src); const keep=this.p;
+  save(pc,o={}){ return this.job(null,async()=>{ this._need(); if(!(Number.isInteger(pc)&&pc>=0&&pc<256)) throw new PedalError('arg','slot inválido'); if(!o.data&&this.isLive&&pc===this.p.pc&&this.scn&&this.scn.have) return this._scStore(()=>this._store()); const src=o.data?clean(o.data):buildData(this.p,this.cat); parseData(src); const keep=this.p;
       let r; try{ this.undo[pc]=await this._origOf(pc); r=await this._write(pc,src); }catch(e){ if(keep&&!o.data){ this.p=keep; this.dirty=true; } throw e; } if(!o.quiet||this.p){ this._adoptAll(r.now); this.dirty=false; } return r; }); }
 }
+// ------------------------------------------------------------- cenas (docs/CENAS_LT.md): mensagem 0x1003 versao 2
+SC.mixin(Pedal,PedalError);
+const stOf=p=>{ const u=new Uint8Array(SC.SZ), v=new DataView(u.buffer); let on=0; p.blocks.forEach((b,k)=>{ for(let j=0;j<15;j++) v.setFloat32(60*k+4*j,fin(b.fl[j],0),true); if(b.on) on|=1<<k; }); v.setUint32(660,on,true); return u; };
+const FIRM='Para usar as cenas por aqui, instale na GP-200LT o firmware da versão 2.2 (botão “?”).';
+Object.assign(Pedal.prototype,{
+  /** Resposta: [2,op,resultado,pagina das chaves,ha banco,modo,presenca,ativa(255=Base),pendente,na fila,base valida,0, 664 bytes no op 5]. false = firmware sem cenas. */
+  async _sc(cmd,op,arg=0){ /* o firmware 2.1 responde na versao 1: so vale como 'sem cenas' se repetir */ let x; for(let n=0;n<3;n++){ x=await this._scMsg(cmd,op,arg); if(x!==false) break; await this.sleep(60); } return x; },
+  async _scMsg(cmd,op,arg){ const w=this.expect((t,x)=>t!==0x1003?undefined:x.length===20&&x[0]===1?false:(x.length===12||x.length===676)&&x[0]===2&&x[1]===op?Uint8Array.from(x):undefined,this.o.abMs||1200); this._recs([{type:0x1003,value:Uint8Array.from([2,op,arg,0])}],cmd); return w; },
+  async _scSt(){ const x=await this._sc(0x11,0); if(!x) throw new PedalError('timeout','a pedaleira não respondeu à leitura das cenas'); return x; },
+  async _scWait(ok,w){ const t0=Date.now(); for(;;){ const x=await this._scSt(); if(!x[8]&&!x[9]&&ok(x)) return x; if(Date.now()-t0>4000) throw new PedalError('cena',w); await this.sleep(25); } },
+  async _scDo(op,arg,ok,w){ for(let n=0;;n++){ const x=await this._sc(0x12,op,arg); if(!x) throw new PedalError('timeout',w); if(!x[2]) break; if(x[2]!==2||n>40) throw new PedalError('cena',w); await this.sleep(50); } return this._scWait(ok,w); },
+  async _scRead(){ if(this.abOk===false||this.scFw===false) return {no:FIRM}; const x=await this._sc(0x11,0); if(x===false){ this.scFw=false; return {no:FIRM}; } if(!x) throw new PedalError('timeout','a pedaleira não respondeu'); this.scFw=true;
+    const o={max:4,have:!!x[4]&&x[6]!==0,act:x[4]&&x[6]&&x[7]<4?x[7]:-1,tpl:x[3],st:[],masks:null,keys:this.p?this.p.blocks.map(b=>b.id>>>0):[]}; if(!o.have) return o;
+    const get=async a=>{ const y=await this._sc(0x11,5,a); if(!y||y.length!==676||y[2]) throw new PedalError('timeout','a pedaleira não entregou a cena'); return y.slice(12); }; const h=await get(5); o.masks=[...Array(NB)].map((_,k)=>h[8+2*k]|h[9+2*k]<<8); for(let i=0;i<4;i++) o.st.push(await get(i));
+    o.base=o.act<0&&this.p?stOf(this.p):x[10]?await get(4):this.orig?stOf(parseData(this.orig.data)):o.st[0]; return o; },
+  async _scNow(){ if(!this.scFw) return null; const x=await this._scSt(); return x[8]||x[9]?null:{have:!!x[4]&&x[6]!==0,act:x[4]&&x[6]&&x[7]<4?x[7]:-1}; },
+  async _scLive(){ const p=await this._read(null); if(this.abOk) await this._abGet(p); return p; },
+  _scRecall(i){ return this._scDo(2,i,x=>x[7]===i,'a pedaleira não abriu a cena '+SC.NM[i]); },
+  _scBase(){ return this._scDo(4,0,x=>x[7]===255,'a pedaleira não voltou para a Base'); },
+  _scCapture(i){ return this._scDo(3,i,x=>x[7]===i&&x[6]===15,'a pedaleira não guardou a cena '+SC.NM[i]); },
+  async _scCreate(){ const x=await this._scSt(); let foot=x[3]===3; if(!foot&&x[4]&&x[3]===2){ const g=this.glob||await this._globRead(); foot=[0,2,4,6].some(s=>g.fs[2]&&g.fs[2][s]>=27&&g.fs[2][s]<=30); } if(!foot) await this._scDo(1,0,x=>x[4]&&x[3]===3,'a pedaleira não entrou no modo de cenas'); for(let i=0;i<4;i++) await this._scCapture(i); await this._scBase(); },
+  /** Refaz as cenas guardadas em o sobre o preset gravado que esta aberto. Bloco com outro modelo recebe os valores da Base. */
+  async _scCarry(o){ if(!(await this._scSt())[4]) await this._scDo(1,0,x=>x[4],'a pedaleira não entrou no modo de cenas'); const base=await this._read(null); let now=base; const own=this.own; this.own=true;
+    try{ for(let i=0;i<o.st.length;i++){ for(let k=0;k<NB;k++){ const b=now.blocks[k], m=this.info(k).m, eq=b.id>>>0===o.keys[k], val=s=>eq?SC.val(o.st[i],k,s):base.blocks[k].fl[s]; if(m) for(const q of m.p.slice().sort((x,y)=>(x.sy!==undefined)-(y.sy!==undefined))) if(q.s<13&&Math.abs(b.fl[q.s]-val(q.s))>1e-6) await this._param(k,q.s,val(q.s)); if(!this._scFollow(k)&&b.on!==SC.isOn(o.st[i],k)){ this._send(U.buildBypassMsg(k,SC.isOn(o.st[i],k))); await this.sleep(this.gap); } } await this._scCapture(i); now=await this._read(null); } await this._scBase(); this._adopt(await this._scLive()); }finally{ this.own=own; } },
+  _scFollow(k){ const d=this.info(k).d; return !!d&&d.f===10&&this.p.exp.some(e=>e.mod===k); },
+  async _scPre(){ const s=this.scn; this._scOld=this.p.blocks.some((b,k)=>b.id>>>0!==s.keys[k])?{st:s.st,keys:s.keys}:null; },
+  async _scPost(){ const o=this._scOld; this._scOld=null; if(!o) return false; await this._scCarry(o); return true; },
+  /** Gravacao que mantem as cenas: a pedaleira grava o que esta tocando. So a partir da Base. */
+  async _store(){ const p=this.p, pc=p.pc; this.busy='gravando'; const own=this.own; this.own=true; this.emit('state'); try{ const x=await this._scSt(); if(x[7]<4) throw new PedalError('cena','uma cena está aberta; nada foi gravado'); const now=await this._read(null); if(now.pc!==pc) throw new PedalError('sel','a pedaleira mudou de preset; nada foi gravado'); this.undo[pc]=await this._origOf(pc);
+      const T=(t,n,s)=>{ const v=new Uint8Array(4+n); v[0]=pc; for(let i=0;i<n&&i<s.length;i++) v[4+i]=s.charCodeAt(i); this._recs([H0,{type:t,value:v}]); }; for(const [t,n,s] of [[7,16,p.name||'Preset'],[9,16,p.author||''],[11,40,p.note||'']]){ T(t,n,s); await this.sleep(this.gap); }
+      const v=new Uint8Array(20); v[0]=pc; for(let i=0;i<16;i++) v[4+i]=(p.name||'Preset').charCodeAt(i)||0; this._recs([{type:0x2003,value:v}]); const want=buildData(p,this.cat); let st, df;
+      for(let n=0;n<8;n++){ await this.sleep(this.o.selMs===undefined?250:this.o.selMs); st=await this.link.readStoredPatch(pc,{}); df=0; for(let i=8;i<RD;i++) if(st[i]!==want[i]&&!skip(i)) df++; if(!df) break; } if(df) throw new PedalError('verify','a pedaleira gravou algo diferente do que está tocando ('+df+' bytes). Confira o preset');
+      this.orig={pc,data:st}; this.dirty=false; this.emit('change'); return {ok:true,bad:[],now:p}; }finally{ this.own=own; this.busy=''; this.emit('state'); } },
+
+  _store0(){ return this._store(); },
+
+  // ----- chaves do pe: A, B, C, D nas chaves 1 a 4 e o modo Cenas da propria pedaleira; outro arranjo usa a pagina Usuario
+  async scFoot(){ const g=await this.readGlobals(); return this.job(null,async()=>{ if(!this.scFw) return null; const x=await this._scSt(), F=g.fs[2], any=[0,2,4,6].some(s=>F[s]>=27&&F[s]<=30); return {map:x[3]===3?[27,28,29,30]:[0,2,4,6].map(s=>x[3]===2||any?F[s]:27+s/2),names:[1,2,3,4].map(i=>'Chave '+i),opts:[[0,'Nada'],...[0,1,2,3].map(i=>[27+i,'Cena '+SC.NM[i]]),[11,'Preset +'],[12,'Preset −'],[9,'Banco +'],[10,'Banco −'],[8,'TAP (tempo)'],[7,'Afinador']],mode:x[3]===3||(x[3]===2&&any),note:'Pisar de novo na chave da cena aberta volta para a Base. Um arranjo diferente de A, B, C, D muda a página “Usuário” das chaves (Ajustes gerais → Chaves).'}; }); },
+  scSetFoot(o){ return this.job(null,async()=>{ if(!o.mode) await this._setGlobal(0x18,0); else if(o.map.join()==='27,28,29,30') await this._scDo(1,0,x=>x[3]===3,'a pedaleira não entrou no modo de cenas'); else{ for(let i=0;i<4;i++) if(!this.glob||this.glob.fs[2][2*i]!==o.map[i]) await this._setFs(2,2*i,o.map[i]); await this._setGlobal(0x18,2); } if(this.glob&&o.mode&&o.map.join()==='27,28,29,30') this.glob.g[0x18]=3; await this._scRefresh(); return true; }); }
+});
 // ------------------------------------------------------------- A/B: palavras gravadas no preset e contas da cadeia
 const _f=new Float32Array(1), _u=new Uint32Array(_f.buffer), toU=x=>{ _f[0]=x; return _u[0]; }, toF=u=>{ _u[0]=u>>>0; return _f[0]; };
 const abOk=s=>[s.start,s.split,s.end,s.invert,s.align,s.blend,s.panA,s.panB].every(Number.isInteger)&&s.start>=0&&s.start<=s.split&&s.split<=s.end&&s.end<=NB&&(s.invert===0||s.invert===1)&&Math.abs(s.align)<=32&&s.blend>=0&&s.blend<=200&&Math.abs(s.panA)<=100&&Math.abs(s.panB)<=100;

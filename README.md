@@ -6,8 +6,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.1.exe` | `GP-200-Mac-2.1.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.1.exe` | `GP-200LT-Mac-2.1.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.2.exe` | `GP-200-Mac-2.2.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.2.exe` | `GP-200LT-Mac-2.2.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -19,6 +19,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 
 - Edita presets ao vivo: troca modelos, gira knobs, liga e desliga blocos, muda a ordem.
 - Coloca qualquer tipo de efeito em qualquer bloco, ou deixa o bloco vazio.
+- **Cenas**: vários sons no mesmo preset. Você escolhe quais pedais ligam, quais knobs mudam e qual chave do pé chama cada cena. [Como usar](#cenas).
 - **Cadeia A/B**: dois caminhos paralelos com mistura, pan, polaridade e atraso.
 - **NAM**: importa arquivos `.nam` A2 Lite (48 kHz, 1.871 pesos) em 32 slots.
 - Importa IR `.wav` e capturas SnapTone.
@@ -26,7 +27,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - Backup e restauração de presets, abrir e exportar `.prst`.
 - Filtro de segurança: só saem para a pedaleira as mensagens de uma lista fechada.
 
-NAM, cadeia A/B e troca livre de tipo de bloco **precisam de um firmware modificado**. No original eles não funcionam.
+Cenas, NAM, cadeia A/B e troca livre de tipo de bloco **precisam de um firmware modificado**. No original eles não funcionam.
 
 ## Firmware
 
@@ -39,7 +40,33 @@ NAM, cadeia A/B e troca livre de tipo de bloco **precisam de um firmware modific
 
 **GP-200LT, em resumo:** baixe o firmware oficial **versão 1.8.0** no [site da Valeton](https://valeton.net/firmware/), solte o arquivo em `GP200LT-firmware-completo.html` e instale o `.bin` que a página gerar. Nenhuma outra versão serve. O `.bin` pronto não é distribuído.
 
-O firmware da GP-200LT traz cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
+O firmware da GP-200LT traz cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
+
+**Já tinha o nosso firmware da 2.1 na GP-200LT?** Monte e instale o novo para usar as cenas pelo programa. O resto continua funcionando com o antigo.
+
+## Cenas
+
+Uma cena é um som diferente dentro do mesmo preset. Na troca, a pedaleira só liga, desliga e gira o que você escolheu.
+
+1. Monte o som normal do preset. Ele é a **Base**.
+2. Na faixa **CENAS**, embaixo da cadeia, clique em **Criar cenas neste preset**.
+3. Clique em **A** e ligue, desligue ou gire o que quiser. Isso fica só na cena A. Repita em **B**, **C** e **D**.
+4. Para ver tudo junto, clique em **Escolher pedais e knobs**: uma tabela com os pedais e os knobs de cada cena. Em laranja, o que é diferente da Base.
+5. Em **Chaves do pé**, escolha qual chave chama cada cena.
+6. Clique em **Salvar**. Sem isso as cenas se perdem ao trocar de preset.
+
+| Pedaleira | Cenas por preset | Precisa de |
+|---|---|---|
+| **GP-200LT** | 4 | nosso firmware da versão 2.2 |
+| **GP-200** (comum) | 4 | Custom 0.8.2 do Goaltoday |
+| **GP-200** (comum) | até 8 | Custom 0.8.4 do Goaltoday |
+
+Bom saber:
+
+- Modelos, ordem dos pedais e cadeia A/B são os mesmos em todas as cenas. Mude-os na Base.
+- O espaço é limitado. Se houver knobs diferentes demais, o programa avisa e não grava.
+- O knob ligado ao pedal de expressão segue a posição do pedal, não a cena.
+- Na GP-200LT, pisar de novo na chave da cena aberta volta para a Base. Espere um instante entre uma cena e outra.
 
 ## Como usar
 
@@ -64,7 +91,7 @@ Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no 
 
 Presets, e na GP-200LT também os ajustes gerais. IR, NAM e SnapTone ficam de fora.
 
-Na **GP-200 comum**, as Scenes A-D também ficam de fora. Restaurar um backup, desfazer uma gravação ou salvar em outro slot apaga as Scenes do slot gravado.
+As **cenas** também ficam de fora. Restaurar um backup ou desfazer uma gravação apaga as cenas daquele slot. Salvar em outro slot leva as cenas junto.
 
 ## "Pode conter malware": o que fazer
 
@@ -101,6 +128,10 @@ Tela inicial:
 
 ![Tela inicial](docs/prints/lt-inicio.png)
 
+Cenas, com os pedais e knobs de cada uma:
+
+![Cenas](docs/prints/lt-cenas.png)
+
 Cadeia dupla de sinal (A/B):
 
 ![Cadeia dupla A/B](docs/prints/lt-ab.png)
@@ -119,6 +150,10 @@ Tela inicial:
 
 ![Tela inicial](docs/prints/gp200-inicio.png)
 
+Cenas, com os pedais e knobs de cada uma:
+
+![Cenas](docs/prints/gp200-cenas.png)
+
 Cadeia dupla de sinal (A/B):
 
 ![Cadeia dupla A/B](docs/prints/gp200-ab.png)
@@ -135,6 +170,7 @@ Ajustes gerais:
 
 Tudo foi testado com pedaleira simulada ou com o firmware em emulador. Ainda não foi confirmado numa pedaleira real:
 
+- as cenas, nas duas pedaleiras;
 - a cadeia A/B e os knobs novos do NAM na GP-200LT;
 - a comunicação com a GP-200 comum;
 - o programa da GP-200LT num Mac;

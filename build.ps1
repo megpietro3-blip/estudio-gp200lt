@@ -1,11 +1,12 @@
 # Gera dist\EstudioLT.exe (GP-200LT) e dist\EstudioGP200.exe (GP-200 comum). Usa so o compilador que ja vem no Windows (.NET Framework 4).
-$ErrorActionPreference='Stop'; $r=$PSScriptRoot; $csc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"; New-Item -ItemType Directory -Force "$r\dist" | Out-Null
-$base=@('index.html','app.css','app.js','guard.js','core.js','catalog.json','drums.json','engine\gp200usb.js','engine\nam_engine.js','engine\dsp_fit.js','engine\nam_a2lite.js','engine\importers.js','engine\desenhos.js')
+param([string]$Saida='dist')
+$ErrorActionPreference='Stop'; $r=$PSScriptRoot; $csc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"; New-Item -ItemType Directory -Force "$r\$Saida" | Out-Null
+$base=@('index.html','app.css','app.js','guard.js','core.js','catalog.json','drums.json','engine\gp200usb.js','engine\cenas.js','engine\nam_engine.js','engine\dsp_fit.js','engine\nam_a2lite.js','engine\importers.js','engine\desenhos.js')
 function New-App($exe,$src,$files,$def){
-  $a=@('/nologo','/target:winexe','/optimize+','/codepage:65001',"/out:$r\dist\$exe","/win32icon:$r\host\icon.ico",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll',"/resource:$r\host\icon.png,icon.png"); if($def){ $a+="/define:$def" }
+  $a=@('/nologo','/target:winexe','/optimize+','/codepage:65001',"/out:$r\$Saida\$exe","/win32icon:$r\host\icon.ico",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll',"/resource:$r\host\icon.png,icon.png"); if($def){ $a+="/define:$def" }
   foreach($x in $files){ $a+="/resource:$r\$src\$x,$(Split-Path $x -Leaf)" }
   & $csc $a "$r\host\Program.cs"; if($LASTEXITCODE){ throw "csc falhou: $exe" }
 }
 New-App 'EstudioLT.exe' 'src' ($base+@('template.txt','engine\kmodel.js','engine\record.js','engine\calworker.js')) ''
 New-App 'EstudioGP200.exe' 'gp200\src' $base 'GP200'
-Get-ChildItem "$r\dist\*.exe" | Select-Object Name,Length
+Get-ChildItem "$r\$Saida\*.exe" | Select-Object Name,Length

@@ -11,7 +11,7 @@ const EQ={1:[19,20000],8:[20,20000],0xA:[-20,20],9:[0.1,10],0xC:[20,20000],0xE:[
 const SLOTS=[0,1,2,3,4,5,6,7,0x11,0x12,0x13];                                      // chaves da LT
 const slotKind=s=>s>=0x11?'combo':s&1?'hold':'tap';
 /** Funcao permitida nesse tipo de chave. */
-function fnOk(kind,fn){ if(!Number.isInteger(fn)||fn<0||fn>0x1A||fn===0x16) return false; const ctrl=(fn>=1&&fn<=4)||fn>=0x17;
+function fnOk(kind,fn,t){ if(t===2&&kind==='tap'&&fn>=0x1B&&fn<=0x1E) return true; /* Cena A..D, so na pagina Usuario */ if(!Number.isInteger(fn)||fn<0||fn>0x1A||fn===0x16) return false; const ctrl=(fn>=1&&fn<=4)||fn>=0x17;
   if(kind==='tap') return true; if(kind==='hold') return !ctrl&&fn!==8; if(kind==='combo') return fn!==8; return kind==='ext'&&fn!==0x15; }
 const setOk=(id,v)=>{ const t=SET[id]; return !!t&&Number.isInteger(v)&&(t[0]==='ext'?fnOk('ext',v):v>=t[0]&&v<=t[1]); };
 const eqOk=(id,v)=>{ const t=EQ[id]; return !!t&&typeof v==='number'&&Number.isFinite(v)&&v>=t[0]-1e-4&&v<=t[1]+1e-4; };
@@ -43,7 +43,7 @@ class Guard{
   }
   _head(p,n){ const len=p[2]|p[3]<<8; if(n===1184){ this._wrHead(p); return; } if(len!==n-4) no('tamanho incoerente'); this._item(p[0]|p[1]<<8,p.subarray(4)); }
   _item(t,v){ const s=v[0]|v[1]<<8; if(t===0x100A?s>=20:!(s<=16||(s>=0x40&&s<=0x5F))) no('slot '+s); if(v[2]||v[3]) no('cabeçalho'); this._name(v.subarray(8,24)); }
-  _name(a){ if(!a[0]) no('nome vazio'); let end=false; for(const c of a){ if(!c) end=true; else if(end||c<32||c>126) no('nome inválido'); } }
+  _name(a,empty){ if(!a[0]&&!empty) no('nome vazio'); let end=false; for(const c of a){ if(!c) end=true; else if(end||c<32||c>126) no('nome inválido'); } }
   _wrHead(p){ const pc=p[6]; if(p[0]||p[1]||p[2]!==4||p[3]||p[4]!==1||p[5]||p[7]||p[8]!==1||p[9]||p[10]!==4||p[11]||p[12]!==pc||p[13]||p[14]!==pc||p[15]) no('cabeçalho de preset'); }
   _msg(cmd,d){
     const dv=new DataView(d.buffer), u16=o=>dv.getUint16(o,true), R=[]; let at=0;
@@ -56,7 +56,7 @@ class Guard{
       case 1: return need(pre&&n===4&&!v[3]&&(d[4]===1?v[0]===v[2]&&!v[1]:v[0]===0xFF&&v[1]===0xFF)&&d[6]===v[2],'leitura');
       case 0x1006: case 0x1007: return need(!pre&&n===0);
       case 7: return need(!pre&&n===4&&z(1,4));
-      case 0x1003: return need(!pre&&n===4&&v[0]===1&&z(1,4));
+      case 0x1003: return need(!pre&&n===4&&!v[3]&&(v[0]===1?z(1,4):v[0]===2&&(v[1]===0?!v[2]:v[1]===5&&v[2]<=5)));
       case 0x1008: return need(!pre&&n===4&&!v[1]&&!!SET[v[0]]&&z(2,4),'id '+x.getUint16(0,true));
       case 0x100F: return need(!pre&&n===4&&v[0]<=2&&!v[1]&&SLOTS.includes(v[2])&&!v[3]);
       case 0x1005: return need(!pre&&n===8&&!v[1]&&!!EQ[v[0]]&&z(2,8));
@@ -73,11 +73,13 @@ class Guard{
       case 0x0C: { const g=v[0]>>4, e=v[0]&15; return need(pre&&n===12&&g<=2&&e<=2&&(v[1]===0xFF||(v[1]<=10&&v[2]<=12))&&Number.isFinite(x.getFloat32(4,true))&&Number.isFinite(x.getFloat32(8,true)),'EXP'); }
       case 0x0F: return need(pre&&n===8&&v[0]<8&&z(1,4),'CTRL');
       case 0x10: return need(pre&&n===4&&v[0]<=2&&(v[1]<=10?v[2]<=12:(v[1]===0xB||v[1]===0xC||v[1]===0xFF)&&!v[2])&&!v[3],'acesso rápido');
-      case 0x1003: return need(!pre&&n===12&&abOk(v),'A/B');
+      case 0x1003: if(n===4) return need(!pre&&v[0]===2&&!v[3]&&(v[1]===1||v[1]===4?!v[2]:(v[1]===2||v[1]===3)&&v[2]<=3),'cena'); return need(!pre&&n===12&&abOk(v),'A/B');
+      case 7: case 9: case 11: need(pre&&n===(t===11?44:20)&&z(1,4),'texto'); return this._name(v.subarray(4),true);
+      case 0x2003: need(!pre&&n===20&&z(1,4),'gravar'); return this._name(v.subarray(4));
       case 0x1001: { const u=n===4?u16le(v,2):-1, k=[[0,99],[0,100],[40,250]][v[0]]; return need(pre&&!!k&&!v[1]&&u>=k[0]&&u<=k[1],'bateria'); }
       case 0x1011: return need(pre&&n===4&&!v[0]&&!v[1]&&v[2]<=1&&!v[3],'bateria');
       case 0x1005: return need(!pre&&n===8&&!v[1]&&z(2,4)&&eqOk(v[0],x.getFloat32(4,true)),'EQ');
-      case 0x100F: return need(!pre&&n===4&&v[0]<=2&&!v[1]&&SLOTS.includes(v[2])&&fnOk(slotKind(v[2]),v[3]),'chave');
+      case 0x100F: return need(!pre&&n===4&&v[0]<=2&&!v[1]&&SLOTS.includes(v[2])&&fnOk(slotKind(v[2]),v[3],v[0]),'chave');
       case 0x1008: { need(!pre&&n===4,'tamanho'); const id=u16le(v,0), val=x.getInt16(2,true); if(id===0) return need(val>=0&&val<=255,'preset');
         if(id===0x17||id===0x29){ const o=this.once; this.once=null; return need(!!o&&o.id===id&&o.v===val&&Date.now()-o.t<15000,'exclusão sem pedido do usuário'); }
         return need(setOk(id,val),'id '+id+' valor '+val); }
