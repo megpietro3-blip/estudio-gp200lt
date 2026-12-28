@@ -24,7 +24,7 @@ const limpa=s=>String(s==null?'':s).replace(/[\u0000-\u001f<>]/g,' ').replace(/\
 const fala=(pedido,antes)=>(antes?'Previous answer:\n'+JSON.stringify(antes)+'\n\nChange request: ':'Request: ')+limpa(pedido);
 /** Acha o JSON na resposta, mesmo com texto em volta. */
 function ler(t){ if(t&&typeof t==='object') return t; t=String(t||''); const a=t.indexOf('{'), b=t.lastIndexOf('}'); if(a<0||b<=a) throw Error('a IA respondeu de um jeito que não deu para entender'); try{ return JSON.parse(t.slice(a,b+1)); }catch(e){ throw Error('a IA respondeu de um jeito que não deu para entender'); } }
-function acha(cat,f,nome){ const n=norm(String(nome).replace(/\([^)]*\)\s*$/,'')); if(!n) return null; const M=usaveis(cat,f); return M.find(m=>norm(m.n)===n)||M.find(m=>norm(m.n)===norm(nome))||null; }
+function acha(cat,f,nome){ const n=norm(String(nome).replace(/\([^)]*\)\s*$/,'')); if(!n) return null; const M=usaveis(cat,f).filter(m=>!m.fora); return M.find(m=>norm(m.n)===n)||M.find(m=>norm(m.n)===norm(nome))||null; }
 function numeros(a){ const o={}; const p=(k,v)=>{ v=typeof v==='number'?v:parseFloat(String(v).replace(',','.')); if(Number.isFinite(v)) o[norm(k)]=v; };
   if(Array.isArray(a)) for(const x of a) x&&p(x.nome||x.name||x.knob,x.valor!==undefined?x.valor:x.value); else if(a&&typeof a==='object') for(const k in a) p(k,a[k]); else for(const x of String(a||'').split(/[;\n]|,(?=\s*[A-Za-z])/)){ const m=x.match(/^\s*(.+?)\s*[=:]\s*(-?[\d.,]+)/); if(m) p(m[1],m[2]); } return o; }
 /** Nome para o visor: so letras comuns, ate 16, sem palavra pela metade. */

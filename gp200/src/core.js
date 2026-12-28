@@ -1,6 +1,6 @@
 /* core.js - logica do Estudio GP-200, sem DOM: catalogo, IDs, preset, sessao com a pedaleira.
    Fonte: GP-200 Custom 0.8.2 Public Protocol 1.2.6. Usa MidiLink (engine/gp200usb.js) para portas, IR e SnapTone. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS); })(typeof self!=='undefined'?self:this,function(U,G,SC){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN){
 'use strict';
 const MODS=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'], NB=11, CAB=5, EQF=6, PEQ=6, NAM=11;
 const RD=1176, PR=1224, B0=0x78, BS=72;
@@ -19,6 +19,10 @@ class Catalog{
   _nat(){ this.nat=this.f.map((f,k)=>k===NAM?null:new Map(f.models.map(m=>[m.id>>>0,m.i]))); }
   /** Ordem dos CAB lida da pedaleira. So aceita uma lista com os mesmos codigos. */
   setCab(ids){ const M=new Map(this.f[CAB].models.map(m=>[m.id>>>0,m])); if(ids.length!==M.size||new Set(ids).size!==ids.length||!ids.every(x=>M.has(x>>>0))) return false; this.f[CAB].models=ids.map((x,i)=>Object.assign({},M.get(x>>>0),{i})); this._nat(); return true; }
+  /** Efeitos proprios instalados: o lugar passa a ter o nome e os controles do efeito novo. */
+  setOwn(L){ this.f.forEach((g,f)=>{ if(f!==NAM&&(L.some(e=>e.f===f)||g.models.some(m=>m.fab))) g.models=g.models.map(m=>{ const o=m.fab||m, e=L.find(e=>e.f===f&&e.i===o.i); return e?{i:o.i,id:o.id,n:e.nome||o.n+' (com defeito)',fab:o,own:e,p:e.knobs.map((k,s)=>{ const r=x=>+(+x).toFixed(4); return {s,n:k.nome,mn:r(k.min),mx:r(k.max),st:r(k.passo)||.01,d:r(k.valor)}; })}:o; }); }); }
+  /** O catalogo de fabrica, para a IA de timbres: os lugares ocupados por efeitos proprios ficam marcados como fora. */
+  fabrica(){ const z=Object.create(this); z.f=this.f.map(g=>Object.assign({},g,{models:g.models.map(m=>m.fab?Object.assign({},m.fab,{fora:true}):m)})); return z; }
   count(f){ return this.f[f].count; }
   /** ID (u32) do modelo i da familia f no bloco pos ; i == count : Vazio. */
   enc(pos,f,i){
@@ -167,11 +171,17 @@ class Pedal{
   async _sendAll(fr){ for(let i=0;i<fr.length;i++){ if(i) await this.sleep(this.o.fragMs===undefined?5:this.o.fragMs); this._send(fr[i]); } }
   async _hello(){ for(let n=0;n<2;n++){ const x=await this._mx(0,0,{},n?1000:500); if(!x) continue; if(x.status||x.p.length!==32) return null; const d=new DataView(x.p.buffer), w=[...Array(8)].map((_,i)=>d.getUint32(4*i,true));
       return w[0]===1&&w[2]===32&&w[3]===8&&w[4]===4144&&(w[5]===128||w[5]===1024)&&w[6]===12&&w[7]===0x3149584D?{flags:w[1],chunk:w[5]}:null; } return null; }
-  async _setup(){ const s=await this._sys(); this.fmt=s.fmt; this.mx=await this._hello(); this.abOk=this.has('chain'); this.cat.peq=false; this.sc8=false; this.knobs2=!!this.mx&&!!(this.mx.flags>>>24&1); this.cat.setNam(this.knobs2); if(!this.mx) return;
+  async _setup(){ const s=await this._sys(); this.fmt=s.fmt; this.mx=await this._hello(); this.abOk=this.has('chain'); this.cat.peq=false; this.sc8=false; this.knobs2=!!this.mx&&!!(this.mx.flags>>>24&1); this.cat.setNam(this.knobs2); this.fx=false; this.fxs=[]; this.cat.setOwn([]); if(!this.mx) return;
     if(this.has('snap')){ const x=await this._mx(7,7,{},600); this.sc8=!!x&&!x.status&&x.p.length===20&&(d=>d.getUint32(0,true)===MBS2&&d.getUint32(4,true)===6800&&d.getUint32(16,true)===8)(new DataView(x.p.buffer)); }
     if(this.has('cabmap')&&this.mx.chunk>=1024){ const x=await this._mxOk(3,1), d=new DataView(x.p.buffer); if(x.a*4!==x.p.length||!this.cat.setCab([...Array(x.a)].map((_,i)=>d.getUint32(4*i,true)))) throw new PedalError('cat','a lista de CAB desta pedaleira é diferente da que este programa conhece'); }
     // o EQ parametrico existe? pergunta de encaixe (so leitura) com todos os outros blocos vazios
-    if(this.has('admit')){ const ids=[...Array(NB).keys()].map(k=>this.cat.enc(k,k,this.cat.count(k))), t=async i=>{ const y=ids.slice(); y[EQF]=this.cat.enc(EQF,EQF,i); return await this._admit(y)===0; }; this.cat.peq=await t(0)&&await t(PEQ); } }
+    if(this.has('admit')){ const ids=[...Array(NB).keys()].map(k=>this.cat.enc(k,k,this.cat.count(k))), t=async i=>{ const y=ids.slice(); y[EQF]=this.cat.enc(EQF,EQF,i); return await this._admit(y)===0; }; this.cat.peq=await t(0)&&await t(PEQ); }
+    if(this.mx.chunk>=1024&&await IN.tem((...a)=>this._mx(...a))){ this.fx=true; await this._own().catch(e=>{ if(e.code==='gone') throw e; this.log('não consegui ler a lista de efeitos próprios: '+e.message); }); } }
+  async _own(prog){ this.fxs=await IN.lista((...a)=>this._mx(...a),prog); this.cat.setOwn(this.fxs); return this.fxs; }
+  /** Grava um efeito proprio (.fxlab) no lugar k. O efeito de fabrica desse lugar sai da pedaleira inteira. */
+  fxInstall(k,bytes,prog=()=>{}){ return this.job(null,async()=>{ if(!this.fx) throw new PedalError('nofx','esta pedaleira não aceita efeitos próprios. Instale o nosso firmware'); const v=IN.VAGAS[k-1], u=v&&this.live&&this.p?this.p.blocks.findIndex((b,m)=>{ const d=this.cat.dec(m,b.id); return d&&!d.none&&d.f===v.f&&d.i===v.i; }):-1;
+      if(u>=0) throw Object.assign(new PedalError('inuse','o efeito desse lugar está no preset aberto'),{at:u}); this.busy='gravando efeito'; this.emit('state');
+      try{ const r=await IN.grava((...a)=>this._mx(...a),k,bytes,crc32,(a,b)=>this.guard.permitEfeito(a,b),prog); await this._own(); return r; } finally{ this.busy=''; this.emit('state'); } }); }
   /** 0 = cabe. */
   async _admit(ids){ const pl=new Uint8Array(44), d=new DataView(pl.buffer); ids.forEach((x,i)=>d.setUint32(4*i,x>>>0,true)); const r=await this._mx(4,0,{payload:pl}); if(!r) throw new PedalError('timeout','a pedaleira não respondeu à pergunta de memória'); return r.status; }
 

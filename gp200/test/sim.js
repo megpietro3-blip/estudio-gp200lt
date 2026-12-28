@@ -41,7 +41,7 @@ class Sim{
   offs(b){const o=[];let i=0;while(i<b.length){const t=b[i]|b[i+1]<<8,n=b[i+2]|b[i+3]<<8;o.push([t,i+4,n]);i+=4+n;}return o;}
   at(b,t,pred=()=>true){for(const [ty,o,n] of this.offs(b))if(ty===t&&pred(b.subarray(o,o+n)))return b.subarray(o,o+n);return null;}
   ids(b){return [...Array(11).keys()].map(m=>dv(this.at(b,20,v=>v[0]===m)).getUint32(4,true));}
-  who(m,id){try{const r=this.res(m,id);return {f:r.family,i:r.ordinal,none:r.none,p:r.parameters};}catch(e){return null;}}
+  who(m,id){try{const r=this.res(m,id),fv=this.fxm&&this.fxm.size&&!r.none?require('../src/engine/instala.js').VAGAS.find(v=>v.f===r.family&&v.i===r.ordinal):null,fx=fv&&this.fxm.get(fv.k);if(fx)return {f:r.family,i:r.ordinal,none:false,p:fx.kn.map((x,i)=>({index:i,default:x.valor}))};return {f:r.family,i:r.ordinal,none:r.none,p:r.parameters};}catch(e){return null;}}
   send(cmd,bytes){for(const f of L.frames(cmd,bytes))for(const s of [...this.sinks])s(f);}
   reply(bytes){this.send(0x12,bytes);}
   recv(f){this.log.push(f);let ms;try{ms=this.rx.feed(f);}catch(e){this.bad.push('quadro '+e.message);return;}for(const m of ms)try{this.msg(m);}catch(e){this.bad.push(e.message+' '+Buffer.from(m.bytes.slice(0,24)).toString('hex'));}}
@@ -111,7 +111,21 @@ class Sim{
     if(k==='5/2'){const t=this.nt;if(!t||q.b!==4242||q.a!==t.at||q.r!==t.r)return L_({status:3});t.d.set(p,t.at);t.at+=p.length;if(this.o.namFail&&t.at>3000){this.nt=null;return L_({status:4});}return L_({r:q.r,a:t.at,b:4242});}
     if(k==='5/3'){const t=this.nt;if(!t||t.at!==7552||q.a!==t.slot)return L_({status:3});this.nam[t.slot]=t.d;this.nt=null;this.bankCommits++;if(this.o.namMute)return;return L_({r:L.crc32(t.d),a:7552,b:t.slot,payload:t.d.slice(0,64)});}
     if(k==='5/4'){this.nt=null;this.aborts=(this.aborts||0)+1;return L_();}
+    if(q.service===6)return this.fxs(q,L_,u);
     throw Error('MXE1 '+k);}
+  // ---- servico 6, escrito a partir da leitura do receptor do firmware (as respostas foram conferidas com ele emulado)
+  fxs(q,L_,u){if(this.o.nofx)return;const T=require('../src/engine/instala.js').VAGAS,k=q.op,p=q.payload,s=this.fxst,F=this.fxm=this.fxm||new Map(),D=x=>dv(x);if(q.r===undefined)throw Error('6');
+    if(k===9){if(q.r||q.a||q.b||p.length)return L_({status:5});return L_({a:0x52333238,b:124});}
+    if(k===0)return L_({a:57344,payload:nul(32)});
+    if(k===8){const o=nul(96),d=D(o),nm=(t)=>{for(let i=0;i<t.length&&i<31;i++)o[0x40+i]=t.charCodeAt(i);};d.setUint32(0,0x31435846,true);if(q.a===0){d.setUint32(4,1,true);d.setUint32(16,124,true);for(const [c] of F)o[0x28+(c-1>>3)]|=1<<(c-1&7);return L_({payload:o});}
+      const f=F.get(q.a);d.setUint32(4,1,true);d.setUint32(12,q.a,true);if(!f)return L_({payload:o});d.setUint32(8,1,true);d.setUint32(0x20,f.kn.length,true);if(q.b===0)nm(f.nome);else{const x=f.kn[q.b-1];if(!x)return L_({status:5});nm(x.nome);[x.min,x.max,x.passo,x.valor].forEach((y,i)=>d.setFloat32(0x2c+4*i,y,true));}return L_({payload:o});}
+    if(k===5){this.fxst=null;return L_();}
+    if(k===1){if(q.a<0x438||q.a>57344||p.length||q.b)return L_({status:5});this.fxst={r:q.r,d:nul(q.a),at:0,tok:777,ok:0};return L_({r:q.r,a:q.a,b:777});}
+    if(!s)return L_({status:2});
+    if(k===2){if(q.r!==s.r||q.b!==s.tok||q.a!==s.at||!p.length||p.length>1024||q.a+p.length>s.d.length)return L_({status:2});s.d.set(p,q.a);s.at+=p.length;if(this.o.fxCai&&s.at>2000)return;return L_({r:q.r,a:s.at,b:s.tok});}
+    if(k===3){if(q.r!==s.r||q.b!==s.tok||s.at!==s.d.length||q.a)return L_({status:2});if(L.crc32(s.d)!==q.r)return L_({status:5});s.ok=1;return L_({r:q.r,a:s.d.length});}
+    if(k===6){if(!s.ok||q.r!==s.r||q.b||!T[q.a-1])return L_({status:5});const v=T[q.a-1],e=require('../src/engine/efeito.js').ler(s.d);if(this.ids(this.live).some((id,m)=>(w=>w&&!w.none&&w.f===v.f&&w.i===v.i)(this.who(m,id))))return L_({status:4});if(e.ocupa>v.cabe)return L_({status:5});F.set(q.a,{nome:e.nome,kn:e.knobs,d:s.d});this.fxst=null;this.fxn=(this.fxn||0)+1;if(this.o.fxMudo)return;return L_({r:q.r,a:s.d.length,b:9});}
+    throw Error('MXE1 6/'+k);}
   access(name='GP-200'){const self=this,mk=(id,x)=>Object.assign({id,name,state:'connected',connection:'open',open:async()=>{},close:async()=>{}},x),inp=mk('i',{onmidimessage:null}),out=mk('o',{send(b){setImmediate(()=>self.recv(Uint8Array.from(b)));}});this.sinks.add(f=>setImmediate(()=>{if(inp.onmidimessage)inp.onmidimessage({data:f});}));return {inputs:new Map([['i',inp]]),outputs:new Map([['o',out]]),onstatechange:null};}
 }
 module.exports={Sim,load,MSG,CAT,S,hex,dv};

@@ -1,6 +1,6 @@
 /* guard.js - porteiro: a UNICA passagem para a porta MIDI. Tudo que nao esta nesta lista e recusado, leituras inclusive.
    Fonte: GP-200 Custom 0.8.2 Public Protocol 1.2.6 (capitulos 1 a 7). */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(); else root.GPGUARD=f(); })(typeof self!=='undefined'?self:this,function(){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/instala.js'),require('./engine/efeito.js')); else root.GPGUARD=f(root.INSTALA,root.EFEITO); })(typeof self!=='undefined'?self:this,function(IN,EF){
 'use strict';
 // ajustes globais (0x1008): seletor -> [min,max,posicao nos 72 bytes da leitura 0x1007,largura]
 const SET={1:[-20,20,6],2:[0,2,8],3:[0,1,10],4:[0,1,12],5:[-20,20,14],6:[0,1,16],7:[0,1,18],8:[0,1,20],9:[-20,20,22],12:[0,2,45,1],14:[0,2,28],15:[0,16,30],16:[0,16,32],17:[-1,16,34],18:[-1,16,36],19:[0,4,38],20:[0,1,40],21:[0,1,42],
@@ -23,7 +23,7 @@ const crc32=u=>{ let c=0xFFFFFFFF; for(let i=0;i<u.length;i++) c=TAB[(c^u[i])&25
 const WR=[[0,0,4],[8,1,4],[16,2,88],[0x6C,8,16]]; for(let k=0;k<11;k++) WR.push([0x80+72*k,0x14,68]); for(let i=0;i<9;i++) WR.push([0x398+16*i,0xC,12]); for(let i=0;i<3;i++) WR.push([0x428+8*i,0x10,4]); for(let i=0;i<8;i++) WR.push([0x440+12*i,0xF,8]);
 
 class Guard{
-  constructor(cat){ this.cat=cat; this.m=null; this.once=null; this.nam=null; this.refused=[]; }
+  constructor(cat){ this.cat=cat; this.m=null; this.once=null; this.nam=null; this.fx=null; this.refused=[]; }
   /** Autoriza UMA exclusao, pedida e confirmada pelo usuario. kind: ir | snap */
   permitDelete(kind,slot){ const lim={ir:[20,23],snap:[10,41]}[kind]; if(!lim||!Number.isInteger(slot)||slot<0||slot>=lim[0]) no('exclusão inválida'); this.once={id:lim[1],v:slot,t:Date.now()}; }
   /** Autoriza UMA gravacao de NAM: so este registro, neste slot, com um unico COMMIT. */
@@ -32,6 +32,8 @@ class Guard{
     let z=false; for(let i=16;i<48;i++){ if(!r[i]) z=true; else if(z||i>=32||!/[A-Za-z0-9 _-]/.test(String.fromCharCode(r[i]))) no('nome de NAM inválido'); } if(!r[16]) no('nome de NAM vazio');
     for(let i=48;i<64;i++) if(r[i]) no('registro de NAM inválido'); if(r.subarray(7548).some(x=>x)) no('registro de NAM inválido'); for(let i=64;i<7548;i+=4) if(!Number.isFinite(d.getFloat32(i,true))) no('peso de NAM inválido'); if(!(d.getFloat32(7544,true)>0)) no('escala de NAM inválida');
     this.nam={slot,r,st:0,at:0}; }
+  /** Autoriza UMA gravacao de efeito proprio: so este arquivo, neste lugar, salvo uma vez. */
+  permitEfeito(k,bytes){ const v=IN.VAGAS[k-1], b=Uint8Array.from(bytes||[]); if(!v||v.k!==k||v.f===3) no('lugar de efeito inválido'); let e; try{ e=EF.ler(b); }catch(x){ no('efeito inválido'); } if(b.length>IN.MAX||e.ocupa>v.cabe) no('o efeito não cabe nesse lugar'); this.fx={k,b,crc:crc32(b),st:0,at:0,tok:0}; }
   /** Confere um quadro. Lanca GuardError se ele nao puder sair. */
   check(b){ try{ this._frame(b); }catch(e){ this.m=null; this.refused.push(e.message); if(this.refused.length>50) this.refused.shift(); throw e; } }
   _frame(b){
@@ -46,7 +48,7 @@ class Guard{
     const m=this.m; if(!m||m.cmd!==cmd||m.n!==n||m.at!==off) no('quadro fora de ordem');
     m.d.set(p,off); m.at+=c; if(m.at<n) return; this.m=null; this._msg(cmd,m.d);                          // o ultimo quadro so sai se a mensagem inteira for valida
   }
-  _head(p,n){ const len=p[2]|p[3]<<8, t=p[0]|p[1]<<8; if(n===1184){ this._wrHead(p); return; } if(len!==n-4) no('tamanho incoerente'); if(t===0x1009){ if((p[6]===2||p[6]===7)&&p[7]===3) return; if(!this.nam||p[6]!==5||p[7]!==2) no('bloco de NAM sem pedido do usuário'); return; } this._item(t,p.subarray(4)); }
+  _head(p,n){ const len=p[2]|p[3]<<8, t=p[0]|p[1]<<8; if(n===1184){ this._wrHead(p); return; } if(len!==n-4) no('tamanho incoerente'); if(t===0x1009){ if((p[6]===2||p[6]===7)&&p[7]===3) return; if(p[6]===6&&p[7]===2){ if(!this.fx||this.fx.st!==1) no('bloco de efeito sem pedido do usuário'); return; } if(!this.nam||p[6]!==5||p[7]!==2) no('bloco de NAM sem pedido do usuário'); return; } this._item(t,p.subarray(4)); }
   _item(t,v){ const s=v[0]|v[1]<<8; if(s>=(t===0x100A?20:10)) no('slot '+s); if(v[2]||v[3]) no('cabeçalho'); this._name(v.subarray(8,24)); }
   _name(a,empty){ if(!a[0]&&!empty) no('nome vazio'); let end=false; for(const c of a){ if(!c) end=true; else if(end||c<32||c>126) no('nome inválido'); } }
   _wrHead(p){ const pc=p[6]; if(p[0]||p[1]||p[2]!==4||p[3]||p[4]!==1||p[5]||p[7]||p[8]!==1||p[9]||p[10]!==4||p[11]||p[12]!==pc||p[13]||p[14]!==pc||p[15]) no('cabeçalho de preset'); }
@@ -106,6 +108,14 @@ class Guard{
       case '5/2': if(!N||N.st!==1||r!==N.rev||a!==N.at||!b||(N.tok&&b!==N.tok)||!l||a+l>NAMREC||!p.every((y,i)=>y===N.r[a+i])) return false; N.tok=b; N.at+=l; return true;
       case '5/3': if(l||!N||N.st!==1||r!==N.rev||a!==N.slot||b!==N.tok||N.at!==NAMREC) return false; this.nam=null; return true;
       case '5/4': this.nam=null; return !l&&!r&&!a&&!b;
+      // efeitos proprios: 9, 0 e 8 so leem; 1, 2, 3 e 6 so com o arquivo confirmado, nesta ordem
+      case '6/9': case '6/0': return !l&&!r&&!a&&!b;
+      case '6/8': return !l&&!r&&a<=IN.NV&&b<16;
+      case '6/1': { const F=this.fx; if(l||!F||F.st!==0||r!==F.crc||a!==F.b.length||b) return false; F.st=1; return true; }
+      case '6/2': { const F=this.fx; if(!F||F.st!==1||r!==F.crc||a!==F.at||!b||(F.tok&&b!==F.tok)||!l||a+l>F.b.length||!p.every((y,i)=>y===F.b[a+i])) return false; F.tok=b; F.at+=l; return true; }
+      case '6/3': { const F=this.fx; if(l||!F||F.st!==1||F.at!==F.b.length||r!==F.crc||a||b!==F.tok) return false; F.st=2; return true; }
+      case '6/6': { const F=this.fx; this.fx=null; return !l&&!!F&&F.st===2&&r===F.crc&&a===F.k&&!b; }
+      case '6/5': this.fx=null; return !l&&!r&&!a&&!b;
       default: return false; } }
   _preset(d,dv){ this._wrHead(d); const bad=w=>no('preset: '+w); for(const [o,t,n] of WR) if(dv.getUint16(o,true)!==t||dv.getUint16(o+2,true)!==n) bad('estrutura');
     if(dv.getUint16(0x14,true)!==d[6]||dv.getUint16(0x70,true)!==d[6]) bad('slot'); if(dv.getUint16(0x1C,true)>19) bad('estilo'); if(!perm(d.subarray(0x74,0x7F))) bad('cadeia'); if(d[0x72]>11||d[0x73]>11) bad('loop');
