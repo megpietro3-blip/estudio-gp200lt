@@ -1,0 +1,14 @@
+// carga do processador, pedais pausados e atraso longo do A/B, contra o firmware 2.3 emulado; e o comportamento com o 2.2.  uso: EMU2=<pasta> LTBIN=<2.3.bin> [LT22=<2.2.bin>] node t_dsp.js novo|velho
+const velho=process.argv[2]==='velho';if(velho)process.env.LTBIN=process.env.LT22;const {SceneMock}=require('./cenasmock.js');const C=require('../src/core.js'),U=require('../src/engine/gp200usb.js');const cat=new C.Catalog(require('../src/catalog.json'));
+let ok=0,bad=0;const t=(n,c,x)=>{if(c)ok++;else{bad++;console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,300));}};process.on('unhandledRejection',e=>{console.log('REJEITADO',e.stack);process.exit(3);});
+(async()=>{const m=new SceneMock();
+ const L=new U.MidiLink({chunkDelay:0});L.attach(m.access());L.select(L.findGp200());await L.open();const ped=new C.Pedal(cat,{gap:1,selMs:5,extMs:5,capMs:5,confirmMs:400,recMs:200});const er=[];ped.on('log',x=>er.push(x));await ped.attach(L);await ped.load();const st=(split,align)=>({start:2,split,end:7,invert:0,align,blend:100,panA:0,panB:0});
+ if(velho){t('2.2: sem medidor',ped.ldOk===false&&ped.dsp===null,ped.dsp);t('2.2: atraso ate 32',ped.abMax===32&&!ped.setAB(st(5,33))&&ped.setAB(st(5,32)));await ped.idle();t('2.2: aceito',ped.ab().align===32);}
+ else{t('2.3: medidor',ped.ldOk===true&&ped.dsp&&ped.dsp.paused.length===0,ped.dsp);t('atraso ate 95',ped.abMax===95&&!ped.setAB(st(5,96)));
+  for(const a of [95,-95,-33,-32,33,0,75]){ped.setAB(st(5,a));await ped.idle();const d=C.parseData(Uint8Array.from(m.edit()));t('atraso '+a+' gravado na pedaleira',ped.ab()&&ped.ab().align===a&&C.abGet(d).align===a,C.abGet(d));}
+  ped.setAB(null);await ped.idle();const big=[[0,0,'Super OD'],[1,3,'UK 50JP'],[2,2,'Master OD'],[4,11,0],[7,7,'A-Chorus'],[8,8,'Tape Delay S'],[9,9,'Amp Spring']];
+  for(const [b,f,n] of big){const i=typeof n==='number'?n:cat.f[f].models.find(x=>x.n===n).i;const r=await ped.swap(b,f,i);t('coloca '+n,r&&r.ok,r&&[r.why,r.msg]);ped.setBypass(b,true);await ped.idle();}
+  m.p.audio(8);await ped._dspAsk();const a=ped.dsp;t('conta a carga',a.peak>.5&&a.block[4]>.3,a);
+  m.rel.k=1.35;m.p.audio(90);const seen=[];ped.on('dsp',d=>seen.push(d));ped.dspPoll();await ped.idle();const d=ped.dsp;t('pausou os pedais menos importantes',seen.length===1&&d.paused.length>0&&!d.paused.some(b=>[1,4,5,10].includes(b)),d.paused);t('voltou a caber',d.last<.951,d.last);console.log('  pausados',d.paused.map(b=>C.MODS[b]).join(),'carga',(100*d.last).toFixed(0)+'%');
+  ped.setBypass(9,false);await ped.idle();const r=await ped.swap(9,9,cat.count(9));t('esvazia o reverb',r.ok);m.rel.k=1;m.p.audio(60);await ped._dspAsk();t('cabendo, nada fica pausado',!ped.dsp.paused.length&&ped.dsp.off===0,ped.dsp);}
+ t('sem erros',!er.filter(x=>/^Erro/.test(x)).length&&!m.errs.length&&!m.badIn.length,[er.slice(0,3),m.errs.slice(0,2),m.badIn.slice(0,2)]);console.log('passou '+ok+', falhou '+bad);process.exit(bad?1:0);})();

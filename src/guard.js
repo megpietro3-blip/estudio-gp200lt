@@ -56,7 +56,7 @@ class Guard{
       case 1: return need(pre&&n===4&&!v[3]&&(d[4]===1?v[0]===v[2]&&!v[1]:v[0]===0xFF&&v[1]===0xFF)&&d[6]===v[2],'leitura');
       case 0x1006: case 0x1007: return need(!pre&&n===0);
       case 7: return need(!pre&&n===4&&z(1,4));
-      case 0x1003: return need(!pre&&n===4&&!v[3]&&(v[0]===1?z(1,4):v[0]===2&&(v[1]===0?!v[2]:v[1]===5&&v[2]<=5)));
+      case 0x1003: return need(!pre&&n===4&&!v[3]&&(v[0]===1?z(1,4):v[0]===2?(v[1]===0?!v[2]:v[1]===5&&v[2]<=5):v[0]===3&&z(1,4)));
       case 0x1008: return need(!pre&&n===4&&!v[1]&&!!SET[v[0]]&&z(2,4),'id '+x.getUint16(0,true));
       case 0x100F: return need(!pre&&n===4&&v[0]<=2&&!v[1]&&SLOTS.includes(v[2])&&!v[3]);
       case 0x1005: return need(!pre&&n===8&&!v[1]&&!!EQ[v[0]]&&z(2,8));
@@ -94,6 +94,6 @@ class Guard{
 }
 const u16le=(v,o)=>v[o]|v[o+1]<<8;
 function perm(a){ let m=0; for(const x of a){ if(x>10||m>>x&1) return false; m|=1<<x; } return m===2047; }
-function abOk(v){ const i8=o=>v[o]<<24>>24; return v[0]===1&&v[1]<=1&&!v[10]&&!v[11]&&(v[1]===0?v.subarray(2,12).every(x=>!x):v[2]<=v[3]&&v[3]<=v[4]&&v[4]<=11&&v[5]<=1&&Math.abs(i8(6))<=32&&v[7]<=200&&Math.abs(i8(8))<=100&&Math.abs(i8(9))<=100); }
+function abOk(v){ const i8=o=>v[o]<<24>>24; return v[0]===1&&v[1]<=1&&!v[10]&&!v[11]&&(v[1]===0?v.subarray(2,12).every(x=>!x):v[2]<=v[3]&&v[3]<=v[4]&&v[4]<=11&&v[5]<=1&&Math.abs(i8(6))<=95&&v[7]<=200&&Math.abs(i8(8))<=100&&Math.abs(i8(9))<=100); }
 return {Guard,GuardError,SET,EQ,SLOTS,slotKind,fnOk,setOk,eqOk};
 });

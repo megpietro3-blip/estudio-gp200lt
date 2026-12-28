@@ -99,8 +99,8 @@ class Pedal{
   emit(k,a){ for(const f of this.L[k]||[]) f(a); }
   log(t){ this.emit('log',t); }
 
-  async attach(link){ this.link=link; this.guard=link.guard=new G.Guard(this.cat); this.abOk=null; this.scFw=null; this.abRun=false; this.glob=null; this.orig=null; this.gen++; this.asm=U.recAssembler(); link.onrx=m=>this._rx(m); link.onnotify=null; this.emit('state'); }
-  detach(){ this.gen++; this.link=null; this.abOk=null; this.glob=null; this.live=false; this.pend={}; for(const j of this.q.splice(0)) j.rej(new PedalError('gone','a pedaleira foi desconectada')); for(const w of this.wait.splice(0)) w.res(null); this.busy=''; this.emit('state'); }
+  async attach(link){ this.link=link; this.guard=link.guard=new G.Guard(this.cat); this.abOk=null; this.ldOk=null; this.dsp=null; this.scFw=null; this.abRun=false; this.glob=null; this.orig=null; this.gen++; this.asm=U.recAssembler(); link.onrx=m=>this._rx(m); link.onnotify=null; this.emit('state'); }
+  detach(){ this.gen++; this.link=null; this.abOk=null; this.ldOk=null; this.dsp=null; this.glob=null; this.live=false; this.pend={}; for(const j of this.q.splice(0)) j.rej(new PedalError('gone','a pedaleira foi desconectada')); for(const w of this.wait.splice(0)) w.res(null); this.busy=''; this.emit('state'); }
   _need(){ if(!this.link) throw new PedalError('gone','conecte a pedaleira primeiro'); }
   _send(bytes){ this._need(); this.link._send(bytes); }
   _recs(recs,cmd=0x12){ for(const f of U.encodeRecords(cmd,recs)) this._send(f); }
@@ -136,7 +136,7 @@ class Pedal{
   // ----- leitura
   async _read(pc){ const r=await this.link.readCurrentPatch(pc==null?{}:{pc}); return parseData(r.data); }
   async _load(pc){ this._need(); const g=this.gen; this.busy='lendo'; this.emit('state');
-    try{ const p=await this._read(pc); if(g!==this.gen) return null; const same=this.p&&this.live&&this.p.pc===p.pc; if(!same||!this.orig||this.orig.pc!==p.pc){ const d=await this.link.readStoredPatch(p.pc,{}); if(g!==this.gen) return null; this.orig={pc:p.pc,data:d}; } if(this.abOk!==false) await this._abGet(p); if(g!==this.gen) return null; this.p=p; this.live=true; if(!same) this.dirty=false; this.emit('change'); return p; }
+    try{ const p=await this._read(pc); if(g!==this.gen) return null; const same=this.p&&this.live&&this.p.pc===p.pc; if(!same||!this.orig||this.orig.pc!==p.pc){ const d=await this.link.readStoredPatch(p.pc,{}); if(g!==this.gen) return null; this.orig={pc:p.pc,data:d}; } if(this.abOk!==false) await this._abGet(p); if(this.abOk&&this.ldOk===null) await this._dspAsk(); if(g!==this.gen) return null; this.p=p; this.live=true; if(!same) this.dirty=false; this.emit('change'); return p; }
     finally{ this.busy=''; this.emit('state'); } }
   load(pc){ return this.job('load',()=>this._load(pc)); }
   /* A leitura de um preset gravado traduz os numeros de parametro de EXP/Quick pelos modelos do preset ABERTO : so e fiel com o proprio preset aberto e sem mudancas. Por isso a copia vem de `orig`, lida logo ao abrir. */
@@ -184,9 +184,16 @@ class Pedal{
   /** Le o estado da pedaleira; sem resposta em 1 s = firmware sem A/B. */
   async _abAsk(cmd,value,ms=1000){ const w=this.expect((t,x)=>t===0x1003&&x.length===20?Uint8Array.from(x):undefined,this.o.abMs||ms); this._recs([{type:0x1003,value:Uint8Array.from(value)}],cmd); return w; }
   async _abGet(p){ const x=await this._abAsk(0x11,[1,0,0,0]); if(!x){ if(this.abOk===null) this.abOk=false; return null; } this.abOk=x[0]===1; if(!this.abOk) return null; this.abRun=!!x[11]; this._abWords(p,x); return x; }
+  // Carga do processador (firmware 2.3): versao 3 da nossa mensagem. Um firmware mais velho responde com o estado do A/B, de 20 bytes.
+  get abMax(){ return this.isLive&&!this.ldOk?32:95; }
+  async _dspAsk(){ const w=this.expect((t,x)=>t!==0x1003?undefined:x.length===64&&x[0]===3?Uint8Array.from(x):x.length===20&&x[0]===1?false:undefined,this.o.abMs||600); this._recs([{type:0x1003,value:Uint8Array.from([3,0,0,0])}],0x11); const x=await w;
+    if(!x){ if(this.ldOk===null&&x===false) this.ldOk=false; return null; } this.ldOk=true; const v=new DataView(x.buffer), total=v.getUint32(16,true)||1, on=k=>!!(this.p&&this.p.blocks[k].on);
+    const off=v.getUint32(4,true), d={last:v.getUint32(8,true)/total,peak:v.getUint32(12,true)/total,block:[...Array(NB)].map((_,k)=>v.getUint32(20+4*k,true)/total),off,paused:[...Array(NB).keys()].filter(k=>off>>>k&1&&on(k))}; this.dsp=d; this.emit('dsp',d); return d; }
+  /** Pergunta a carga, se nada mais importante estiver na fila. */
+  dspPoll(){ if(!this.isLive||!this.ldOk||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('dsp',async()=>{ if(this.isLive) await this._dspAsk(); })); }
   _abWords(p,x){ const v=new DataView(x.buffer); p.blocks[9].fl[13]=fin(v.getFloat32(12,true),0); p.blocks[8].fl[13]=fin(v.getFloat32(16,true),0); }
   /** Muda o estado inteiro (null = desligado). chain: nova ordem, se ela tambem mudou. */
-  setAB(st,chain){ if(!this.p) return false; if(st&&!abOk(st)) return false; if(chain&&!isPerm(chain)) return false; if(this.isLive&&!this.abOk) return false;
+  setAB(st,chain){ if(!this.p) return false; if(st&&(!abOk(st)||Math.abs(st.align)>this.abMax)) return false; if(chain&&!isPerm(chain)) return false; if(this.isLive&&!this.abOk) return false;
     if(chain&&chain.join()!==this.p.chain.join()) this.setChain(chain);
     abPut(this.p,st); this.dirty=true; this.emit('change'); if(!this.isLive) return true;
     this._soft(this.job('ab',async()=>{ const p=this.p, s=abGet(p); const x=await this._abAsk(0x12,s?[1,1,s.start,s.split,s.end,s.invert,s.align&255,s.blend,s.panA&255,s.panB&255,0,0]:[1,0,0,0,0,0,0,0,0,0,0,0]);
@@ -334,23 +341,29 @@ Object.assign(Pedal.prototype,{
 });
 // ------------------------------------------------------------- A/B: palavras gravadas no preset e contas da cadeia
 const _f=new Float32Array(1), _u=new Uint32Array(_f.buffer), toU=x=>{ _f[0]=x; return _u[0]; }, toF=u=>{ _u[0]=u>>>0; return _f[0]; };
-const abOk=s=>[s.start,s.split,s.end,s.invert,s.align,s.blend,s.panA,s.panB].every(Number.isInteger)&&s.start>=0&&s.start<=s.split&&s.split<=s.end&&s.end<=NB&&(s.invert===0||s.invert===1)&&Math.abs(s.align)<=32&&s.blend>=0&&s.blend<=200&&Math.abs(s.panA)<=100&&Math.abs(s.panB)<=100;
+const abOk=s=>[s.start,s.split,s.end,s.invert,s.align,s.blend,s.panA,s.panB].every(Number.isInteger)&&s.start>=0&&s.start<=s.split&&s.split<=s.end&&s.end<=NB&&(s.invert===0||s.invert===1)&&Math.abs(s.align)<=95&&s.blend>=0&&s.blend<=200&&Math.abs(s.panA)<=100&&Math.abs(s.panB)<=100;
 /** null = serie. */
-function abGet(p){ const a=toU(fin(p.blocks[9].fl[13],0)), b=toU(fin(p.blocks[8].fl[13],0)); if(a>>>20!==0x4A5||b>>>24!==0x46) return null;
-  const s={start:a>>>8&15,split:a>>>12&15,end:a>>>16&15,invert:a>>>7&1,align:(a&127)-32,blend:b>>>16&255,panA:(b&255)-100,panB:(b>>>8&255)-100}; return abOk(s)?s:null; }
-function abPut(p,s){ p.blocks[9].fl[13]=s?toF(0x4A500000|s.end<<16|s.split<<12|s.start<<8|s.invert<<7|(s.align+32)):0; p.blocks[8].fl[13]=s?toF(0x46000000|s.blend<<16|(s.panB+100)<<8|(s.panA+100)):0; }
+function abGet(p){ const a=toU(fin(p.blocks[9].fl[13],0)), b=toU(fin(p.blocks[8].fl[13],0)); if((a>>>20!==0x4A5&&a>>>20!==0x4A6)||b>>>24!==0x46) return null;
+  const s={start:a>>>8&15,split:a>>>12&15,end:a>>>16&15,invert:a>>>7&1,align:a>>>20===0x4A5?(a&127)-32:-(a&127),blend:b>>>16&255,panA:(b&255)-100,panB:(b>>>8&255)-100}; return abOk(s)&&(a>>>20===0x4A5||s.align< -32)?s:null; }
+function abPut(p,s){ p.blocks[9].fl[13]=s?toF((s.align< -32?0x4A600000|-s.align:0x4A500000|(s.align+32))|s.end<<16|s.split<<12|s.start<<8|s.invert<<7):0; p.blocks[8].fl[13]=s?toF(0x46000000|s.blend<<16|(s.panB+100)<<8|(s.panA+100)):0; }
 /** Quatro trechos: antes, A, B, depois. */
 const abLanes=(p,s)=>s?[p.chain.slice(0,s.start),p.chain.slice(s.start,s.split),p.chain.slice(s.split,s.end),p.chain.slice(s.end)]:[p.chain.slice()];
 /** Poe o bloco k no trecho g (0 antes, 1 A, 2 B, 3 depois), na posicao at do trecho. Devolve {chain,st}. */
 function abMove(p,s,k,g,at){ const L=abLanes(p,s).map(l=>l.filter(x=>x!==k)); L[g].splice(at===undefined?L[g].length:clamp(at,0,L[g].length),0,k); const a=L[0].length, b=a+L[1].length, c=b+L[2].length; return {chain:L.flat(),st:Object.assign({},s,{start:a,split:b,end:c})}; }
 /** Primeiro uso: A vai do AMP ate o CAB, B vazio e mistura so no A, para o som nao mudar ao ligar. */
 function abStart(p){ const a=p.chain.indexOf(3), c=p.chain.indexOf(CAB), e=(c>a?c:a)+1; return {start:a,split:e,end:e,invert:0,align:0,blend:0,panA:0,panB:0}; }
+const abNam=(p,l,cat)=>l.some(k=>{ const d=cat.dec(k,p.blocks[k].id); return p.blocks[k].on&&d&&!d.none&&d.f===NAM; });
+/** Atraso que alinha A e B, em amostras, pelo atraso medio de cada tipo (medido no firmware: NAM 82, AMP 7, DST 8, CAB 5). */
+function abAlign(p,s,cat,chain){ const LAG={2:8,3:7,[CAB]:5,[NAM]:82}, L=abLanes(chain?{chain}:p,s), t=l=>l.reduce((n,k)=>{ const d=cat.dec(k,p.blocks[k].id); return n+(p.blocks[k].on&&d&&!d.none?LAG[d.f]||0:0); },0); return clamp(t(L[2])-t(L[1]),-95,95); }
+/** So um dos caminhos tem NAM: sem alinhar, a soma fica oca. */
+const abUneven=(p,s,cat,chain)=>{ const L=abLanes(chain?{chain}:p,s); return abNam(p,L[1],cat)!==abNam(p,L[2],cat); };
 /** Ganhos na juncao. */
 const abGain=s=>{ const t=s.blend/200, q=t*t*(3-2*t); return [Math.sqrt(1-q),Math.sqrt(q)]; };
 /** Avisos do protocolo. g: ajustes globais lidos, ou null. */
-function abWarn(p,s,cat,g){ const W=[]; if(!s) return W; const L=abLanes(p,s), sig=l=>JSON.stringify(l.filter(k=>{ const d=cat.dec(k,p.blocks[k].id); return p.blocks[k].on&&d&&!d.none; }).map(k=>{ const d=cat.dec(k,p.blocks[k].id), m=cat.model(d.f,d.i); return [d.f,d.i,m?m.p.map(q=>+fin(p.blocks[k].fl[q.s],0).toFixed(3)):0]; }));
+function abWarn(p,s,cat,g,max=95){ const W=[]; if(!s) return W; const L=abLanes(p,s), sig=l=>JSON.stringify(l.filter(k=>{ const d=cat.dec(k,p.blocks[k].id); return p.blocks[k].on&&d&&!d.none; }).map(k=>{ const d=cat.dec(k,p.blocks[k].id), m=cat.model(d.f,d.i); return [d.f,d.i,m?m.p.map(q=>+fin(p.blocks[k].fl[q.s],0).toFixed(3)):0]; }));
   if(sig(L[1])===sig(L[2])&&s.blend>0&&s.blend<200) W.push(s.invert?(s.blend===100&&!s.align&&s.panA===s.panB?'A e B estão iguais e B está invertido: os dois se cancelam e o som some.':'A e B estão iguais e B está invertido: um anula parte do outro e o som fica fraco.'):'A e B estão iguais: na metade da mistura o som fica 3 dB mais alto.');
-  const nam=l=>l.some(k=>{ const d=cat.dec(k,p.blocks[k].id); return p.blocks[k].on&&d&&!d.none&&d.f===NAM; }); if(nam(L[1])!==nam(L[2])&&s.blend>0&&s.blend<200&&s.panA===s.panB) W.push('Só um caminho tem NAM. Ele atrasa o som mais do que o controle Atraso alcança, e a soma pode ficar oca. Se isso acontecer, abra o Pan A e o Pan B para lados opostos.');
+  if(abUneven(p,s,cat)&&s.blend>0&&s.blend<200){ const w=abAlign(p,s,cat); if(max<95) W.push('Só um caminho tem NAM. Ele atrasa o som mais do que este firmware consegue compensar, e a soma fica oca. O firmware 2.3 resolve isso. Sem ele, abra o Pan A e o Pan B para lados opostos.'); else if(Math.abs(s.align-w)>12&&s.panA===s.panB) W.push('Só um caminho tem NAM, que atrasa o som. Clique em Alinhar para juntar os dois; sem isso a soma fica oca.');
+    W.push('Um NAM costuma sair bem mais baixo que um AMP. Se um esconder o outro, suba o Volume do NAM, abaixe o do AMP ou mude a Mistura.'); }
   if(p.chain.indexOf(10)<s.end) W.push('O bloco VOL está antes da junção. Coloque-o depois dela para controlar o som todo.');
   if(g&&!!g.g[3]!==!!g.g[4]) W.push('“Sem CAB” está ligado em uma saída só: na outra, o CAB age depois da cadeia inteira, sobre a mistura.');
   return W; }
@@ -362,5 +375,5 @@ function clean(x){ const d=Uint8Array.from(x), v=new DataView(d.buffer); for(let
 function frames(cmd,p){ const fr=[]; for(let off=0;off<p.length;off+=183){ const c=Math.min(183,p.length-off), f=new Uint8Array(14+2*c); f[0]=0xF0; f.set(U.NUX_ID,1); f[8]=cmd; f[9]=p.length&127; f[10]=p.length>>7; f[11]=off&127; f[12]=off>>7; for(let i=0;i<c;i++){ f[13+2*i]=p[off+i]>>4; f[14+2*i]=p[off+i]&15; } f[f.length-1]=0xF7; fr.push(f); } return fr; }
 function effMsg(k,id){ const n=[]; for(let i=0;i<4;i++){ const b=(id>>>(8*i))&255; n.push(b>>4,b&15); }
   return Uint8Array.from([0xF0,0x21,0x25,0x7E,0x47,0x50,0x2D,0x32,0x12,0x14,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,1,6,0,0,0,8,0,0,0,k&15,0,0,7,6,0,2,...n,0xF7]); }
-return {G,abGet,abPut,abOk,abLanes,abMove,abStart,abGain,abWarn,clean,unknowns,DIVS,eff,MODS,NB,CAB,NAM,RD,PR,Catalog,Pedal,PedalError,parseData,buildData,fromPrst,toPrst,prstSum,ascii,legal,isPerm,frames,effMsg,clamp,findLT};
+return {G,abAlign,abUneven,abGet,abPut,abOk,abLanes,abMove,abStart,abGain,abWarn,clean,unknowns,DIVS,eff,MODS,NB,CAB,NAM,RD,PR,Catalog,Pedal,PedalError,parseData,buildData,fromPrst,toPrst,prstSum,ascii,legal,isPerm,frames,effMsg,clamp,findLT};
 });

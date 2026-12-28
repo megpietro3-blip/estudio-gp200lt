@@ -6,8 +6,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.2.exe` | `GP-200-Mac-2.2.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.2.exe` | `GP-200LT-Mac-2.2.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.3.exe` | `GP-200-Mac-2.3.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.3.exe` | `GP-200LT-Mac-2.3.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -23,6 +23,8 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - **Cadeia A/B**: dois caminhos paralelos com mistura, pan, polaridade e atraso.
 - **NAM**: importa arquivos `.nam` A2 Lite (48 kHz, 1.871 pesos) em 32 slots.
 - Importa IR `.wav` e capturas SnapTone.
+- **Atualização pelo próprio programa**: quando sai versão nova, ele avisa e você clica em Atualizar. [Como funciona](#atualizar).
+- **Medidor de processador** na GP-200LT: mostra quanto o preset pesa e quais pedais foram pausados para o som não travar.
 - Ajustes gerais: entrada e saída, USB, MIDI, EQ global, chaves e pedais externos.
 - Backup e restauração de presets, abrir e exportar `.prst`.
 - Filtro de segurança: só saem para a pedaleira as mensagens de uma lista fechada.
@@ -38,11 +40,21 @@ Cenas, NAM, cadeia A/B e troca livre de tipo de bloco **precisam de um firmware 
 
 **GP-200 comum:** antes de instalar, exporte os seus presets pelo programa da Valeton. Siga as instruções do Goaltoday para instalar e para voltar ao original. Depois abra o nosso programa, clique em **Conectar** e faça um **Backup**.
 
-**GP-200LT, em resumo:** baixe o firmware oficial **versão 1.8.0** no [site da Valeton](https://valeton.net/firmware/), solte o arquivo em `GP200LT-firmware-completo.html` e instale o `.bin` que a página gerar. Nenhuma outra versão serve. O `.bin` pronto não é distribuído.
+**GP-200LT, em resumo:** baixe o firmware oficial **versão 1.8.0** no [site da Valeton](https://valeton.net/firmware/), clique em **Firmware** no nosso programa, escolha **Montar o firmware**, solte o arquivo oficial e instale o `.bin` que ele gerar pelo programa da Valeton. A página `GP200LT-firmware-completo.html` faz o mesmo. Nenhuma outra versão serve. O `.bin` pronto não é distribuído.
 
 O firmware da GP-200LT traz cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
 
-**Já tinha o nosso firmware da 2.1 na GP-200LT?** Monte e instale o novo para usar as cenas pelo programa. O resto continua funcionando com o antigo.
+**Já tinha o nosso firmware da 2.1 ou da 2.2 na GP-200LT?** Monte e instale o da 2.3: ele tem a proteção contra travamento e alinha o NAM com outros amps na cadeia A/B. O programa novo continua funcionando com o antigo, sem essas duas coisas.
+
+### Muitos pedais ao mesmo tempo (GP-200LT)
+
+A pedaleira tem um limite de processamento, e um NAM sozinho usa cerca de metade dele. Com o firmware 2.3, quando o preset passa do limite, a pedaleira pausa pedais até caber, em vez de travar. Primeiro saem os que já estão desligados, depois modulação, delay e reverb. O AMP, o NAM e o CAB são os últimos, e o VOL nunca sai.
+
+O programa mostra a carga e o nome do que foi pausado. Para trazer de volta, troque um pedal pesado por um mais leve ou deixe um bloco vazio.
+
+### NAM junto com um AMP na cadeia A/B (GP-200LT)
+
+O NAM responde um pouco depois dos amps comuns. Somados sem correção, o som fica oco. Ao ligar a A/B com um NAM em um dos caminhos, o programa ajusta o atraso sozinho. O botão **Alinhar** refaz esse ajuste. Se o NAM estiver mais baixo que o amp, suba o Volume dele ou mude a mistura.
 
 ## Cenas
 
@@ -57,7 +69,7 @@ Uma cena é um som diferente dentro do mesmo preset. Na troca, a pedaleira só l
 
 | Pedaleira | Cenas por preset | Precisa de |
 |---|---|---|
-| **GP-200LT** | 4 | nosso firmware da versão 2.2 |
+| **GP-200LT** | 4 | nosso firmware, da versão 2.2 em diante |
 | **GP-200** (comum) | 4 | Custom 0.8.2 do Goaltoday |
 | **GP-200** (comum) | até 8 | Custom 0.8.4 do Goaltoday |
 
@@ -86,6 +98,16 @@ O `.exe` não é assinado, então o Windows pode mostrar um aviso. [Veja o que f
 4. Feche o programa da Valeton, ligue a pedaleira no USB, clique em **Conectar**, permita o MIDI e faça um **Backup**.
 
 Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no mesmo `.zip`, no Chrome, Edge ou Brave.
+
+### Atualizar
+
+A partir da 2.3, o programa procura versão nova aqui no GitHub quando abre. Se houver, aparece **Atualizar para…** (no Mac, uma janela pergunta). Você decide, e nada é instalado sem o seu sim.
+
+- Quem tem a 2.2 ou mais antiga precisa baixar a 2.3 à mão uma vez. Depois disso, é pelo programa.
+- O arquivo baixado é conferido antes de ser usado. Se a versão nova não abrir direito, o programa volta para a original.
+- Sem internet, ele abre normalmente. A consulta não envia nada seu nem da pedaleira.
+- Às vezes uma versão vai precisar do programa inteiro novo. Nesse caso ele manda você para esta página.
+- O **firmware** da pedaleira nunca é trocado sozinho. O programa monta o arquivo, e você instala pelo programa da Valeton.
 
 ### O que o backup guarda
 
@@ -171,6 +193,7 @@ Ajustes gerais:
 Tudo foi testado com pedaleira simulada ou com o firmware em emulador. Ainda não foi confirmado numa pedaleira real:
 
 - as cenas, nas duas pedaleiras;
+- a proteção contra travamento e o alinhamento do NAM da versão 2.3;
 - a cadeia A/B e os knobs novos do NAM na GP-200LT;
 - a comunicação com a GP-200 comum;
 - o programa da GP-200LT num Mac;

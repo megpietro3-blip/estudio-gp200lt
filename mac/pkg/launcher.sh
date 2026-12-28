@@ -1,17 +1,35 @@
 #!/bin/sh
-# Abre o @ASCII@ numa janela propria do navegador. Nao instala nada e nao usa a internet.
+# Abre o @ASCII@ numa janela propria do navegador. Nao instala nada.
+# Usa a internet so para ver no nosso GitHub se saiu versao nova; so baixa se a pessoa clicar em Atualizar.
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
 DEST="$HOME/Library/Application Support/@ASCII@"
 PAGE="$DEST/@FILE@"
 say() { /usr/bin/osascript -e "display dialog \"$1\" with title \"@NAME@\" buttons {\"OK\"} default button 1 with icon caution" >/dev/null 2>&1; }
+VER="@VER@"; NEW="$DEST/versao"; FEED="https://raw.githubusercontent.com/megpietro3-blip/estudio-gp200lt/atualizacoes"
+# $1 mais nova que $2? (numeros separados por ponto)
+newer() { awk -v a="$1" -v b="$2" 'BEGIN{n=split(a,x,".");m=split(b,y,".");if(m>n)n=m;for(i=1;i<=n;i++){if(x[i]+0>y[i]+0)exit 0;if(x[i]+0<y[i]+0)exit 1}exit 1}'; }
+sha() { /usr/bin/shasum -a 256 "$1" | cut -d ' ' -f 1; }
+# linha "versao nivel arquivo sha256"
+good() { [ $# -eq 4 ] && case "$1" in ''|*[!0-9.]*) return 1;; esac && [ "$2" = 1 ] && case "$3" in *[!A-Za-z0-9._-]*|.*) return 1;; *.html) ;; *) return 1;; esac && [ ${#4} -eq 64 ]; }
+# usa a versao baixada antes, se for mais nova que esta e estiver inteira
+SRC="$RES/@FILE@"; CUR="$VER"
+if [ -f "$NEW/atual.txt" ] && [ -f "$NEW/@FILE@" ]; then set -f; set -- $(head -n 1 "$NEW/atual.txt"); set +f; if good "$@" && newer "$1" "$VER" && [ "$(sha "$NEW/@FILE@")" = "$4" ]; then SRC="$NEW/@FILE@"; CUR="$1"; fi; fi
+update() {
+  LINE="$(/usr/bin/curl -fsS --proto '=https' --max-time 8 "$FEED/@FEED@" 2>/dev/null | head -n 1)" || return 0
+  set -f; set -- $LINE; set +f; good "$@" && newer "$1" "$CUR" || return 0
+  /usr/bin/osascript -e 'activate' -e "display dialog \"Saiu a versão $1. Você usa a $CUR. Atualizar agora? Seus ajustes ficam como estão.\" with title \"@NAME@\" buttons {\"Agora não\", \"Atualizar\"} default button 2 cancel button 1" >/dev/null 2>&1 || return 0
+  mkdir -p "$NEW" && /usr/bin/curl -fsS --proto '=https' --max-time 90 --max-filesize 30000000 -o "$NEW/baixando" "$FEED/$3" 2>/dev/null
+  if [ "$(sha "$NEW/baixando" 2>/dev/null)" != "$4" ]; then rm -f "$NEW/baixando"; say "Não consegui baixar a versão nova. O programa continua na $CUR."; return 0; fi
+  rm -f "$NEW/atual.txt"; mv -f "$NEW/baixando" "$NEW/@FILE@" && printf '%s\n' "$LINE" > "$NEW/atual.txt" && say "Versão $1 pronta. Feche a janela do programa e abra de novo."
+}
 # copia para um lugar fixo: o macOS pode abrir programas baixados de uma pasta temporaria
-if ! mkdir -p "$DEST" || ! cp -f "$RES/@FILE@" "$PAGE"; then say "Não consegui preparar o programa na sua pasta Biblioteca."; exit 1; fi
+if ! mkdir -p "$DEST" || ! cp -f "$SRC" "$PAGE"; then say "Não consegui preparar o programa na sua pasta Biblioteca."; exit 1; fi
 /usr/bin/xattr -d com.apple.quarantine "$PAGE" >/dev/null 2>&1
 URL="file://$(printf '%s' "$PAGE" | sed -e 's/%/%25/g' -e 's/ /%20/g' -e 's/#/%23/g' -e 's/?/%3F/g')"
 for NAME in "Google Chrome" "Microsoft Edge" "Brave Browser" "Chromium"; do
   for DIR in "/Applications" "$HOME/Applications"; do
     if [ -d "$DIR/$NAME.app" ]; then
-      /usr/bin/open -na "$DIR/$NAME.app" --args "--app=$URL" "--user-data-dir=$DEST/janela" "--window-size=1750,980" --no-first-run --no-default-browser-check --disable-sync --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows && exit 0
+      /usr/bin/open -na "$DIR/$NAME.app" --args "--app=$URL" "--user-data-dir=$DEST/janela" "--window-size=1750,980" --no-first-run --no-default-browser-check --disable-sync --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows && { update; exit 0; }
     fi
   done
 done

@@ -20,6 +20,8 @@ jobs:
           python -m pip install --quiet pillow
           python mac/build.py
           if ($LASTEXITCODE) { throw 'mac/build.py falhou' }
+          python mac/pacotes.py
+          if ($LASTEXITCODE) { throw 'mac/pacotes.py falhou' }
           $v = $env:GITHUB_REF_NAME.TrimStart('v'); New-Item -ItemType Directory saida | Out-Null
           Copy-Item dist/EstudioGP200.exe "saida/GP-200-Windows-$v.exe"
           Copy-Item dist/EstudioLT.exe "saida/GP-200LT-Windows-$v.exe"
@@ -36,3 +38,16 @@ jobs:
           $v = $env:GITHUB_REF_NAME; $f = Get-ChildItem saida -File | ForEach-Object FullName
           gh release create $v @f --verify-tag --latest --title "Estúdio GP-200 e GP-200LT $($v.TrimStart('v')) (Windows e Mac)" --notes-file "docs/versoes/$v.md"
           if ($LASTEXITCODE) { throw 'gh release falhou' }
+      # daqui o proprio programa busca a versao nova. Vem por ultimo: so avisa as pessoas quando o post ja existe
+      - name: Liberar a atualização pelo programa
+        shell: pwsh
+        run: |
+          $v = $env:GITHUB_REF_NAME.TrimStart('v'); if ((Get-Content dist/atualizacoes/lt-win.txt).Split(' ')[0] -ne $v) { throw 'versao do codigo diferente da etiqueta' }
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin atualizacoes 2>$null
+          if ($LASTEXITCODE -eq 0) { git worktree add ../at FETCH_HEAD } else { git worktree add --detach ../at; Push-Location ../at; git checkout --orphan nova; git rm -rfq .; Pop-Location }
+          if ($LASTEXITCODE) { throw 'worktree falhou' }
+          Copy-Item dist/atualizacoes/* ../at/ -Force; Set-Location ../at; git add -A; git commit -m "Pacotes da versao $v"
+          if ($LASTEXITCODE) { throw 'commit falhou' }
+          git push origin HEAD:refs/heads/atualizacoes
+          if ($LASTEXITCODE) { throw 'push falhou' }

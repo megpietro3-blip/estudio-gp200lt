@@ -19,7 +19,7 @@ Merge, per channel: `out = gA * A + gB * B`
 - `t = blend/100; s = t*t*(3-2*t); gA = sqrt(1-s); gB = sqrt(s)`. 0 = only A, 100 = only B, 50 = both at -3.01 dB.
 - If both paths carry the same signal, 50 is 3 dB louder than either path alone.
 - `invert` = 1 changes the sign of B.
-- `align` -32..32 samples at 44.1 kHz: positive delays A, negative delays B.
+- `align` -95..95 samples at 44.1 kHz since firmware 2.3 (-32..32 before): positive delays A, negative delays B.
 - pan of each path -100..100 is a balance control: pan > 0 multiplies LEFT by (100-pan)/100; pan < 0 multiplies RIGHT by (100+pan)/100. 0 changes nothing.
 
 FX loop: send/return positions keep working. A tap at position p belongs to the path of position p; at p = end it is after the merge.
@@ -40,7 +40,7 @@ Type **0x1003**, little-endian. Unused by Valeton on GP-200LT 1.8.0 and GP-200 1
 | 3 | u8 | split | start..11 |
 | 4 | u8 | end | split..11 |
 | 5 | u8 | invert | 0 or 1 |
-| 6 | i8 | align | -32..32 |
+| 6 | i8 | align | -95..95 (-32..32 before firmware 2.3) |
 | 7 | u8 | blend, in steps of 0.5 % | 0..200 (100 = 50 %) |
 | 8 | i8 | pan A | -100..100 |
 | 9 | i8 | pan B | -100..100 |
@@ -67,14 +67,31 @@ Rules for the app
 - Example SET, A = positions 2..4, B = 5..6, merge at 7, blend 50 %: `03 10 0C 00 01 01 02 05 07 00 00 64 00 00 00 00`
 - Example OFF: `03 10 0C 00 01 00 00 00 00 00 00 00 00 00 00 00`
 
+## 2b. Load report (firmware 2.3)
+GET with value `03 00 00 00`, command 0x11. Reply: 64-byte value.
+
+| offset | type | field |
+|---|---|---|
+| 0 | u8 | 3 |
+| 2 | u8 | align limit (95) |
+| 3 | u8 | number of blocks (11) |
+| 4 | u32 | mask of paused blocks |
+| 8 | u32 | cycles of the last audio block |
+| 12 | u32 | peak since the previous report |
+| 16 | u32 | budget: 870748 cycles for 64 samples |
+| 20.. | 11 x u32 | cycles of each block |
+
+Older firmware answers with the 20-byte state of version 1 (byte 0 = 1): no report. Above 95 % of the budget the firmware pauses blocks: first those switched off, then MOD/DLY/RVB, PRE/WAH/DST/NR/EQ, AMP, NAM and CAB; never VOL. It tries again whenever an effect, its on/off state or the preset changes. The pause is not stored.
+
 ## 3. Storage in the preset
 **(Changed 2026-12-22: word 2 moved from block 9 slot 14 to block 8 slot 13. The base firmware uses slot 14 of every block to remember the family of an emptied (NONE) block.)**
 Two float32 values, **slot 13 of block 9** and **slot 13 of block 8** (records of type 0x14, block byte 9 and 8), written here as u32. Record byte offset = 12 + 4*13 = 64.
 
 - **word 1, block 9 slot 13** = `0x4A500000 | end<<16 | split<<12 | start<<8 | invert<<7 | (align+32)`
+- **word 1 for align -95..-33 (firmware 2.3)** = `0x4A600000 | end<<16 | split<<12 | start<<8 | invert<<7 | (-align)`, low field 33..95. The first form covers -32..95. Older firmware reads the second tag, or a low field above 64, as OFF.
 - **word 2, block 8 slot 13** = `0x46000000 | blend<<16 | (panB+100)<<8 | (panA+100)`, blend in 0.5 % steps 0..200
 
-The split is ON only if both tags match (word 1 bits 31..20 = 0x4A5, word 2 bits 31..24 = 0x46) and every field is in range. Anything else, zero, NaN and infinity included, means OFF: plain series. All valid words are ordinary finite floats.
+The split is ON only if both tags match (word 1 bits 31..20 = 0x4A5 or 0x4A6, word 2 bits 31..24 = 0x46) and every field is in range. Anything else, zero, NaN and infinity included, means OFF: plain series. All valid words are ordinary finite floats.
 
 - No model uses slot 13 (highest used model slot is 12); choosing another effect, or NONE, in blocks 8 and 9 leaves it alone.
 - Whole-preset read and write carry all 15 slots unchanged, so an app may also set the split there. To switch it off write 0 to both.
