@@ -154,7 +154,7 @@ async function openPrst(f){ try{ if(/\.zip$/i.test(f.name)) return ped.isLive?aw
 /** Abre um preset pronto: com a pedaleira ligada, grava no slot escolhido; sem ela, so mostra na tela. */
 async function openP(p,txt){ try{
   if(ped.isLive){ if(!free()) return; const v=await dlg({small:true,title:'Abrir “'+p.name+'”',html:txt+'<div class="row"><label>Gravar no slot</label>'+slotSel('sd',ped.p.pc)+'</div>'+scNote(false),buttons:[['Cancelar',null],['Gravar e abrir',1,'pri']],collect:b=>({pc:+b.querySelector('#sd').value})}); if(!v||!await leave()) return; const w=await ped.save(v.pc,{data:C.buildData(p,cat)}); S.names[v.pc]=ped.p.name; drawList(); toast(w.ok?'Gravado em '+U.pcToSlotName(v.pc)+'.':'Gravado, mas sem memória para: '+w.bad.map(k=>MODS[k]).join(', '),!w.ok); }
-  else{ ped.p=p; ped.live=false; ped.dirty=true; S.file=true; draw(); } warn(); }catch(e){ fail(e); } }
+  else{ ped.p=p; ped.live=false; ped.dirty=true; S.file=true; HIST.zera(); draw(); } warn(); }catch(e){ fail(e); } }
 for(const [i,k] of [['pvol','pvol'],['ppan','pan']]) on(i,'input',e=>ped.setNum(k,e.target.value)); on('ppan','dblclick',()=>ped.setNum('pan',0)); on('ptempo','change',e=>{ ped.setNum('tempo',e.target.value||120); e.target.value=ped.p.tempo; });
 for(const [i,k] of [['pnm','name'],['iauthor','author'],['inote','note']]){ on(i,'input',e=>ped.setText(k,e.target.value)); on(i,'blur',e=>{ if(ped.p) e.target.value=ped.p[k]; }); }
 
@@ -299,16 +299,19 @@ ped.on('ab',()=>{ drawAB(); drawPatch(); }).on('glob',()=>{ drawAB(); drawStyle(
 // ---------------------------------------------------------------- desfazer, refazer e voltar ao gravado
 const HIST=VOLTAR(ped,{mudou:()=>drawHist(),podeGravar:k=>ask('Voltar o bloco '+MODS[k],'<p>Neste bloco a troca de tipo só funciona <b>gravando o preset na pedaleira</b>.</p>','Voltar e gravar')});
 function drawHist(){ const oc=HIST.ocupado||!!S.lib; $('h-des').disabled=oc||!HIST.pode; $('h-ref').disabled=oc||!HIST.podeRefazer; $('h-gra').disabled=oc||!ped.p||!(ped.isLive?ped.dirty:HIST.pode); }
-async function volta(f){ if(!ped.p||HIST.ocupado) return; if(S.lib||(ped.isLive&&ped.busy)) return toast('Espere terminar a operação em andamento.',true); try{ const r=await f(); if(r&&!r.ok) toast('Não consegui voltar: '+r.ruim.map(k=>MODS[k]).join(', ')+(ped.inScene?'. Troca de efeito só se desfaz na Base.':'.'),true); return r; }catch(e){ fail(e); }finally{ vt=null; draw(); drawHist(); } }
+/** Toques seguidos entram numa fila: apertar Ctrl+Z varias vezes volta varios passos. */
+let vFila=Promise.resolve(), vN=0;
+function volta(f){ if(vN>=20) return Promise.resolve(); vN++; const r=vFila.then(()=>volta1(f)).finally(()=>{ vN--; }); vFila=r.catch(()=>{}); return r; }
+async function volta1(f){ if(!ped.p||HIST.ocupado) return; if(S.lib||(ped.isLive&&ped.busy)) return toast('Espere terminar a operação em andamento.',true); try{ const r=await f(); if(r&&!r.ok) toast('Não consegui voltar: '+r.ruim.map(k=>MODS[k]).join(', ')+(ped.inScene?'. Troca de efeito só se desfaz na Base.':'.'),true); return r; }catch(e){ fail(e); }finally{ vt=null; draw(); drawHist(); } }
 on('h-des','click',()=>volta(HIST.desfaz)); on('h-ref','click',()=>volta(HIST.refaz));
 on('h-gra','click',async()=>{ if(!ped.p) return; if(ped.isLive&&ped.scn&&ped.scn.have&&!await ask('Como estava','<p>O preset volta ao que está gravado na pedaleira, com as cenas dele. Aqui não dá para desfazer depois.</p>','Voltar')) return; const r=await volta(HIST.gravado); if(r&&r.ok) toast('O preset voltou ao que estava gravado.'+(HIST.pode?' Ctrl+Z traz as mudanças de volta.':'')); });
-document.addEventListener('keydown',e=>{ if(!(e.ctrlKey||e.metaKey)||e.altKey||!$('ov').classList.contains('hidden')) return; const a=document.activeElement; if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='range'))) return; const t=e.key.toLowerCase(), r=t==='y'||(t==='z'&&e.shiftKey); if(r?HIST.podeRefazer:t==='z'&&HIST.pode){ e.preventDefault(); volta(r?HIST.refaz:HIST.desfaz); } });
+document.addEventListener('keydown',e=>{ if(!(e.ctrlKey||e.metaKey)||e.altKey||!$('ov').classList.contains('hidden')) return; const a=document.activeElement; if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='range'))) return; const t=e.key.toLowerCase(), r=t==='y'||(t==='z'&&e.shiftKey); if(r?HIST.podeRefazer||vN:t==='z'&&(HIST.pode||vN)){ e.preventDefault(); volta(r?HIST.refaz:HIST.desfaz); } });
 const SCUI=GPCENAS.ui({ped,cat,C,MODS,$,esc,dlg,ask,toast,fail,free,label,vals,save,slot:pc=>U.pcToSlotName(pc),sel:k=>{ if(k!=null&&k!==S.sel) pick1(k); return S.sel; }});
 addEventListener('beforeunload',e=>{ if(ped.isLive&&ped.dirty){ e.preventDefault(); e.returnValue=''; } });
 // mudancas feitas na propria pedaleira aparecem aqui: releitura quando nada mais esta acontecendo
 let held=false; addEventListener('pointerdown',()=>{ held=true; },true); for(const e of ['pointerup','pointercancel','blur']) addEventListener(e,()=>{ held=false; },true);
 setInterval(()=>{ if(!held&&!S.lib&&!ovClose&&document.visibilityState==='visible') ped.poll(); },1800);
-window.APP={ABER,SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,SOM,PAC,SHO,showFw,makeFw,fwData,calibrate,showLib,restore,backup,KIND,move,checkFw};
+window.APP={HIST,ABER,SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,SOM,PAC,SHO,showFw,makeFw,fwData,calibrate,showLib,restore,backup,KIND,move,checkFw};
 // sinal de vida: o programa .exe se encerra quando esta conexao cai
 if(WIN) (async function alive(){ for(;;){ try{ const r=(await fetch('/api/alive')).body.getReader(); while(!(await r.read()).done); }catch(e){} await new Promise(r=>setTimeout(r,1000)); } })();
 if(!WIN) await artLoad().catch(()=>null); draw(); window.__ready=true; if(WIN) window.APP.UP=GPUP.start({token:ST.token,dlg,toast,leave,disconnect,post,esc,box:$('b-glob').parentNode}); connect(true);

@@ -220,8 +220,9 @@ class Pedal{
   // ----- controles simples
   get isLive(){ return !!(this.link&&this.p&&this.live); }
   info(k){ const b=this.p.blocks[k], d=this.cat.dec(k,b.id); return {b,d,m:d&&this.cat.at(k,d.f,d.i,b.fl),none:!!(d&&d.none),unknown:!d}; }
-  setParam(k,slot,val){
-    const {b,d,m}=this.info(k); if(!m||this.pend[k]) return false; const q=m.p.find(z=>z.s===slot); if(!q) return false; const v=legal(eff(q,b.fl),val); if(v===null) return false;
+  /** cru: valor que ja estava na pedaleira, volta sem arredondar ao passo do knob. */
+  setParam(k,slot,val,cru){
+    const {b,d,m}=this.info(k); if(!m||this.pend[k]) return false; const q=m.p.find(z=>z.s===slot); if(!q) return false; let v=legal(eff(q,b.fl),val); if(v===null) return false; if(cru&&Math.abs(val-v)<=(q.st||1)) v=val;
     if(b.fl[slot]===v) return true; b.fl[slot]=v; this.dirty=true; const id=b.id;
     for(const z of m.p) if(z.sy===slot) b.fl[z.s]=v>=0.5?4:z.d;                                              // o firmware faz o mesmo ao mudar o Sync
     if(this.isLive) this._soft(this.job('p'+k+'.'+slot,async()=>{ const c=this.info(k); if(c.b.id!==id||!c.m) return; await this._param(k,slot,c.b.fl[slot]); }));

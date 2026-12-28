@@ -28,7 +28,7 @@ def aplica(img):
     d = bytearray(img); u32 = lambda o: struct.unpack_from('<I', d, o)[0]
     assert hashlib.sha256(img).hexdigest() == BASE_SHA, 'nao e a imagem 2.3'
     assert d[:4] == b'FRMW' and u32(4) == len(d) - 0x30 and d[0x0E] == sum(d[0x30:]) & 0xFF
-    code, sy, bss = compila(); assert len(code) <= CODE_END - CODE, len(code)
+    code, sy, bss = compila(); assert len(code) <= 0xF00, len(code)   # de 0x80176F00 em diante e do CAB leve (../lt-leve)
     f = v2f(CODE); n = RAM_END - CODE; assert hashlib.sha256(d[f:f + n]).hexdigest() == REGIAO_SHA, hashlib.sha256(d[f:f + n]).hexdigest()
     def troca(va, novo, velho): o = v2f(va); assert d[o:o + len(velho)] == velho and len(novo) == len(velho), hex(va); d[o:o + len(novo)] = novo
     d[f:f + n] = code + bytes(n - len(code))
