@@ -152,9 +152,12 @@ on('t-undo','click',async()=>{ const pc=ped.p.pc, o=ped.undo[pc]; if(!o||!free()
 on('pstyle','change',e=>ped.setNum('style',e.target.value));
 on('t-names','click',()=>{ if(free()) readNames(true); });
 on('t-out','click',()=>saveFile((ped.p.name||'preset').replace(/[^\w -]/g,'_')+'.prst',C.toPrst(C.buildData(ped.p,cat),TPL)));
+const IA=IATELA({dlg,esc,toast,ls,cat,cor:COL,aparelho:'lt',base:()=>C.parseData(C.fromPrst(TIMBRE.branco()).data),livre:()=>!ped.isLive||ped.abOk!==false,usar:p=>openP(p,'<p>Para tocar o timbre, ele precisa ser gravado em um slot da pedaleira. O preset que está nesse slot é substituído; “Desfazer gravação” traz de volta.</p>')}); on('b-ia','click',()=>IA.abrir());
 on('t-in','click',async()=>{ const [f]=await pick('.prst'); if(f) openPrst(f); });
-async function openPrst(f){ try{ const r=C.fromPrst(new Uint8Array(await f.arrayBuffer())), p=C.parseData(r.data); if(!r.sumOk) toast('A soma de conferência do arquivo está errada. Confira o preset.',true);
-  if(ped.isLive){ if(!free()) return; const v=await dlg({small:true,title:'Abrir “'+p.name+'”',html:'<p>Para tocar um preset de arquivo, ele precisa ser gravado em um slot da pedaleira.</p><div class="row"><label>Gravar no slot</label>'+slotSel('sd',ped.p.pc)+'</div>'+scNote(false),buttons:[['Cancelar',null],['Gravar e abrir',1,'pri']],collect:b=>({pc:+b.querySelector('#sd').value})}); if(!v||!await leave()) return; const w=await ped.save(v.pc,{data:C.buildData(p,cat)}); S.names[v.pc]=ped.p.name; drawList(); toast(w.ok?'Gravado em '+U.pcToSlotName(v.pc)+'.':'Gravado, mas sem memória para: '+w.bad.map(k=>MODS[k]).join(', '),!w.ok); }
+async function openPrst(f){ try{ const r=C.fromPrst(new Uint8Array(await f.arrayBuffer())), p=C.parseData(r.data); if(!r.sumOk) toast('A soma de conferência do arquivo está errada. Confira o preset.',true); await openP(p,'<p>Para tocar um preset de arquivo, ele precisa ser gravado em um slot da pedaleira.</p>'); }catch(e){ fail(e); } }
+/** Abre um preset pronto: com a pedaleira ligada, grava no slot escolhido; sem ela, so mostra na tela. */
+async function openP(p,txt){ try{
+  if(ped.isLive){ if(!free()) return; const v=await dlg({small:true,title:'Abrir “'+p.name+'”',html:txt+'<div class="row"><label>Gravar no slot</label>'+slotSel('sd',ped.p.pc)+'</div>'+scNote(false),buttons:[['Cancelar',null],['Gravar e abrir',1,'pri']],collect:b=>({pc:+b.querySelector('#sd').value})}); if(!v||!await leave()) return; const w=await ped.save(v.pc,{data:C.buildData(p,cat)}); S.names[v.pc]=ped.p.name; drawList(); toast(w.ok?'Gravado em '+U.pcToSlotName(v.pc)+'.':'Gravado, mas sem memória para: '+w.bad.map(k=>MODS[k]).join(', '),!w.ok); }
   else{ ped.p=p; ped.live=false; ped.dirty=true; S.file=true; draw(); } warn(); }catch(e){ fail(e); } }
 for(const [i,k] of [['pvol','pvol'],['ppan','pan']]) on(i,'input',e=>ped.setNum(k,e.target.value)); on('ppan','dblclick',()=>ped.setNum('pan',0)); on('ptempo','change',e=>{ ped.setNum('tempo',e.target.value||120); e.target.value=ped.p.tempo; });
 for(const [i,k] of [['pnm','name'],['iauthor','author'],['inote','note']]){ on(i,'input',e=>ped.setText(k,e.target.value)); on(i,'blur',e=>{ if(ped.p) e.target.value=ped.p[k]; }); }
@@ -300,6 +303,6 @@ setInterval(()=>{ if(!held&&!S.lib&&!ovClose&&document.visibilityState==='visibl
 addEventListener('beforeunload',e=>{ if(ped.isLive&&ped.dirty){ e.preventDefault(); e.returnValue=''; } });
 // sinal de vida: o programa .exe se encerra quando esta conexao cai
 if(!DATA) (async function alive(){ for(;;){ try{ const r=(await fetch('/api/alive')).body.getReader(); while(!(await r.read()).done); }catch(e){} await new Promise(r=>setTimeout(r,1000)); } })();
-window.APP={SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,showFw,makeFw,showLib,cloOk,restore,backup,KIND,move,checkFw};
+window.APP={SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,showFw,makeFw,showLib,cloOk,restore,backup,KIND,move,checkFw};
 if(DATA) await artLoad().catch(()=>null); draw(); window.__ready=true; if(!DATA) window.APP.UP=GPUP.start({token:ST.token,dlg,toast,leave,disconnect,post,esc,box:$('b-glob').parentNode}); connect(true);
 })().catch(e=>{ document.getElementById('stxt').textContent='Falha ao iniciar: '+e.message; });
