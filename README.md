@@ -6,8 +6,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.9.exe` | `GP-200-Mac-2.9.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.9.exe` | `GP-200LT-Mac-2.9.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.10.exe` | `GP-200-Mac-2.10.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.10.exe` | `GP-200LT-Mac-2.10.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -51,7 +51,7 @@ O da **GP-200 comum** é feito em cima do [Custom 0.8.4 R1 do Goaltoday](https:/
 
 O da **GP-200LT** traz lugar para 8 efeitos próprios, cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
 
-**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.7**: o NAM, o CAB e o IR gastam bem menos processador, com o mesmo som, e cabem mais efeitos ligados juntos. O programa novo também funciona com o da 2.5 e o da 2.3 (este sem efeitos próprios). Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
+**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.10**: os CTRL 5 a 8 passam a funcionar nas chaves e, para quem vem da 2.5 ou antes, o NAM, o CAB e o IR gastam bem menos processador, com o mesmo som, e cabem mais efeitos ligados juntos. O programa novo também funciona com o da 2.5 e o da 2.3 (este sem efeitos próprios). Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
 
 **Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.8**: o NAM, o CAB, o IR e a parte fixa da cadeia gastam menos processador, com o mesmo som. O programa novo também funciona com o da 2.4.
 

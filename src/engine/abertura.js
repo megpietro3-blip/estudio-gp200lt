@@ -4,7 +4,7 @@ const W=480,H=272;
 /* at..fim: trecho livre do arquivo; ram: onde ele fica na memoria; par: tamanho e endereco que o firmware le.
    tempos: iguais aos que ja estao no firmware. A pedaleira usa 1000/(15*tempo) como quadros por segundo: acima de 66 daria zero. */
 const M={
- 'GP-200LT':{at:0x16f659,fim:0x182d15,ram:0x8014c944,par:[0x42679,0x42681],tempos:[66],versao:'2.7',limpo:'e163eaabc2244b42ceac967eab99c7197d17c67787a87686ee80fe6d66d8c3c1'},
+ 'GP-200LT':{at:0x16f659,fim:0x182d15,ram:0x8014c944,par:[0x42679,0x42681],tempos:[66],versao:'2.10',limpo:'05c2c4d18b4bcf5c5885dca84a5597547c077055bcb8c820b2a6dd2c6ed89a02'},
  'GP-200':{at:0x17ed29,fim:0x1a6d29,ram:0x8015ca20,par:[0x41855],tempos:[4,4,66,66,66,66,33,22,4],versao:'2.8',limpo:'c25205abd99845b1b5ba4525784097a1f0a3eb7a4f29cc0a31577c61e6fe996c'}};
 const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const soma=b=>{ let s=0; for(let i=0x30;i<b.length;i++) s=s+b[i]&255; return s; };
