@@ -131,7 +131,7 @@ __attribute__((used)) void fx_usb(const u8 *p, u32 resta, u32 cmd) {
     for (u32 j = 0; j < 12; j++) ((u8 *)q)[j] = p[8 + j]; r = q[0]; a = q[1]; b = q[2];
     p += 20; n -= 16;
     switch (p[-15]) {
-    case 9: r = 0; a = 0x3130544Cu; b = NS - 1; break;
+    case 9: r = 27; a = 0x3130544Cu; b = NS - 1; break;
     case 0: r = 0; a = MAXP; b = quantos; break;
     case 8: if (a >= NS) { st = 5; break; } r = ativo[a]; b = 0; if (r) { const Cab *h = (const Cab *)RAM(a); b = h->tam; copia(resp + 5, (const u32 *)(h + 1), META); mais = META; } break;
     case 1: { u32 s = 0; while (s < NS && ativo[s]) s++; if (a < 16 + META + 44 || a > MAXP || a & 3 || s == NS) { st = 5; break; }
