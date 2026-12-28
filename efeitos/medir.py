@@ -1,0 +1,18 @@
+# compila os motores com o kit FX Lab e confere no processador emulado. uso: python medir.py <pasta do kit> [-Oz|-Os]
+import sys,os,json,shutil,tempfile,subprocess,struct,math
+from pathlib import Path
+KIT=Path(sys.argv[1]).resolve(); AQ=Path(__file__).resolve().parent; sys.path.insert(0,str(KIT))
+import fxl,builder
+OPT=sys.argv[2] if len(sys.argv)>2 else 'compact'
+HIST={'eco':1048576,'sala':9*8192*4+16384*8}
+def monta(qual,out,opt=OPT):
+    with tempfile.TemporaryDirectory() as t:
+        src=Path(t)/'src'; src.mkdir()
+        for f in (KIT/'include/fx.h',AQ/'comum.h',AQ/qual/'effect.c'): shutil.copy(f,src/f.name)
+        (src/'tab.c').write_text((AQ/'tab.c').read_text().replace('TABELA',','.join(['{0.f,0.f,-1}']*16)))
+        b=Path(t)/'bin'; builder.compile_module(src,b,qual,HIST[qual],[],builder.compiler(),opt)
+        d=(b/'effect.fxlab').read_bytes(); Path(out).write_bytes(d); return d
+if __name__=='__main__':
+    (AQ/'saida').mkdir(exist_ok=True)
+    for q in HIST:
+        d=monta(q,AQ/'saida'/(q+'.fxlab')); i=fxl.inspect(d); print(q,OPT,i['info'],'tabela em',d.find(struct.pack('<4I',0x4F545345,0x4F494455,0x42415431,16)))
