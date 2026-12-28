@@ -16,6 +16,8 @@ Ele é feito em cima do [Custom 0.8.4 R1 do Goaltoday](https://github.com/Goalto
 
 Com tudo em 50, o som é exatamente o da captura.
 
+Desde a 2.8, o NAM, o CAB, o IR e a parte fixa da cadeia fazem as mesmas contas com menos trabalho em volta. O som é o mesmo e cabem mais efeitos ligados juntos.
+
 ## 1. Guarde o que é seu
 
 1. Ligue a pedaleira no USB e exporte seus presets pelo programa da Valeton.
@@ -24,11 +26,11 @@ Com tudo em 50, o som é exatamente o da captura.
 
 ## 2. Monte o firmware
 
-Pelo Estúdio GP-200: clique em **Firmware**, depois em **Montar o firmware 2.4** e escolha o `.bin` oficial. Não precisa da pedaleira ligada.
+Pelo Estúdio GP-200: clique em **Firmware**, depois em **Montar o firmware 2.8** e escolha o `.bin` oficial. Não precisa da pedaleira ligada.
 
 Ou pela página `GP200-firmware-ganho-volume.html`, que está em [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases): abra no Chrome, no Edge ou no Brave, solte o `.bin` oficial, espere **Pronto** e baixe.
 
-O arquivo se chama `INSTALAR_GP-200_firmware-2.4.bin`. Tudo acontece no seu computador, sem enviar nada.
+O arquivo se chama `INSTALAR_GP-200_firmware-2.8.bin`. Tudo acontece no seu computador, sem enviar nada.
 
 Quer a sua imagem na tela quando a pedaleira liga? Antes de montar, clique em **Pôr a minha imagem** na janela **Firmware** (ou em **Escolher a imagem** na página). O arquivo sai com `-minha-imagem` no nome.
 
@@ -36,7 +38,7 @@ Quer a sua imagem na tela quando a pedaleira liga? Antes de montar, clique em **
 
 1. Feche o Estúdio GP-200.
 2. Abra o programa da Valeton com a pedaleira no USB.
-3. Vá em **Firmware Update** e escolha o `INSTALAR_GP-200_firmware-2.4.bin`.
+3. Vá em **Firmware Update** e escolha o `INSTALAR_GP-200_firmware-2.8.bin`.
 4. Espere terminar. **Não desligue a pedaleira nem tire o cabo.**
 5. Quando ela reiniciar, comece com o **volume baixo** e sem fone.
 

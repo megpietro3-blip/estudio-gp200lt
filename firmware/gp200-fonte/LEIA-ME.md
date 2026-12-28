@@ -29,4 +29,4 @@ python motor.py custom-0.8.4.bin nosso.bin
 python bps.py criar oficial-1.8.0.bin nosso.bin patch.bps
 ```
 
-O resultado tem SHA-256 `7325c0942f76a93bd3bdda61b29709af0526108e9c63d1955549763d942eb5d4`.
+O resultado tem SHA-256 `7325c0942f76a93bd3bdda61b29709af0526108e9c63d1955549763d942eb5d4`. É o firmware 2.4. O **2.8** aplica por cima dele as partes de [`../gp200-leve`](../gp200-leve/LEIA-ME.md).

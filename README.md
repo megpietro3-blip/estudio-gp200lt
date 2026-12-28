@@ -6,8 +6,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.7.exe` | `GP-200-Mac-2.7.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.7.exe` | `GP-200LT-Mac-2.7.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.8.exe` | `GP-200-Mac-2.8.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.8.exe` | `GP-200LT-Mac-2.8.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -53,7 +53,7 @@ O da **GP-200LT** traz lugar para 8 efeitos próprios, cenas, cadeia A/B, 32 slo
 
 **Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.7**: o NAM, o CAB e o IR gastam bem menos processador, com o mesmo som, e cabem mais efeitos ligados juntos. O programa novo também funciona com o da 2.5 e o da 2.3 (este sem efeitos próprios). Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
 
-**Na GP-200 comum o firmware não mudou:** quem já instalou o da 2.4 não precisa instalar de novo.
+**Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.8**: o NAM, o CAB, o IR e a parte fixa da cadeia gastam menos processador, com o mesmo som. O programa novo também funciona com o da 2.4.
 
 ### Imagem ao ligar
 
@@ -119,7 +119,7 @@ Clique em **IA**, escreva o som que você quer e clique em **Criar timbre**. Pe�
 | Pedaleira | Precisa de | Para tirar |
 |---|---|---|
 | **GP-200LT** | nosso firmware **2.5** ou mais novo | botão **Tirar**: o de fábrica volta na hora. Cabem 8 |
-| **GP-200** (comum) | nosso firmware 2.4, ou Custom 0.8.4 do Goaltoday | instalar o firmware de novo |
+| **GP-200** (comum) | nosso firmware **2.4** ou mais novo, ou Custom 0.8.4 do Goaltoday | instalar o firmware de novo |
 
 A pedaleira não roda uma IA. A IA escolhe e liga as peças do efeito, e o programa monta o arquivo e confere os limites antes de enviar.
 
@@ -129,7 +129,8 @@ A pedaleira não roda uma IA. A IA escolhe e liga as peças do efeito, e o progr
 
 - **Desfazer** e **Refazer** (Ctrl+Z e Ctrl+Y) andam pelas mudanças do preset aberto, passo a passo.
 - **Como estava** volta o preset ao que está gravado na pedaleira.
-- Na **GP-200LT**, cada bloco mostra quanto usa do processador. Na janela **Efeitos** há **Voltar tudo ao de fábrica** e, se você criou efeitos em uma versão antiga, **Deixar mais leves**.
+- Cada bloco mostra quanto usa do processador. Na **GP-200LT** o número vem da pedaleira. Na **GP-200** comum é uma estimativa (por isso o `~`): o valor real aparece na tela dela.
+- Na **GP-200LT**, na janela **Efeitos** há **Voltar tudo ao de fábrica** e, se você criou efeitos em uma versão antiga, **Deixar mais leves**.
 
 ## Modo show
 
@@ -163,7 +164,7 @@ Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no 
 
 A partir da 2.3, o programa procura versão nova aqui no GitHub quando abre. Se houver, aparece **Atualizar para…** (no Mac, uma janela pergunta). Você decide, e nada é instalado sem o seu sim.
 
-- **Quem tem a 2.5 ou a 2.6 atualiza pelo programa.** No Windows, quem ainda está na 2.3 ou na 2.4 precisa baixar a versão nova à mão uma vez: o programa avisa e abre a página.
+- **Quem tem a 2.5 ou mais nova atualiza pelo programa.** No Windows, quem ainda está na 2.3 ou na 2.4 precisa baixar a versão nova à mão uma vez: o programa avisa e abre a página.
 - No Mac, quem tem a 2.3 ou a 2.4 atualiza pelo programa. Quem tem a 2.2 ou mais antiga baixa à mão uma vez.
 - O arquivo baixado é conferido antes de ser usado. No Windows, se a versão nova não abrir direito, o programa volta para a original.
 - Sem internet, ele abre normalmente. A consulta não envia nada seu nem da pedaleira. Só a IA envia algo, e só quando você pede: [o que ela envia](#ia).
