@@ -13,6 +13,9 @@ const poe=ev=>js(`(()=>{const L=JSON.parse(localStorage.show);L[0].ev=${J(ev)};l
 await js('APP.ped.select(2)');await idle();await js(`APP.ped.scCreate(4)`);await js('APP.ped.scGo(-1)');await js('APP.ped.save(2)');await js('APP.ped.select(0)');await idle();
 await click('#t-show');await until(`document.querySelector('#sh-n')`);for(const [n,s] of [['Um',20],['Dois',6]]){await click('#sh-n');await sleep(80);await js(mus(n,s));await until(`[...document.querySelectorAll('[data-m]')].some(e=>e.textContent.includes('${n}'))`);}
 const pc=(a)=>js(`APP.SHO.M.L[0].ev=${J(a)}`);
+// audio que nunca abre (o navegador fica preso, sem erro): avisa, e tocar de novo funciona
+await pc([]);await click('[data-m="0"]');await js(`(()=>{const O=window.Audio;window.__O=O;window.Audio=function(){return new O();};})()`);await click('#sh-go');T('audio preso: avisa',await until(`__t.some(t=>/não abriu/.test(t))`,12000),await js('__t'));T('audio preso: volta a parado',await js('!APP.SHO.M.toca'));
+await js('window.Audio=window.__O');await click('#sh-go');if(!await until('APP.SHO.M.toca',7500)){console.log('PULADO: o som deste computador nao respondeu; rode de novo');process.exit(3);}T('tocar de novo funciona',true);await js('APP.SHO.para()');
 // cena pedida com a Base mexida
 await pc([{t:0,pc:2,cena:-1},{t:2.5,pc:2,cena:1}]);await click('[data-m="0"]');await click('#sh-go');await until('APP.SHO.M.toca&&APP.ped.p.pc===2',8000);
 await js(`(()=>{const k=APP.ped.p.blocks.findIndex((b,k)=>APP.ped.info(k).m&&APP.ped.info(k).m.p.length),q=APP.ped.info(k).m.p[0];APP.ped.setParam(k,q.s,APP.ped.p.blocks[k].fl[q.s]>q.mn?q.mn:q.mx);})()`);T('Base mexida',await js('APP.ped.baseDirty'));

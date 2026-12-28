@@ -26,8 +26,10 @@ const tx=async(s,modo,f)=>{ const d=await db(); return new Promise((r,j)=>{ cons
 const DB={le:(s,k)=>tx(s,'readonly',o=>o.get(k)),poe:(s,k,v)=>tx(s,'readwrite',o=>o.put(v,k)),tira:(s,k)=>tx(s,'readwrite',o=>o.delete(k)),chaves:s=>tx(s,'readonly',o=>o.getAllKeys())};
 const igual=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 /** Copia por slot e nome. A copia so por nome serve para quem mudou de slot, e deixa de valer (duvida) se dois arquivos diferentes usaram o mesmo nome. */
-const cofre={async poe(tipo,slot,nome,arq,dados){ try{ if(dados.length>=8e6) return; const v={arq,dados,quando:Date.now()}, k=tipo+':'+nome, a=await DB.le('arq',k); await DB.poe('arq',tipo+':'+slot+':'+nome,v); await DB.poe('arq',k,a&&a.dados&&(a.duvida||!igual(a.dados,dados))?{...v,duvida:true}:v); }catch(e){} },
-  async le(tipo,slot,nome){ try{ const v=await DB.le('arq',tipo+':'+slot+':'+nome)||await DB.le('arq',tipo+':'+nome).then(v=>v&&!v.duvida?v:null); return v&&v.dados&&v.dados.length?v:null; }catch(e){ return null; } },
+let gravando=Promise.resolve(); /* quem le espera a copia que ainda esta sendo guardada: na primeira vez o banco leva segundos para abrir */
+const cofre={poe(...a){ return gravando=gravando.then(()=>this.guarda(...a)); },
+  async guarda(tipo,slot,nome,arq,dados){ try{ if(dados.length>=8e6) return; const v={arq,dados,quando:Date.now()}, k=tipo+':'+nome, a=await DB.le('arq',k); await DB.poe('arq',tipo+':'+slot+':'+nome,v); await DB.poe('arq',k,a&&a.dados&&(a.duvida||!igual(a.dados,dados))?{...v,duvida:true}:v); }catch(e){} },
+  async le(tipo,slot,nome){ try{ await gravando; const v=await DB.le('arq',tipo+':'+slot+':'+nome)||await DB.le('arq',tipo+':'+nome).then(v=>v&&!v.duvida?v:null); return v&&v.dados&&v.dados.length?v:null; }catch(e){ return null; } },
   async ren(tipo,slot,de,para){ const v=await this.le(tipo,slot,de); if(v) await this.poe(tipo,slot,para,v.arq,v.dados); }};
 
 /** x: {dlg,ask,esc,toast,tell,pick,saveFile,ped,cat,C,FAMNAM,KIND,aparelho,nome(pc),slot(pc),livre(),sair(),mostra(),lerLista(kind),paraPrst(p),namDaPedaleira(i)|null,emUso(kind,i),proprios:{guardados(),guarda(o)}|null} */
