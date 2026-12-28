@@ -7,7 +7,7 @@ def build(LT,S,NAME,ASCII,FILE,ZIP,BID,EXE):
     css=rd(S+'app.css'); icon=open('mac/pkg/icon.png','rb').read()
     im=Image.open(io.BytesIO(icon)).convert('RGBA'); b=io.BytesIO(); im.resize((64,64),Image.LANCZOS).save(b,'PNG')
     h=h.replace('href="/icon.png"','href="data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()+'"',1)
-    csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'wasm-unsafe-eval\'; style-src \'unsafe-inline\'; img-src data: blob:; worker-src blob:; connect-src https://estudio-timbres.cantinho-rp.workers.dev https://generativelanguage.googleapis.com; form-action \'none\'; base-uri \'none\'">'
+    csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'wasm-unsafe-eval\'; style-src \'unsafe-inline\'; img-src data: blob:; worker-src blob:; media-src blob:; connect-src https://estudio-timbres.cantinho-rp.workers.dev https://generativelanguage.googleapis.com; form-action \'none\'; base-uri \'none\'">'
     h=h.replace('<meta charset="utf-8">','<meta charset="utf-8">'+csp,1)
     h=h.replace('<link rel="stylesheet" href="/app.css">','<style>\n'+css+'\n</style>',1)
     data={'ver':VER,'catalog':json.loads(rd(S+'catalog.json')),'drums':json.loads(rd(S+'drums.json'))}

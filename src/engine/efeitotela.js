@@ -42,5 +42,7 @@ async function abrir(){ let fim=false, ocup=false; const ia=x.ia;
     async function vai(){ if(ocup) return; if(!ia.pronto()){ ia.M.cfg=true; return tela(); } if(!window.TIMBRE.limpa(M.txt)) return x.toast('Escreva o efeito que você quer.',true); ocup=true; tela(); try{ const n=await E.pedir({pedido:M.txt,antes:M.r&&E.curto(M.r),chave:ia.chave(),servidor:ia.sv()}); if(fim) return; if(M.r) M.hist.push(M.r); M.r=n; M.txt=''; if(S.on) toca(n); }catch(e){ if(fim) return; x.toast('Erro: '+e.message,true); if(e.code==='chave') ia.M.cfg=true; } finally{ ocup=false; tela(); } }
     tela(); setTimeout(()=>{ const p=el.querySelector('#iap'); if(p) p.focus(); },0); }}); fim=true; para();
   if(v&&v[0]==='inst') await instala(v[1],v[2],v[3]); }
-return {abrir,M,S,instala,guardados};
+/** Junta a lista um efeito vindo de um arquivo. So entra se for valido. */
+function junta(o){ let c; try{ c=E.curto(E.conferir(o)); }catch(e){ return false; } const L=guardados(); if(!L.some(y=>y.nome===c.nome)) guarda([...L,c]); return true; }
+return {abrir,M,S,instala,guardados,junta};
 };
