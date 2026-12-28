@@ -4,12 +4,13 @@ from pathlib import Path
 KIT=Path(sys.argv[1]).resolve(); AQ=Path(__file__).resolve().parent; sys.path.insert(0,str(KIT))
 import fxl,builder
 OPT=sys.argv[2] if len(sys.argv)>2 else 'compact'
-HIST={'eco':1048576,'sala':9*8192*4+16384*8}
+HIST={'eco':1048576,'sala':9*8192*4+16384*8,'livre':1048576}
 def monta(qual,out,opt=OPT):
     with tempfile.TemporaryDirectory() as t:
         src=Path(t)/'src'; src.mkdir()
         for f in (KIT/'include/fx.h',AQ/'comum.h',AQ/qual/'effect.c'): shutil.copy(f,src/f.name)
-        (src/'tab.c').write_text((AQ/'tab.c').read_text().replace('TABELA',','.join(['{0.f,0.f,-1}']*16)))
+        if qual=='livre': shutil.copy(AQ/'livre/des.h',src/'des.h')
+        (src/'tab.c').write_text('#include "des.h"\nconst Des sx_native_des={ {0x4F545345u,0x4F494455u,0x42415431u,14} };\n' if qual=='livre' else (AQ/'tab.c').read_text().replace('TABELA',','.join(['{0.f,0.f,-1}']*16)))
         b=Path(t)/'bin'; builder.compile_module(src,b,qual,HIST[qual],[],builder.compiler(),opt)
         d=(b/'effect.fxlab').read_bytes(); Path(out).write_bytes(d); return d
 if __name__=='__main__':
