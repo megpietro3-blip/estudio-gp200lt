@@ -3,7 +3,7 @@ const V=process.argv[2]||'gp8',P=process.argv[3]||'show';(async()=>{const X=awai
 const ov=()=>js(`document.querySelector('#ov').classList.contains('hidden')?'':document.querySelector('#ov').innerText`),avisos=async()=>{const t=await js('__t.join(" | ")');await js('__t.length=0');return t;};
 if(await js('APP.ped.dirty'))await js('APP.ped.select(0)');
 if(P==='show'){
-for(const i of [1,3])await js(`APP.ped.select(${i})`); // o emulador da LT compila aqui, antes de medir tempos
+for(const i of [1,2,3])for(let n=0;n<4;n++){const t=Date.now(),r=await js(`APP.ped.select(${i}).then(()=>'',e=>String(e.message))`);if(process.env.PASSO)console.log('   aquece',i,Date.now()-t,r);if(!r)break;await sleep(3000);await until('APP.ped.isLive&&!APP.ped.busy',20000);} // o emulador da LT compila aqui, antes de medir tempos
 const mus=(nome,s)=>`(()=>{const n=8000*${s},q=new DataView(new ArrayBuffer(44+2*n)),w=(p,t)=>[...t].forEach((c,i)=>q.setUint8(p+i,c.charCodeAt(0)));w(0,'RIFF');q.setUint32(4,36+2*n,true);w(8,'WAVEfmt ');q.setUint32(16,16,true);q.setUint16(20,1,true);q.setUint16(22,1,true);q.setUint32(24,8000,true);q.setUint32(28,16000,true);q.setUint16(32,2,true);q.setUint16(34,16,true);w(36,'data');q.setUint32(40,2*n,true);for(let i=0;i<n;i++)q.setInt16(44+2*i,8000*Math.sin(i/7),true);const t=new DataTransfer();t.items.add(new File([q.buffer],${J('')}+'${nome}.wav',{type:'audio/wav'}));__pick.files=t.files;__pick.onchange();})()`;
 // gira um knob na propria pedaleira
 const knob=(k,s,v)=>{const blk=m.at(m.live,20,x=>x[0]===k),d=new DataView(blk.buffer,blk.byteOffset);d.setFloat32(8+4*s,v,true);const b=new Uint8Array(16);b.set([5,0,12,0,k,s,0,0]);b.set(blk.subarray(4,8),8);new DataView(b.buffer).setFloat32(12,v,true);m.echo(b);};
