@@ -1,1 +1,1 @@
-2.3 1 lt-win-2.3.zip 84da6a5325deab3dce751386ca8ebac8c90835de430cf825a579f8be8cb2a223
+2.4 1 lt-win-2.4.zip c5f9b262afe6813aee3068b01c3ced616a92da424be53c5fa9c4e8a57ccbe598
