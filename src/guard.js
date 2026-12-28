@@ -1,6 +1,6 @@
 /* guard.js - porteiro: a UNICA passagem para a porta MIDI. Tudo que nao esta nesta lista e recusado, leituras inclusive.
    Fontes: PROTOCOL.md, APP_MIDI.md (secoes 1-6), DUALCHAIN_PROTOCOL.md. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(); else root.GPGUARD=f(); })(typeof self!=='undefined'?self:this,function(){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/instala.js').LT,require('./engine/efeito.js')); else root.GPGUARD=f(root.INSTALA.LT,root.EFEITO); })(typeof self!=='undefined'?self:this,function(IN,EF){
 'use strict';
 // ajustes globais (0x1008): id -> [min,max,posicao dentro dos 72 bytes da tabela 0x1007]
 const SET={1:[-20,20,6],2:[0,2,8],3:[0,1,0xA],4:[0,1,0xC],5:[-20,20,0xE],6:[0,1,0x10],7:[0,1,0x12],8:[0,1,0x14],9:[-20,20,0x16],0x24:[0,1,0x46],0x28:[0,2,0x39],
@@ -23,10 +23,24 @@ const no=m=>{ throw new GuardError(m); };
 // formato fixo da gravacao de preset (1184 bytes): [posicao, tipo, tamanho]
 const WR=[[0,0,4],[8,1,4],[16,2,88],[0x6C,8,16]]; for(let k=0;k<11;k++) WR.push([0x80+72*k,0x14,68]); for(let i=0;i<9;i++) WR.push([0x398+16*i,0xC,12]); for(let i=0;i<3;i++) WR.push([0x428+8*i,0x10,4]); for(let i=0;i<8;i++) WR.push([0x440+12*i,0xF,8]);
 
+const crc32=u=>{ let c=~0; for(const x of u){ c^=x; for(let k=0;k<8;k++) c=c>>>1^(0xEDB88320&-(c&1)); } return ~c>>>0; };
 class Guard{
-  constructor(cat){ this.cat=cat; this.m=null; this.once=null; this.refused=[]; }
+  constructor(cat){ this.cat=cat; this.m=null; this.once=null; this.fx=null; this.fxd=null; this.refused=[]; }
   /** Autoriza UMA exclusao, pedida e confirmada pelo usuario. kind: ir | snap | nam */
   permitDelete(kind,slot){ const lim={ir:[20,0x17,0],snap:[17,0x29,0],nam:[32,0x29,0x40]}[kind]; if(!lim||!Number.isInteger(slot)||slot<0||slot>=lim[0]) no('exclusão inválida'); this.once={id:lim[1],v:lim[2]+slot,t:Date.now()}; }
+  /** Autoriza UMA gravacao de efeito proprio: so este arquivo, neste lugar, salvo uma vez. */
+  permitEfeito(k,bytes){ const b=Uint8Array.from(bytes||[]); if(!IN.vaga(k)) no('lugar de efeito inválido'); try{ EF.ler(b); }catch(x){ no('efeito inválido'); } if(b.length>IN.MAX) no('efeito grande demais'); this.fx={k,b,crc:crc32(b),st:0,at:0,tok:0}; }
+  /** Autoriza UMA retirada de efeito proprio. */
+  permitTirar(k){ if(!IN.vaga(k)) no('lugar de efeito inválido'); this.fxd={k,t:Date.now()}; }
+  /** Mensagem 0x1003 versao 4: 9, 0 e 8 so leem; 1, 2, 3 e 6 so com o arquivo confirmado, nesta ordem; 7 so com permissao. */
+  _efeito(v,n){ if(n<16||v[3]) return false; const x=new DataView(v.buffer,v.byteOffset,n), r=x.getUint32(4,true), a=x.getUint32(8,true), b=x.getUint32(12,true), l=n-16, p=v.subarray(16), F=this.fx;
+    switch(v[1]){ case 9: case 0: return !l&&!r&&!a&&!b; case 8: return !l&&!r&&a<=IN.NV&&!b;
+      case 1: if(l||!F||F.st!==0||r!==F.crc||a!==F.b.length||b) return false; F.st=1; return true;
+      case 2: if(!F||F.st!==1||r!==F.crc||a!==F.at||!b||(F.tok&&b!==F.tok)||!l||l>1024||a+l>F.b.length||!p.every((y,i)=>y===F.b[a+i])) return false; F.tok=b; F.at+=l; return true;
+      case 3: if(l||!F||F.st!==1||F.at!==F.b.length||r!==F.crc||a||b!==F.tok) return false; F.st=2; return true;
+      case 6: this.fx=null; return !l&&!!F&&F.st===2&&r===F.crc&&a===F.k&&!b;
+      case 7: { const D=this.fxd; this.fxd=null; return !l&&!!D&&Date.now()-D.t<15000&&!r&&a===D.k&&!b; }
+      case 5: this.fx=null; return !l&&!r&&!a&&!b; default: return false; } }
   /** Confere um quadro. Lanca GuardError se ele nao puder sair. */
   check(b){ try{ this._frame(b); }catch(e){ this.m=null; this.refused.push(e.message); if(this.refused.length>50) this.refused.shift(); throw e; } }
   _frame(b){
@@ -36,12 +50,12 @@ class Guard{
     const cmd=b[8], n=b[9]|b[10]<<7, off=b[11]|b[12]<<7, c=(b.length-14)>>1; if(cmd!==0x11&&cmd!==0x12) no('comando '+cmd); if(c<1||off+c>n) no('tamanho incoerente');
     const p=new Uint8Array(c); for(let i=0;i<c;i++) p[i]=b[13+2*i]<<4|b[14+2*i];
     if(off===0){ if(c<Math.min(n,183)) no('quadro incompleto'); this.m=null; const type=p[0]|p[1]<<8;
-      if(n>183&&!(cmd===0x12&&((n===1184&&type===0)||(n===4124&&type===0x100A)||(n===8220&&type===0x1013)))) no('mensagem longa desconhecida');
+      if(n>183&&!(cmd===0x12&&((n===1184&&type===0)||(n===4124&&type===0x100A)||(n===8220&&type===0x1013)))&&!(cmd===0x11&&type===0x1003&&n<=1044&&p[4]===4&&p[5]===2&&this.fx&&this.fx.st===1)) no('mensagem longa desconhecida');
       this.m={cmd,n,at:0,d:new Uint8Array(n)}; if(n>183) this._head(p,n); }
     const m=this.m; if(!m||m.cmd!==cmd||m.n!==n||m.at!==off) no('quadro fora de ordem');
     m.d.set(p,off); m.at+=c; if(m.at<n) return; this.m=null; this._msg(cmd,m.d);                          // o ultimo quadro so sai se a mensagem inteira for valida
   }
-  _head(p,n){ const len=p[2]|p[3]<<8; if(n===1184){ this._wrHead(p); return; } if(len!==n-4) no('tamanho incoerente'); this._item(p[0]|p[1]<<8,p.subarray(4)); }
+  _head(p,n){ const len=p[2]|p[3]<<8; if(n===1184){ this._wrHead(p); return; } if(len!==n-4) no('tamanho incoerente'); if((p[0]|p[1]<<8)===0x1003) return; this._item(p[0]|p[1]<<8,p.subarray(4)); }
   _item(t,v){ const s=v[0]|v[1]<<8; if(t===0x100A?s>=20:!(s<=16||(s>=0x40&&s<=0x5F))) no('slot '+s); if(v[2]||v[3]) no('cabeçalho'); this._name(v.subarray(8,24)); }
   _name(a,empty){ if(!a[0]&&!empty) no('nome vazio'); let end=false; for(const c of a){ if(!c) end=true; else if(end||c<32||c>126) no('nome inválido'); } }
   _wrHead(p){ const pc=p[6]; if(p[0]||p[1]||p[2]!==4||p[3]||p[4]!==1||p[5]||p[7]||p[8]!==1||p[9]||p[10]!==4||p[11]||p[12]!==pc||p[13]||p[14]!==pc||p[15]) no('cabeçalho de preset'); }
@@ -56,7 +70,7 @@ class Guard{
       case 1: return need(pre&&n===4&&!v[3]&&(d[4]===1?v[0]===v[2]&&!v[1]:v[0]===0xFF&&v[1]===0xFF)&&d[6]===v[2],'leitura');
       case 0x1006: case 0x1007: return need(!pre&&n===0);
       case 7: return need(!pre&&n===4&&z(1,4));
-      case 0x1003: return need(!pre&&n===4&&!v[3]&&(v[0]===1?z(1,4):v[0]===2?(v[1]===0?!v[2]:v[1]===5&&v[2]<=5):v[0]===3&&z(1,4)));
+      case 0x1003: if(v[0]===4) return need(!pre&&this._efeito(v,n),'efeito'); return need(!pre&&n===4&&!v[3]&&(v[0]===1?z(1,4):v[0]===2?(v[1]===0?!v[2]:v[1]===5&&v[2]<=5):v[0]===3&&z(1,4)));
       case 0x1008: return need(!pre&&n===4&&!v[1]&&!!SET[v[0]]&&z(2,4),'id '+x.getUint16(0,true));
       case 0x100F: return need(!pre&&n===4&&v[0]<=2&&!v[1]&&SLOTS.includes(v[2])&&!v[3]);
       case 0x1005: return need(!pre&&n===8&&!v[1]&&!!EQ[v[0]]&&z(2,8));

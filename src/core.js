@@ -1,6 +1,6 @@
 /* core.js - logica do Estudio GP-200LT, sem DOM: catalogo, IDs, preset, sessao com a pedaleira.
    Fonte: PROTOCOL.md (firmware ANLX v0.4.7 + NAM). Usa MidiLink (engine/gp200usb.js) para portas e leituras. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS); })(typeof self!=='undefined'?self:this,function(U,G,SC){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js').LT); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA.LT); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN){
 'use strict';
 const MODS=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'], NB=11, CAB=5, NAM=11;
 const RD=1176, PR=1224, B0=0x78, BS=72;
@@ -10,7 +10,11 @@ class PedalError extends Error{ constructor(code,msg){ super(msg); this.code=cod
 
 // ------------------------------------------------------------- catalogo e IDs
 class Catalog{
-  constructor(fams){ this.f=fams; this.nat=fams.map((f,k)=>k===NAM?null:new Map(f.models.map(m=>[m.id>>>0,m.i]))); }
+  constructor(fams){ this.f=fams.map(f=>Object.assign({},f)); this.nat=fams.map((f,k)=>k===NAM?null:new Map(f.models.map(m=>[m.id>>>0,m.i]))); }
+  /** Efeitos proprios instalados: o lugar passa a ter o nome e os controles do efeito novo. */
+  setOwn(L){ this.f.forEach((g,f)=>{ if(f!==NAM&&(L.some(e=>e.f===f)||g.models.some(m=>m.fab))) g.models=g.models.map(m=>{ const o=m.fab||m, e=L.find(e=>e.f===f&&e.i===o.i); return e?{i:o.i,id:o.id,n:e.nome||o.n+' (com defeito)',fab:o,own:e,p:e.knobs.map((k,s)=>{ const r=x=>+(+x).toFixed(4); return {s,n:k.nome,mn:r(k.min),mx:r(k.max),st:r(k.passo)||.01,d:r(k.valor)}; })}:o; }); }); }
+  /** O catalogo de fabrica, para a IA de timbres: os lugares ocupados por efeitos proprios ficam marcados como fora. */
+  fabrica(){ const z=Object.create(this); z.f=this.f.map(g=>Object.assign({},g,{models:g.models.map(m=>m.fab?Object.assign({},m.fab,{fora:true}):m)})); return z; }
   count(f){ return this.f[f].count; }
   /** ID (u32) do modelo i da familia f no bloco pos ; i == count : Vazio. */
   enc(pos,f,i){
@@ -31,6 +35,7 @@ class Catalog{
   defaults(f,i){ const a=new Array(15).fill(0), m=this.model(f,i); if(m) for(const p of m.p) a[p.s]=p.d; return a; }
   param(f,i,slot){ const m=this.model(f,i); return (m&&m.p.find(p=>p.s===slot))||null; }
 }
+const crc32=u=>{ let c=~0; for(const x of u){ c^=x; for(let k=0;k<8;k++) c=c>>>1^(0xEDB88320&-(c&1)); } return ~c>>>0; };
 const DIVS=['1/1','1/2','1/2D','1/2T','1/4','1/4D','1/4T','1/8','1/8D','1/8T','1/16'];   // Sync ligado: 0..10
 /** Faixa que vale agora para o parametro q: com o Sync dele ligado, e uma divisao de nota. */
 const eff=(q,fl)=>q.sy!==undefined&&fl[q.sy]>=0.5?Object.assign({},q,{mn:0,mx:10,st:1,d:4,o:DIVS,sf:'',div:true}):q;
@@ -99,7 +104,7 @@ class Pedal{
   emit(k,a){ for(const f of this.L[k]||[]) f(a); }
   log(t){ this.emit('log',t); }
 
-  async attach(link){ this.link=link; this.guard=link.guard=new G.Guard(this.cat); this.abOk=null; this.ldOk=null; this.dsp=null; this.scFw=null; this.abRun=false; this.glob=null; this.orig=null; this.gen++; this.asm=U.recAssembler(); link.onrx=m=>this._rx(m); link.onnotify=null; this.emit('state'); }
+  async attach(link){ this.link=link; this.guard=link.guard=new G.Guard(this.cat); this.abOk=null; this.ldOk=null; this.dsp=null; this.scFw=null; this.fx=null; this.fxs=[]; this.cat.setOwn([]); this.abRun=false; this.glob=null; this.orig=null; this.gen++; this.asm=U.recAssembler(); link.onrx=m=>this._rx(m); link.onnotify=null; this.emit('state'); }
   detach(){ this.gen++; this.link=null; this.abOk=null; this.ldOk=null; this.dsp=null; this.glob=null; this.live=false; this.pend={}; for(const j of this.q.splice(0)) j.rej(new PedalError('gone','a pedaleira foi desconectada')); for(const w of this.wait.splice(0)) w.res(null); this.busy=''; this.emit('state'); }
   _need(){ if(!this.link) throw new PedalError('gone','conecte a pedaleira primeiro'); }
   _send(bytes){ this._need(); this.link._send(bytes); }
@@ -136,7 +141,7 @@ class Pedal{
   // ----- leitura
   async _read(pc){ const r=await this.link.readCurrentPatch(pc==null?{}:{pc}); return parseData(r.data); }
   async _load(pc){ this._need(); const g=this.gen; this.busy='lendo'; this.emit('state');
-    try{ const p=await this._read(pc); if(g!==this.gen) return null; const same=this.p&&this.live&&this.p.pc===p.pc; if(!same||!this.orig||this.orig.pc!==p.pc){ const d=await this.link.readStoredPatch(p.pc,{}); if(g!==this.gen) return null; this.orig={pc:p.pc,data:d}; } if(this.abOk!==false) await this._abGet(p); if(this.abOk&&this.ldOk===null) await this._dspAsk(); if(g!==this.gen) return null; this.p=p; this.live=true; if(!same) this.dirty=false; this.emit('change'); return p; }
+    try{ const p=await this._read(pc); if(g!==this.gen) return null; const same=this.p&&this.live&&this.p.pc===p.pc; if(!same||!this.orig||this.orig.pc!==p.pc){ const d=await this.link.readStoredPatch(p.pc,{}); if(g!==this.gen) return null; this.orig={pc:p.pc,data:d}; } if(this.abOk!==false) await this._abGet(p); if(this.abOk&&this.ldOk===null) await this._dspAsk(); if(this.ldOk&&this.fx===null) await this._fxStart(); if(g!==this.gen) return null; this.p=p; this.live=true; if(!same) this.dirty=false; this.emit('change'); return p; }
     finally{ this.busy=''; this.emit('state'); } }
   load(pc){ return this.job('load',()=>this._load(pc)); }
   /* A leitura de um preset gravado traduz os numeros de parametro de EXP/Quick pelos modelos do preset ABERTO : so e fiel com o proprio preset aberto e sem mudancas. Por isso a copia vem de `orig`, lida logo ao abrir. */
@@ -182,6 +187,17 @@ class Pedal{
   // ----- cadeia A/B (DUALCHAIN_PROTOCOL.md). O estado mora nas duas palavras do preset; por isso salvar, copiar, .prst e backup o levam junto.
   ab(){ return this.p?abGet(this.p):null; }
   /** Le o estado da pedaleira; sem resposta em 1 s = firmware sem A/B. */
+  // ----- efeitos proprios (firmware 2.5): mensagem 0x1003 versao 4
+  async _fxm(op,x={},ms=4000){ const tag=this._fxt=((this._fxt||0)%255)+1, pl=x.payload||[], v=new Uint8Array(16+pl.length), d=new DataView(v.buffer); v.set([4,op,tag,0]); [x.r,x.a,x.b].forEach((w,i)=>d.setUint32(4+4*i,(w||0)>>>0,true)); v.set(pl,16);
+    const w=this.expect((t,y)=>t!==0x1003?undefined:y.length>=16&&y[0]===4&&y[1]===op&&y[2]===tag?Uint8Array.from(y):y.length===20&&y[0]===1?false:undefined,ms); this._recs([{type:0x1003,value:v}],0x11); const y=await w; if(!y) return null; const e=new DataView(y.buffer); return {status:y[3],r:e.getUint32(4,true),a:e.getUint32(8,true),b:e.getUint32(12,true),p:y.slice(16)}; }
+  async _fxStart(){ const m=(...a)=>this._fxm(...a); this.fx=await IN.tem(m); if(this.fx) await this._own().catch(e=>{ if(e.code==='gone') throw e; this.log('não consegui ler a lista de efeitos próprios: '+e.message); }); }
+  async _own(prog){ this.fxs=await IN.lista((...a)=>this._fxm(...a),prog); this.cat.setOwn(this.fxs); return this.fxs; }
+  _fxUse(k){ const v=IN.vaga(k), u=v&&this.live&&this.p?this.p.blocks.findIndex((b,m)=>{ const d=this.cat.dec(m,b.id); return d&&!d.none&&d.f===v.f&&d.i===v.i; }):-1; if(u>=0) throw Object.assign(new PedalError('inuse','o efeito desse lugar está no preset aberto'),{at:u}); }
+  _fxRun(txt,f){ return this.job(null,async()=>{ if(!this.fx) throw new PedalError('nofx','esta pedaleira não aceita efeitos próprios. Instale o nosso firmware'); f.antes(); this.busy=txt; this.emit('state'); try{ return await f.faz((...a)=>this._fxm(...a)); } finally{ this.busy=''; this.emit('state'); } }); }
+  /** Grava um efeito proprio (.fxlab) no lugar k. */
+  fxInstall(k,bytes,prog=()=>{}){ return this._fxRun('gravando efeito',{antes:()=>this._fxUse(k),faz:async m=>{ const r=await IN.grava(m,k,bytes,crc32,(a,b)=>this.guard.permitEfeito(a,b),prog); await this._own(); return r; }}); }
+  /** Tira o efeito proprio do lugar k: o de fabrica volta. */
+  fxRemove(k){ return this._fxRun('tirando efeito',{antes:()=>this._fxUse(k),faz:async m=>{ this.guard.permitTirar(k); this.fxs=await IN.tira(m,k); this.cat.setOwn(this.fxs); return true; }}); }
   async _abAsk(cmd,value,ms=1000){ const w=this.expect((t,x)=>t===0x1003&&x.length===20?Uint8Array.from(x):undefined,this.o.abMs||ms); this._recs([{type:0x1003,value:Uint8Array.from(value)}],cmd); return w; }
   async _abGet(p){ const x=await this._abAsk(0x11,[1,0,0,0]); if(!x){ if(this.abOk===null) this.abOk=false; return null; } this.abOk=x[0]===1; if(!this.abOk) return null; this.abRun=!!x[11]; this._abWords(p,x); return x; }
   // Carga do processador (firmware 2.3): versao 3 da nossa mensagem. Um firmware mais velho responde com o estado do A/B, de 20 bytes.
