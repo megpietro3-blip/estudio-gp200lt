@@ -1,13 +1,13 @@
 # Estúdio GP-200 / GP-200LT
 
-Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac. Editam presets, importam capturas NAM e controlam a cadeia paralela A/B.
+Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac. Editam presets, importam capturas NAM, controlam a cadeia paralela A/B e criam timbres e efeitos com IA, de graça.
 
 ## Baixe o seu
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.4.exe` | `GP-200-Mac-2.4.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.4.exe` | `GP-200LT-Mac-2.4.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.5.exe` | `GP-200-Mac-2.5.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.5.exe` | `GP-200LT-Mac-2.5.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -17,6 +17,12 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 
 ## O que faz
 
+- **IA de timbres**: descreva o som, uma música ou um guitarrista, e ela monta o preset. [Como usar](#ia).
+- **Efeitos próprios**: peça um delay, um reverb, um compressor ou o que imaginar. A IA cria um efeito novo, você ouve no computador e coloca na pedaleira. [Como usar](#efeitos-próprios).
+- **Copiar som de uma música**: escolha um trecho, e o programa monta um preset parecido e acerta o equalizador ouvindo você tocar.
+- **Volume igual**: mede cada preset enquanto você toca e deixa todos na mesma altura.
+- **Modo show**: toca a sua base e troca presets e cenas sozinho, na hora marcada. [Como usar](#modo-show).
+- **Preset completo**: um arquivo só, com o preset, as cenas, os NAMs, os IRs, as capturas e os efeitos próprios que ele usa.
 - Edita presets ao vivo: troca modelos, gira knobs, liga e desliga blocos, muda a ordem.
 - Coloca qualquer tipo de efeito em qualquer bloco, ou deixa o bloco vazio.
 - **Cenas**: vários sons no mesmo preset. Você escolhe quais pedais ligam, quais knobs mudam e qual chave do pé chama cada cena. [Como usar](#cenas).
@@ -29,7 +35,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - Backup e restauração de presets, abrir e exportar `.prst`.
 - Filtro de segurança: só saem para a pedaleira as mensagens de uma lista fechada.
 
-Cenas, NAM, cadeia A/B e troca livre de tipo de bloco **precisam de um firmware modificado**. No original eles não funcionam.
+Cenas, NAM, cadeia A/B, efeitos próprios e troca livre de tipo de bloco **precisam de um firmware modificado**. No original eles não funcionam.
 
 ## Firmware
 
@@ -42,13 +48,15 @@ Cenas, NAM, cadeia A/B e troca livre de tipo de bloco **precisam de um firmware 
 
 O da **GP-200 comum** é feito em cima do [Custom 0.8.4 R1 do Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS): 32 slots de NAM, cadeia A/B, até 8 cenas e qualquer efeito em qualquer bloco. A diferença está no NAM: no lugar de Input e Output há **Gain** e **Volume**. O Gain muda a distorção e o corpo do som sem pular o volume, com uma curva medida em cada captura. O programa também funciona com o firmware do Goaltoday, com os knobs dele.
 
-O da **GP-200LT** traz cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
+O da **GP-200LT** traz lugar para 8 efeitos próprios, cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
 
-**Já tinha o nosso firmware da 2.1 ou da 2.2 na GP-200LT?** Monte e instale o da 2.3: ele tem a proteção contra travamento e alinha o NAM com outros amps na cadeia A/B. O programa novo continua funcionando com o antigo, sem essas duas coisas.
+**Já tinha o nosso firmware na GP-200LT?** Para colocar efeitos próprios, monte e instale o da **2.5**. O resto do programa novo funciona com o da 2.3. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
+
+**Na GP-200 comum o firmware não mudou:** quem já instalou o da 2.4 não precisa instalar de novo.
 
 ### Muitos pedais ao mesmo tempo (GP-200LT)
 
-A pedaleira tem um limite de processamento, e um NAM sozinho usa cerca de metade dele. Com o firmware 2.3, quando o preset passa do limite, a pedaleira pausa pedais até caber, em vez de travar. Primeiro saem os que já estão desligados, depois modulação, delay e reverb. O AMP, o NAM e o CAB são os últimos, e o VOL nunca sai.
+A pedaleira tem um limite de processamento, e um NAM sozinho usa cerca de metade dele. Com o firmware 2.3 ou mais novo, quando o preset passa do limite, a pedaleira pausa pedais até caber, em vez de travar. Primeiro saem os que já estão desligados, depois modulação, delay e reverb. O AMP, o NAM e o CAB são os últimos, e o VOL nunca sai.
 
 O programa mostra a carga e o nome do que foi pausado. Para trazer de volta, troque um pedal pesado por um mais leve ou deixe um bloco vazio.
 
@@ -79,6 +87,39 @@ Bom saber:
 - O knob ligado ao pedal de expressão segue a posição do pedal, não a cena.
 - Na GP-200LT, pisar de novo na chave da cena aberta volta para a Base. Espere um instante entre uma cena e outra.
 
+## IA
+
+Clique em **IA**, escreva o som que você quer e clique em **Criar timbre**. Peça mudanças, como "menos agudo", até gostar, e depois em **Usar este timbre**. Ele entra no preset aberto, sem gravar: é um ponto de partida para acertar de ouvido.
+
+- Não precisa de conta nem de chave. A cota grátis do dia é dividida entre todos e volta às 21h (horário de Brasília).
+- Se a cota acabar, dá para usar uma chave grátis sua, do Google, em **Opções da IA**.
+- O que você escreve vai pela internet para o nosso servidor e para o modelo de IA, os dois na Cloudflare. O servidor não guarda os pedidos. Não escreva dados pessoais.
+- Em **Copiar som**, a música não sai do seu computador. Só as medidas do som (graves, brilho, distorção) e o nome que você escrever vão para a IA.
+
+## Efeitos próprios
+
+1. Clique em **Efeitos** e descreva o que quer, ou escolha um dos prontos.
+2. Clique em **Ouvir**. O som é feito com o mesmo cálculo que vai para a pedaleira. Também dá para ouvir num áudio seu.
+3. Gire os controles ou peça mudanças.
+4. Clique em **Colocar na pedaleira** e escolha um lugar. O efeito de fábrica desse lugar sai enquanto o seu estiver lá.
+5. Escolha **Pôr no preset aberto** e salve o preset.
+
+| Pedaleira | Precisa de | Para tirar |
+|---|---|---|
+| **GP-200LT** | nosso firmware **2.5** | botão **Tirar**: o de fábrica volta na hora. Cabem 8 |
+| **GP-200** (comum) | nosso firmware 2.4, ou Custom 0.8.4 do Goaltoday | instalar o firmware de novo |
+
+A pedaleira não roda uma IA. A IA escolhe e liga as peças do efeito, e o programa monta o arquivo e confere os limites antes de enviar.
+
+## Modo show
+
+1. Clique em **Modo show** e adicione as suas bases (backing tracks).
+2. Toque a música e clique em **Marcar neste ponto** onde o som deve mudar, escolhendo o preset ou a cena.
+3. Escolha por onde a base sai. Pode ser a própria pedaleira, pelo USB.
+4. Clique em **Tocar**. Barra de espaço toca e para.
+
+As trocas saem um pouco antes, para compensar o tempo da pedaleira. Ajuste em **Adiantar as trocas**. As músicas ficam só no seu computador.
+
 ## Como usar
 
 ### Windows
@@ -102,15 +143,16 @@ Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no 
 
 A partir da 2.3, o programa procura versão nova aqui no GitHub quando abre. Se houver, aparece **Atualizar para…** (no Mac, uma janela pergunta). Você decide, e nada é instalado sem o seu sim.
 
-- Quem tem a 2.2 ou mais antiga precisa baixar a 2.3 à mão uma vez. Depois disso, é pelo programa.
+- **No Windows, a 2.5 precisa ser baixada à mão uma vez**, mesmo por quem tem a 2.3 ou a 2.4: o programa avisa e abre a página. Depois dela, volta a ser pelo programa.
+- No Mac, quem tem a 2.3 ou a 2.4 atualiza pelo programa. Quem tem a 2.2 ou mais antiga baixa à mão uma vez.
 - O arquivo baixado é conferido antes de ser usado. No Windows, se a versão nova não abrir direito, o programa volta para a original.
-- Sem internet, ele abre normalmente. A consulta não envia nada seu nem da pedaleira.
+- Sem internet, ele abre normalmente. A consulta não envia nada seu nem da pedaleira. Só a IA envia algo, e só quando você pede: [o que ela envia](#ia).
 - Às vezes uma versão vai precisar do programa inteiro novo. Nesse caso ele manda você para esta página.
 - O **firmware** da pedaleira nunca é trocado sozinho. O programa monta o arquivo, e você instala pelo programa da Valeton.
 
 ### O que o backup guarda
 
-Os 256 presets e os ajustes gerais. IR, NAM e SnapTone ficam de fora.
+Os 256 presets e os ajustes gerais. IR, NAM, SnapTone e efeitos próprios ficam de fora. Para guardar um som inteiro, use **Preset completo**.
 
 As **cenas** também ficam de fora. Restaurar um backup ou desfazer uma gravação apaga as cenas daquele slot. Salvar em outro slot leva as cenas junto.
 
@@ -142,6 +184,14 @@ Se o navegador segurar o download, abra a lista de downloads e escolha **Manter*
 ## Telas
 
 As fotos foram feitas com uma pedaleira simulada.
+
+| IA de timbres | Efeito criado com a IA |
+|---|---|
+| ![IA de timbres](docs/prints/ia-timbre.png) | ![Efeito próprio](docs/prints/ia-efeito.png) |
+
+| Modo show | Copiar som |
+|---|---|
+| ![Modo show](docs/prints/modo-show.png) | ![Copiar som](docs/prints/copiar-som.png) |
 
 ### GP-200LT
 
@@ -191,6 +241,8 @@ Ajustes gerais:
 
 Tudo foi testado com pedaleira simulada ou com o firmware em emulador. Ainda não foi confirmado numa pedaleira real:
 
+- os efeitos próprios, nas duas pedaleiras;
+- Volume igual, Copiar som e Modo show, com o som e o tempo de uma pedaleira de verdade;
 - as cenas, nas duas pedaleiras;
 - a proteção contra travamento e o alinhamento do NAM da versão 2.3;
 - a cadeia A/B e os knobs novos do NAM na GP-200LT;
@@ -224,6 +276,8 @@ Os testes que usam o emulador precisam de um firmware, e os de `gp200/test/` pre
 | `mac/` | Mac: abridor e montagem dos apps |
 | `firmware/` | Páginas que montam os firmwares |
 | `firmware/gp200-fonte/` | Código-fonte do nosso firmware da GP-200 (GPL-3.0) |
+| `firmware/lt-efeitos/` | Código-fonte dos efeitos próprios na GP-200LT (MIT) |
+| `servidor/` | Servidor da IA (Cloudflare Workers) |
 | `docs/` | Passo a passo, fotos e anotações do protocolo |
 
 ## Créditos

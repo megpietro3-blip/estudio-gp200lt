@@ -24,7 +24,7 @@ Com tudo em 50, o som é exatamente o da captura.
 
 ## 2. Monte o firmware
 
-Pelo Estúdio GP-200 2.4: clique em **Firmware**, depois em **Montar o firmware 2.4** e escolha o `.bin` oficial. Não precisa da pedaleira ligada.
+Pelo Estúdio GP-200: clique em **Firmware**, depois em **Montar o firmware 2.4** e escolha o `.bin` oficial. Não precisa da pedaleira ligada.
 
 Ou pela página `GP200-firmware-ganho-volume.html`, que está em [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases): abra no Chrome, no Edge ou no Brave, solte o `.bin` oficial, espere **Pronto** e baixe.
 

@@ -5,11 +5,11 @@ VER=re.search(r"VER='([\d.]+)'",rd('mac/build.py')).group(1); LEVEL=re.search(r'
 assert 'AssemblyVersion("%s.0.0")'%VER in rd('host/Program.cs'),'a versao do Program.cs e a do mac/build.py sao diferentes'
 O='dist/atualizacoes'; os.makedirs(O,exist_ok=True); ps=rd('build.ps1'); lst=lambda t:re.findall(r"'([\w.\\]+)'",t)
 base=lst(re.search(r'\$base=@\((.*?)\)\n',ps,re.S).group(1)); more,mais=map(lst,re.findall(r"\(\$base\+@\((.*?)\)\)",ps))
-def put(feed,name,b): open(O+'/'+name,'wb').write(b); open(O+'/'+feed,'w',newline='\n').write('%s %s %s %s\n'%(VER,LEVEL,name,hashlib.sha256(b).hexdigest())); print(feed,name,len(b))
+def put(feed,name,b,nivel=LEVEL): open(O+'/'+name,'wb').write(b); open(O+'/'+feed,'w',newline='\n').write('%s %s %s %s\n'%(VER,nivel,name,hashlib.sha256(b).hexdigest())); print(feed,name,len(b))
 for feed,S,files,name in (('lt-win.txt','src/',base+more,'lt-win-%s.zip'),('gp200-win.txt','gp200/src/',base+mais,'gp200-win-%s.zip')):
     p=O+'/tmp'
     with zipfile.ZipFile(p,'w',zipfile.ZIP_DEFLATED) as z:
         for f in files+['icon.png']:
             b=open('host/icon.png' if f=='icon.png' else S+f.replace('\\','/'),'rb').read(); z.writestr(zipfile.ZipInfo(f.split('\\')[-1],(2026,1,1,0,0,0)),b,zipfile.ZIP_DEFLATED)
     b=open(p,'rb').read(); os.remove(p); put(feed,name%VER,b)
-for feed,f,name in (('lt-mac.txt','Estudio-LT.html','lt-mac-%s.html'),('gp200-mac.txt','Estudio-GP200.html','gp200-mac-%s.html')): put(feed,name%VER,open('dist/'+f,'rb').read())
+for feed,f,name in (('lt-mac.txt','Estudio-LT.html','lt-mac-%s.html'),('gp200-mac.txt','Estudio-GP200.html','gp200-mac-%s.html')): put(feed,name%VER,open('dist/'+f,'rb').read(),'1')   # no Mac a pagina inteira e trocada: o nivel do .exe nao vale la

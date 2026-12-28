@@ -1,7 +1,7 @@
 // Estudio LT e Estudio GP-200 (nao oficiais): o mesmo programa, compilado com ou sem GP200. Serve a tela embutida so em 127.0.0.1 e abre o Edge em janela de aplicativo.
 using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets; using System.Reflection;
 using System.IO.Compression; using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Text; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.5.0.0")]
 #if GP200
 [assembly: AssemblyTitle("Estudio GP-200 (nao oficial)")] [assembly: AssemblyProduct("Estudio GP-200")] [assembly: AssemblyDescription("Editor independente para a GP-200")]
 #else
@@ -14,7 +14,7 @@ static class Program {
   const string Title = "Estúdio LT (não oficial)", Key = "EstudioLT", Feed = "lt-win.txt", PortsTxt = "47200 a 47203"; static readonly int[] Ports = { 47200, 47201, 47202, 47203 };
 #endif
   static readonly Dictionary<string, string> Mime = new Dictionary<string, string> { {".html","text/html; charset=utf-8"},{".js","text/javascript; charset=utf-8"},{".css","text/css; charset=utf-8"},{".json","application/json; charset=utf-8"},{".txt","text/plain"},{".png","image/png"} };
-  static volatile Dictionary<string, byte[]> Files; static volatile Dictionary<string, string> Art = new Dictionary<string, string>();
+  static volatile Dictionary<string, byte[]> Files; static volatile string conn = ""; static volatile Dictionary<string, string> Art = new Dictionary<string, string>();
   static string data, valeton, token, host; static int port, live; static long lastLive; static Process edge; static Form ui; static volatile bool quit; static bool noEdge;
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n); [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
 
@@ -44,7 +44,7 @@ static class Program {
   static volatile bool everLive;
   static void Say(string t, bool dry) { if (dry) Console.Error.WriteLine(t); else MessageBox.Show(t, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
   // ---- atualizacao: so o conteudo (telas e logica), nunca o .exe. Vem do nosso GitHub quando a pessoa clica, conferido por SHA-256.
-  const int Level = 1; const string Site = "https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest"; static string Base = "https://raw.githubusercontent.com/megpietro3-blip/estudio-gp200lt/atualizacoes/";
+  const int Level = 2; const string Site = "https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest"; static string Base = "https://raw.githubusercontent.com/megpietro3-blip/estudio-gp200lt/atualizacoes/";
   static readonly string BuiltIn = Assembly.GetExecutingAssembly().GetName().Version.ToString(2); static volatile string ver = BuiltIn; static readonly object upLock = new object();
   static string PackDir { get { return Path.Combine(data, "versao"); } }
   static string Sha(byte[] b) { using (var h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(b)).Replace("-", "").ToLowerInvariant(); }
@@ -59,11 +59,13 @@ static class Program {
   static void DropPack() { try { if (Directory.Exists(PackDir)) foreach (string n in new[] { "pacote.txt", "pacote.zip", "tentando.txt" }) File.Delete(Path.Combine(PackDir, n)); } catch { } }
   /** Usa a versao baixada, se for mais nova que a do .exe e inteira. Se ela nao abriu duas vezes seguidas, volta para a do .exe. */
   static void UsePack() { try { string t = Path.Combine(PackDir, "pacote.txt"), y = Path.Combine(PackDir, "tentando.txt"); if (!File.Exists(t)) return; var p = Line(File.ReadAllText(t)); byte[] z = File.ReadAllBytes(Path.Combine(PackDir, "pacote.zip"));
-      int tries = File.Exists(y) ? File.ReadAllText(y).Length : 0; if (p == null || int.Parse(p[1]) > Level || !Newer(p[0], BuiltIn) || Sha(z) != p[3] || tries >= 2) { DropPack(); return; } var f = Finish(Unpack(z)); File.WriteAllText(y, new string('x', tries + 1)); Files = f; ver = p[0]; } catch { DropPack(); } }
+      int tries = File.Exists(y) ? File.ReadAllText(y).Length : 0; if (p == null || int.Parse(p[1]) > Level || !Newer(p[0], BuiltIn) || Sha(z) != p[3] || tries >= 2) { DropPack(); return; } var f = Finish(Unpack(z)); File.WriteAllText(y, new string('x', tries + 1)); Files = f; conn = Conn(f); ver = p[0]; } catch { DropPack(); } }
+  /** Enderecos de internet que a tela pode usar: vem no index.html de cada versao, para uma versao nova nao precisar de outro .exe. So https://nome, e no maximo 6. */
+  static string Conn(Dictionary<string, byte[]> f) { var o = new StringBuilder(); var m = System.Text.RegularExpressions.Regex.Match(Encoding.UTF8.GetString(f["/index.html"]), "<meta name=\"conexoes\" content=\"([^\"]*)\">"); if (m.Success) { int k = 0; foreach (string u in m.Groups[1].Value.Split(' ')) if (k < 6 && System.Text.RegularExpressions.Regex.IsMatch(u, @"\Ahttps://[a-z0-9-]+(\.[a-z0-9-]+)+\z")) { o.Append(' ').Append(u); k++; } } return o.ToString(); }
   static byte[] Look() { string e; try { var p = Line(Encoding.ASCII.GetString(Fetch(Feed, 1000, 8000))); if (p == null) e = "resposta estranha"; else { bool n = Newer(p[0], ver); return Encoding.UTF8.GetBytes("{\"atual\":" + Js(ver) + ",\"nova\":" + (n ? Js(p[0]) : "null") + ",\"pode\":" + (int.Parse(p[1]) <= Level ? "true" : "false") + "}"); } } catch { e = "sem internet"; } return Encoding.UTF8.GetBytes("{\"atual\":" + Js(ver) + ",\"nova\":null,\"err\":" + Js(e) + "}"); }
   static byte[] Update() { lock (upLock) try { string t = Encoding.ASCII.GetString(Fetch(Feed, 1000, 8000)).Trim(); var p = Line(t); if (p == null || int.Parse(p[1]) > Level || !Newer(p[0], ver)) throw new InvalidDataException("não há versão nova para este programa"); byte[] z = Fetch(p[2], 30000000, 30000); if (Sha(z) != p[3]) throw new InvalidDataException("o arquivo chegou diferente do esperado"); var f = Finish(Unpack(z));
-      Directory.CreateDirectory(PackDir); DropPack(); File.WriteAllBytes(Path.Combine(PackDir, "pacote.zip"), z); File.WriteAllText(Path.Combine(PackDir, "tentando.txt"), "x"); File.WriteAllText(Path.Combine(PackDir, "pacote.txt"), t); Files = f; ver = p[0]; return Encoding.UTF8.GetBytes("{\"ok\":true}"); } catch (Exception e) { return Encoding.UTF8.GetBytes("{\"ok\":false,\"err\":" + Js(e is WebException ? "a internet falhou" : e.Message) + "}"); } }
-  static void LoadFiles() { var f = new Dictionary<string, byte[]>(); var asm = Assembly.GetExecutingAssembly(); foreach (string n in asm.GetManifestResourceNames()) { if (!Mime.ContainsKey(Path.GetExtension(n))) continue; using (var s = asm.GetManifestResourceStream(n)) using (var m = new MemoryStream()) { s.CopyTo(m); f["/" + n] = m.ToArray(); } } Files = Finish(f); }
+      Directory.CreateDirectory(PackDir); DropPack(); File.WriteAllBytes(Path.Combine(PackDir, "pacote.zip"), z); File.WriteAllText(Path.Combine(PackDir, "tentando.txt"), "x"); File.WriteAllText(Path.Combine(PackDir, "pacote.txt"), t); Files = f; conn = Conn(f); ver = p[0]; return Encoding.UTF8.GetBytes("{\"ok\":true}"); } catch (Exception e) { return Encoding.UTF8.GetBytes("{\"ok\":false,\"err\":" + Js(e is WebException ? "a internet falhou" : e.Message) + "}"); } }
+  static void LoadFiles() { var f = new Dictionary<string, byte[]>(); var asm = Assembly.GetExecutingAssembly(); foreach (string n in asm.GetManifestResourceNames()) { if (!Mime.ContainsKey(Path.GetExtension(n))) continue; using (var s = asm.GetManifestResourceStream(n)) using (var m = new MemoryStream()) { s.CopyTo(m); f["/" + n] = m.ToArray(); } } Files = Finish(f); conn = Conn(f); }
   static Dictionary<string, byte[]> Finish(Dictionary<string, byte[]> f) {
 #if GP200
     f["/data.js"] = Encoding.UTF8.GetBytes("window.APPDATA={win:1,catalog:" + Encoding.UTF8.GetString(f["/catalog.json"]) + ",drums:" + Encoding.UTF8.GetString(f["/drums.json"]) + "};");
@@ -124,5 +126,5 @@ static class Program {
   }
   static string Js(string t) { var o = new StringBuilder("\""); foreach (char c in t) { if (c == '"' || c == '\\' || c < 32 || c > 126) o.AppendFormat("\\u{0:x4}", (int)c); else o.Append(c); } return o + "\""; }
   static void Send(Stream s, int code, string mime, byte[] b) { b = b ?? new byte[0]; string st = code == 200 ? "OK" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : "Error";
-    byte[] h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " " + st + "\r\nContent-Type: " + (mime ?? "text/plain") + "\r\nContent-Length: " + b.Length + "\r\nCache-Control: " + (mime == "image/png" ? "private, max-age=3600" : "no-store") + "\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; media-src 'self' blob:; connect-src 'self' https://estudio-timbres.cantinho-rp.workers.dev https://generativelanguage.googleapis.com; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\nPermissions-Policy: midi=(self)\r\nConnection: close\r\n\r\n"); s.Write(h, 0, h.Length); s.Write(b, 0, b.Length); s.Flush(); }
+    byte[] h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " " + st + "\r\nContent-Type: " + (mime ?? "text/plain") + "\r\nContent-Length: " + b.Length + "\r\nCache-Control: " + (mime == "image/png" ? "private, max-age=3600" : "no-store") + "\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; media-src 'self' blob:; connect-src 'self'" + conn + "; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\nPermissions-Policy: midi=(self)\r\nConnection: close\r\n\r\n"); s.Write(h, 0, h.Length); s.Write(b, 0, b.Length); s.Flush(); }
 }
