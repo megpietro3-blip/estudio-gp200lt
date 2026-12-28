@@ -6,8 +6,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.5.exe` | `GP-200-Mac-2.5.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.5.exe` | `GP-200LT-Mac-2.5.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.6.exe` | `GP-200-Mac-2.6.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.6.exe` | `GP-200LT-Mac-2.6.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -26,6 +26,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - Edita presets ao vivo: troca modelos, gira knobs, liga e desliga blocos, muda a ordem.
 - Coloca qualquer tipo de efeito em qualquer bloco, ou deixa o bloco vazio.
 - **Cenas**: vários sons no mesmo preset. Você escolhe quais pedais ligam, quais knobs mudam e qual chave do pé chama cada cena. [Como usar](#cenas).
+- **Imagem ao ligar**: ponha a sua foto, um desenho ou o nome da banda na tela que aparece quando a pedaleira liga. [Como usar](#imagem-ao-ligar).
 - **Cadeia A/B**: dois caminhos paralelos com mistura, pan, polaridade e atraso.
 - **NAM**: importa arquivos `.nam` A2 Lite (48 kHz, 1.871 pesos) em 32 slots.
 - Importa IR `.wav` e capturas SnapTone.
@@ -35,7 +36,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - Backup e restauração de presets, abrir e exportar `.prst`.
 - Filtro de segurança: só saem para a pedaleira as mensagens de uma lista fechada.
 
-Cenas, NAM, cadeia A/B, efeitos próprios e troca livre de tipo de bloco **precisam de um firmware modificado**. No original eles não funcionam.
+Cenas, NAM, cadeia A/B, efeitos próprios, imagem ao ligar e troca livre de tipo de bloco **precisam de um firmware modificado**. No original eles não funcionam.
 
 ## Firmware
 
@@ -53,6 +54,17 @@ O da **GP-200LT** traz lugar para 8 efeitos próprios, cenas, cadeia A/B, 32 slo
 **Já tinha o nosso firmware na GP-200LT?** Para colocar efeitos próprios, monte e instale o da **2.5**. O resto do programa novo funciona com o da 2.3. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
 
 **Na GP-200 comum o firmware não mudou:** quem já instalou o da 2.4 não precisa instalar de novo.
+
+### Imagem ao ligar
+
+![Imagem ao ligar](docs/prints/imagem-ao-ligar.png)
+
+1. Clique em **Firmware** e em **Pôr a minha imagem**.
+2. Escolha uma foto ou desenho, ajuste o zoom e arraste para posicionar. Se quiser, escreva um texto. A prévia já mostra como fica na pedaleira.
+3. Clique em **Guardar e montar o firmware** e abra o `.bin` oficial **1.8.0**. Também serve o nosso firmware atual já montado.
+4. Instale o arquivo gerado pelo programa da Valeton.
+
+A imagem fica dentro do firmware, por isso trocar a imagem pede instalar o firmware de novo. Nada mais muda nele. GIF animado vira imagem parada. Para voltar à padrão, clique em **Voltar à imagem padrão** e monte de novo a partir do oficial. As páginas de firmware têm a mesma opção.
 
 ### Muitos pedais ao mesmo tempo (GP-200LT)
 
@@ -143,7 +155,7 @@ Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no 
 
 A partir da 2.3, o programa procura versão nova aqui no GitHub quando abre. Se houver, aparece **Atualizar para…** (no Mac, uma janela pergunta). Você decide, e nada é instalado sem o seu sim.
 
-- **No Windows, a 2.5 precisa ser baixada à mão uma vez**, mesmo por quem tem a 2.3 ou a 2.4: o programa avisa e abre a página. Depois dela, volta a ser pelo programa.
+- **Quem tem a 2.5 atualiza pelo programa.** No Windows, quem ainda está na 2.3 ou na 2.4 precisa baixar a versão nova à mão uma vez: o programa avisa e abre a página.
 - No Mac, quem tem a 2.3 ou a 2.4 atualiza pelo programa. Quem tem a 2.2 ou mais antiga baixa à mão uma vez.
 - O arquivo baixado é conferido antes de ser usado. No Windows, se a versão nova não abrir direito, o programa volta para a original.
 - Sem internet, ele abre normalmente. A consulta não envia nada seu nem da pedaleira. Só a IA envia algo, e só quando você pede: [o que ela envia](#ia).

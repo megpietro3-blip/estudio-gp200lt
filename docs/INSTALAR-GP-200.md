@@ -30,6 +30,8 @@ Ou pela página `GP200-firmware-ganho-volume.html`, que está em [Releases](http
 
 O arquivo se chama `INSTALAR_GP-200_firmware-2.4.bin`. Tudo acontece no seu computador, sem enviar nada.
 
+Quer a sua imagem na tela quando a pedaleira liga? Antes de montar, clique em **Pôr a minha imagem** na janela **Firmware** (ou em **Escolher a imagem** na página). O arquivo sai com `-minha-imagem` no nome.
+
 ## 3. Instale na pedaleira
 
 1. Feche o Estúdio GP-200.

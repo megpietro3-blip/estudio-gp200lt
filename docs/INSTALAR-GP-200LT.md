@@ -11,7 +11,7 @@ Só para a **GP-200LT**, no Windows ou no Mac. Não use na GP-200 comum nem na G
 | Firmware oficial da Valeton para a GP-200LT, **versão 1.8.0** (só essa serve) | [Site da Valeton](https://valeton.net/firmware/) |
 | Programa da Valeton para a GP-200LT | [Site da Valeton](https://valeton.net/software/) |
 | `GP200LT-firmware-completo.html` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
-| `GP-200LT-Windows-2.5.exe` ou `GP-200LT-Mac-2.5.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
+| `GP-200LT-Windows-2.6.exe` ou `GP-200LT-Mac-2.6.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
 
 Se o firmware oficial vier num `.zip`, extraia o `.bin`.
 
@@ -32,6 +32,8 @@ Pela página, dá o mesmo arquivo:
 3. Espere a mensagem **Pronto** e clique em **Baixar o firmware completo**.
 
 O arquivo baixado se chama `INSTALAR_GP-200LT_firmware-2.5.bin`. Tudo acontece no seu computador, sem enviar nada.
+
+Quer a sua imagem na tela quando a pedaleira liga? Antes de montar, clique em **Pôr a minha imagem** na janela **Firmware** (ou em **Escolher a imagem** na página). O arquivo sai com `-minha-imagem` no nome.
 
 Já instalou o nosso firmware de uma versão anterior? Faça os mesmos passos, sempre a partir do oficial, e instale por cima.
 
@@ -54,7 +56,7 @@ Já usa o ANLX v0.4.7? Pode usar [`GP200LT-para-quem-ja-tem-ANLX.html`](../firmw
 ## 5. Use o Estúdio LT
 
 1. Feche o programa da Valeton.
-2. **Windows:** abra `GP-200LT-Windows-2.5.exe`. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
+2. **Windows:** abra `GP-200LT-Windows-2.6.exe`. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
    **Mac:** instale o Chrome, o Edge ou o Brave, abra o `.zip` e arraste o app para Aplicativos. Se o Mac bloquear, clique em **OK** ou **Concluído** (não mova para o Lixo), vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. [Mais detalhes](../README.md#pode-conter-malware-o-que-fazer).
 3. Clique em **Conectar** (no Mac, permita o MIDI quando o navegador pedir) e faça um **Backup**. Ele guarda presets e ajustes gerais, não capturas, IRs nem NAMs.
 4. **NAM:** importe um arquivo `.nam` A2 Lite (48 kHz) num dos 32 slots. Cada preset usa um NAM. Os seis knobs em 50 dão o som da captura.
