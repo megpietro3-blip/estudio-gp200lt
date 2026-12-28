@@ -16,7 +16,12 @@ SRC="$RES/@FILE@"; CUR="$VER"
 if [ -f "$NEW/atual.txt" ] && [ -f "$NEW/@FILE@" ]; then set -f; set -- $(head -n 1 "$NEW/atual.txt"); set +f; if good "$@" && newer "$1" "$VER" && [ "$(sha "$NEW/@FILE@")" = "$4" ]; then SRC="$NEW/@FILE@"; CUR="$1"; fi; fi
 update() {
   LINE="$(/usr/bin/curl -fsS --proto '=https' --max-time 8 "$FEED/@FEED@" 2>/dev/null | head -n 1)" || return 0
-  set -f; set -- $LINE; set +f; good "$@" && newer "$1" "$CUR" || return 0
+  set -f; set -- $LINE; set +f
+  # nivel maior: esta versao so vem no programa inteiro, pela pagina
+  if [ $# -eq 4 ] && case "$1" in *[!0-9.]*) false;; esac && case "$2" in [2-9]) ;; *) false;; esac && newer "$1" "$CUR"; then
+    /usr/bin/osascript -e 'activate' -e "display dialog \"Saiu a versão $1. Você usa a $CUR. Esta precisa ser baixada pela página do projeto.\" with title \"@NAME@\" buttons {\"Agora não\", \"Abrir a página\"} default button 2 cancel button 1" >/dev/null 2>&1 && /usr/bin/open "https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest"
+    return 0; fi
+  good "$@" && newer "$1" "$CUR" || return 0
   /usr/bin/osascript -e 'activate' -e "display dialog \"Saiu a versão $1. Você usa a $CUR. Atualizar agora? Seus ajustes ficam como estão.\" with title \"@NAME@\" buttons {\"Agora não\", \"Atualizar\"} default button 2 cancel button 1" >/dev/null 2>&1 || return 0
   mkdir -p "$NEW" && /usr/bin/curl -fsS --proto '=https' --max-time 90 --max-filesize 30000000 -o "$NEW/baixando" "$FEED/$3" 2>/dev/null
   if [ "$(sha "$NEW/baixando" 2>/dev/null)" != "$4" ]; then rm -f "$NEW/baixando"; say "Não consegui baixar a versão nova. O programa continua na $CUR."; return 0; fi

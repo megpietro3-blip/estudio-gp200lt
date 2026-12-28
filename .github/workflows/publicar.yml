@@ -28,7 +28,8 @@ jobs:
           Copy-Item dist/Estudio-GP200-Mac.zip "saida/GP-200-Mac-$v.zip"
           Copy-Item dist/Estudio-LT-Mac.zip "saida/GP-200LT-Mac-$v.zip"
           Copy-Item firmware/GP200LT-firmware-completo.html saida/
-          if ((Get-ChildItem saida -File | Where-Object Length -gt 100kb).Count -ne 5) { throw 'faltou arquivo' }
+          Copy-Item firmware/GP200-firmware-ganho-volume.html saida/
+          if ((Get-ChildItem saida -File | Where-Object Length -gt 100kb).Count -ne 6) { throw 'faltou arquivo' }
           Get-FileHash saida/* | Format-Table Hash, Path -Wrap
       - name: Criar o post
         shell: pwsh

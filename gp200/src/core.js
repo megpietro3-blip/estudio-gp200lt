@@ -14,6 +14,8 @@ class PedalError extends Error{ constructor(code,msg){ super(msg); this.code=cod
 const eqx=(f,i)=>f===EQF&&(i===6||i===7)?13-i:i;
 class Catalog{
   constructor(fams){ this.f=fams.map(f=>Object.assign({},f)); this.peq=true; this._nat(); }
+  /** Nosso firmware troca Input e Output do NAM por Gain e Volume. */
+  setNam(own){ for(const m of this.f[NAM].models) for(const q of m.p) if(q.s<2) q.n=own?['Gain','Volume'][q.s]:['Input','Output'][q.s]; }
   _nat(){ this.nat=this.f.map((f,k)=>k===NAM?null:new Map(f.models.map(m=>[m.id>>>0,m.i]))); }
   /** Ordem dos CAB lida da pedaleira. So aceita uma lista com os mesmos codigos. */
   setCab(ids){ const M=new Map(this.f[CAB].models.map(m=>[m.id>>>0,m])); if(ids.length!==M.size||new Set(ids).size!==ids.length||!ids.every(x=>M.has(x>>>0))) return false; this.f[CAB].models=ids.map((x,i)=>Object.assign({},M.get(x>>>0),{i})); this._nat(); return true; }
@@ -165,7 +167,7 @@ class Pedal{
   async _sendAll(fr){ for(let i=0;i<fr.length;i++){ if(i) await this.sleep(this.o.fragMs===undefined?5:this.o.fragMs); this._send(fr[i]); } }
   async _hello(){ for(let n=0;n<2;n++){ const x=await this._mx(0,0,{},n?1000:500); if(!x) continue; if(x.status||x.p.length!==32) return null; const d=new DataView(x.p.buffer), w=[...Array(8)].map((_,i)=>d.getUint32(4*i,true));
       return w[0]===1&&w[2]===32&&w[3]===8&&w[4]===4144&&(w[5]===128||w[5]===1024)&&w[6]===12&&w[7]===0x3149584D?{flags:w[1],chunk:w[5]}:null; } return null; }
-  async _setup(){ const s=await this._sys(); this.fmt=s.fmt; this.mx=await this._hello(); this.abOk=this.has('chain'); this.cat.peq=false; this.sc8=false; if(!this.mx) return;
+  async _setup(){ const s=await this._sys(); this.fmt=s.fmt; this.mx=await this._hello(); this.abOk=this.has('chain'); this.cat.peq=false; this.sc8=false; this.knobs2=!!this.mx&&!!(this.mx.flags>>>24&1); this.cat.setNam(this.knobs2); if(!this.mx) return;
     if(this.has('snap')){ const x=await this._mx(7,7,{},600); this.sc8=!!x&&!x.status&&x.p.length===20&&(d=>d.getUint32(0,true)===MBS2&&d.getUint32(4,true)===6800&&d.getUint32(16,true)===8)(new DataView(x.p.buffer)); }
     if(this.has('cabmap')&&this.mx.chunk>=1024){ const x=await this._mxOk(3,1), d=new DataView(x.p.buffer); if(x.a*4!==x.p.length||!this.cat.setCab([...Array(x.a)].map((_,i)=>d.getUint32(4*i,true)))) throw new PedalError('cat','a lista de CAB desta pedaleira é diferente da que este programa conhece'); }
     // o EQ parametrico existe? pergunta de encaixe (so leitura) com todos os outros blocos vazios

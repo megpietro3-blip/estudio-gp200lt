@@ -5,6 +5,7 @@ Este arquivo diz o que se sabe da origem de cada parte. Se algo estiver errado o
 | Parte | Origem | Licença |
 |---|---|---|
 | Firmware completo da GP-200LT (`firmware/`) | Baseado no ANLX v0.4.7, com autorização do autor. A página traz só o patch; o firmware oficial é o da própria pessoa | Do autor do ANLX; o firmware original é da Valeton |
+| Firmware da GP-200 (`firmware/GP200-firmware-ganho-volume.html`, `gp200/src/firmware.json`) | Custom 0.8.4 R1 do [Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS), modificado por nós. Vai só o patch; o firmware oficial é o da própria pessoa. [Código-fonte das mudanças](firmware/gp200-fonte/) | GPL-3.0; o firmware original é da Valeton |
 | `engine/nam_a2lite.js` | Módulo `REXXELNamModels`. O formato que ele grava foi recuperado do Custom Firmware 0.6.3 do [Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS) | O repositório do Goaltoday é GPL-3.0; o arquivo não traz licença própria |
 | `engine/gp200usb.js` | Porte de `gp200_usb.py`, com comentários em francês. O arquivo não diz o autor nem a licença | Desconhecida. Se você é o autor, avise |
 | Formato das mensagens e cadeia paralela | Referência: [GP-200-FIRMWARE-MODS](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS) e [GP200_Custom_Editor](https://github.com/Goaltoday/GP200_Custom_Editor) | GPL-3.0 |

@@ -302,7 +302,7 @@ class Pedal{
 // ------------------------------------------------------------- cenas (docs/CENAS_LT.md): mensagem 0x1003 versao 2
 SC.mixin(Pedal,PedalError);
 const stOf=p=>{ const u=new Uint8Array(SC.SZ), v=new DataView(u.buffer); let on=0; p.blocks.forEach((b,k)=>{ for(let j=0;j<15;j++) v.setFloat32(60*k+4*j,fin(b.fl[j],0),true); if(b.on) on|=1<<k; }); v.setUint32(660,on,true); return u; };
-const FIRM='Para usar as cenas por aqui, instale na GP-200LT o firmware da versão 2.2 (botão “?”).';
+const FIRM='Para usar as cenas por aqui, instale na GP-200LT o nosso firmware (botão “Firmware”).';
 Object.assign(Pedal.prototype,{
   /** Resposta: [2,op,resultado,pagina das chaves,ha banco,modo,presenca,ativa(255=Base),pendente,na fila,base valida,0, 664 bytes no op 5]. false = firmware sem cenas. */
   async _sc(cmd,op,arg=0){ /* o firmware 2.1 responde na versao 1: so vale como 'sem cenas' se repetir */ let x; for(let n=0;n<3;n++){ x=await this._scMsg(cmd,op,arg); if(x!==false) break; await this.sleep(60); } return x; },

@@ -8,5 +8,5 @@ function New-App($exe,$src,$files,$def){
   & $csc $a "$r\host\Program.cs"; if($LASTEXITCODE){ throw "csc falhou: $exe" }
 }
 New-App 'EstudioLT.exe' 'src' ($base+@('template.txt','engine\kmodel.js','engine\record.js','engine\calworker.js','engine\montafw.js','firmware.json')) ''
-New-App 'EstudioGP200.exe' 'gp200\src' $base 'GP200'
+New-App 'EstudioGP200.exe' 'gp200\src' ($base+@('engine\kmodel.js','engine\calworker.js','engine\nam_cal.js','engine\montafw.js','firmware.json')) 'GP200'
 Get-ChildItem "$r\$Saida\*.exe" | Select-Object Name,Length

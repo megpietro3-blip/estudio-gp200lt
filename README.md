@@ -6,8 +6,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.3.exe` | `GP-200-Mac-2.3.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.3.exe` | `GP-200LT-Mac-2.3.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.4.exe` | `GP-200-Mac-2.4.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.4.exe` | `GP-200LT-Mac-2.4.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -36,13 +36,13 @@ Cenas, NAM, cadeia A/B e troca livre de tipo de bloco **precisam de um firmware 
 | Pedaleira | Firmware |
 |---|---|
 | **GP-200LT** | O nosso, montado no seu computador a partir do **1.8.0 oficial da Valeton**. [Passo a passo](docs/INSTALAR-GP-200LT.md) |
-| **GP-200** (comum) | [Custom 0.8.2 do Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS). Não temos um firmware próprio para ela. |
+| **GP-200** (comum) | O nosso, com Ganho e Volume no NAM, também montado a partir do **1.8.0 oficial**. [Passo a passo](docs/INSTALAR-GP-200.md) |
 
-**GP-200 comum:** antes de instalar, exporte os seus presets pelo programa da Valeton. Siga as instruções do Goaltoday para instalar e para voltar ao original. Depois abra o nosso programa, clique em **Conectar** e faça um **Backup**.
+**Em resumo, nas duas:** baixe o firmware oficial **versão 1.8.0** da sua pedaleira no [site da Valeton](https://valeton.net/firmware/), clique em **Firmware** no nosso programa, escolha **Montar o firmware**, abra o arquivo oficial e instale o `.bin` que ele gerar pelo programa da Valeton. As páginas `GP200LT-firmware-completo.html` e `GP200-firmware-ganho-volume.html` fazem o mesmo. Nenhuma outra versão serve. O `.bin` pronto não é distribuído.
 
-**GP-200LT, em resumo:** baixe o firmware oficial **versão 1.8.0** no [site da Valeton](https://valeton.net/firmware/), clique em **Firmware** no nosso programa, escolha **Montar o firmware**, solte o arquivo oficial e instale o `.bin` que ele gerar pelo programa da Valeton. A página `GP200LT-firmware-completo.html` faz o mesmo. Nenhuma outra versão serve. O `.bin` pronto não é distribuído.
+O da **GP-200 comum** é feito em cima do [Custom 0.8.4 R1 do Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS): 32 slots de NAM, cadeia A/B, até 8 cenas e qualquer efeito em qualquer bloco. A diferença está no NAM: no lugar de Input e Output há **Gain** e **Volume**. O Gain muda a distorção e o corpo do som sem pular o volume, com uma curva medida em cada captura. O programa também funciona com o firmware do Goaltoday, com os knobs dele.
 
-O firmware da GP-200LT traz cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
+O da **GP-200LT** traz cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
 
 **Já tinha o nosso firmware da 2.1 ou da 2.2 na GP-200LT?** Monte e instale o da 2.3: ele tem a proteção contra travamento e alinha o NAM com outros amps na cadeia A/B. O programa novo continua funcionando com o antigo, sem essas duas coisas.
 
@@ -70,8 +70,7 @@ Uma cena é um som diferente dentro do mesmo preset. Na troca, a pedaleira só l
 | Pedaleira | Cenas por preset | Precisa de |
 |---|---|---|
 | **GP-200LT** | 4 | nosso firmware, da versão 2.2 em diante |
-| **GP-200** (comum) | 4 | Custom 0.8.2 do Goaltoday |
-| **GP-200** (comum) | até 8 | Custom 0.8.4 do Goaltoday |
+| **GP-200** (comum) | até 8 | nosso firmware, ou Custom 0.8.4 do Goaltoday (4 no 0.8.2) |
 
 Bom saber:
 
@@ -104,14 +103,14 @@ Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no 
 A partir da 2.3, o programa procura versão nova aqui no GitHub quando abre. Se houver, aparece **Atualizar para…** (no Mac, uma janela pergunta). Você decide, e nada é instalado sem o seu sim.
 
 - Quem tem a 2.2 ou mais antiga precisa baixar a 2.3 à mão uma vez. Depois disso, é pelo programa.
-- O arquivo baixado é conferido antes de ser usado. Se a versão nova não abrir direito, o programa volta para a original.
+- O arquivo baixado é conferido antes de ser usado. No Windows, se a versão nova não abrir direito, o programa volta para a original.
 - Sem internet, ele abre normalmente. A consulta não envia nada seu nem da pedaleira.
 - Às vezes uma versão vai precisar do programa inteiro novo. Nesse caso ele manda você para esta página.
 - O **firmware** da pedaleira nunca é trocado sozinho. O programa monta o arquivo, e você instala pelo programa da Valeton.
 
 ### O que o backup guarda
 
-Presets, e na GP-200LT também os ajustes gerais. IR, NAM e SnapTone ficam de fora.
+Os 256 presets e os ajustes gerais. IR, NAM e SnapTone ficam de fora.
 
 As **cenas** também ficam de fora. Restaurar um backup ou desfazer uma gravação apaga as cenas daquele slot. Salvar em outro slot leva as cenas junto.
 
@@ -195,7 +194,7 @@ Tudo foi testado com pedaleira simulada ou com o firmware em emulador. Ainda nã
 - as cenas, nas duas pedaleiras;
 - a proteção contra travamento e o alinhamento do NAM da versão 2.3;
 - a cadeia A/B e os knobs novos do NAM na GP-200LT;
-- a comunicação com a GP-200 comum;
+- a comunicação com a GP-200 comum, e o Gain e o Volume do nosso firmware para ela;
 - o programa da GP-200LT num Mac;
 - o `.prst` exportado, aberto no editor oficial.
 
@@ -223,13 +222,14 @@ Os testes que usam o emulador precisam de um firmware, e os de `gp200/test/` pre
 | `gp200/` | GP-200 comum: tela, lógica e testes |
 | `host/` | Windows: janela e servidor local (C#) |
 | `mac/` | Mac: abridor e montagem dos apps |
-| `firmware/` | Páginas que montam o firmware da GP-200LT |
+| `firmware/` | Páginas que montam os firmwares |
+| `firmware/gp200-fonte/` | Código-fonte do nosso firmware da GP-200 (GPL-3.0) |
 | `docs/` | Passo a passo, fotos e anotações do protocolo |
 
 ## Créditos
 
 - **ANLX** v0.4.7: base do firmware completo da GP-200LT, usada com autorização do autor.
-- [Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS): o mod da GP-200 (GPL-3.0) serviu de referência para o formato de NAM e a cadeia paralela.
+- [Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS): o Custom 0.8.4 R1 (GPL-3.0) é a base do nosso firmware da GP-200 comum, e o mod serviu de referência para o formato de NAM e a cadeia paralela.
 - [GP200_Custom_Editor](https://github.com/Goaltoday/GP200_Custom_Editor) (GPL-3.0): referência para o formato das mensagens.
 - [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler), de Steven Atkinson: formato `.nam`.
 

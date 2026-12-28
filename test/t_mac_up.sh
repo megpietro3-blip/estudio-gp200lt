@@ -15,7 +15,7 @@ O="dist/$F.html"; { cat "$O"; echo '<!--novo-->'; } > "$P/feed/novo.html"; H=$(s
 go; t "sem internet abre" $R; igual "$O"; t "usa a original" $?; [ ! -s "$P/osa.txt" ]; t "sem aviso" $?
 feed "2.3 1 novo.html $H"; go; [ ! -s "$P/osa.txt" ]; t "mesma versao, sem aviso" $?
 feed "2.2 1 novo.html $H"; go; [ ! -s "$P/osa.txt" ]; t "mais velha, sem aviso" $?
-feed "9.9 2 novo.html $H"; go; [ ! -s "$P/osa.txt" ]; t "nivel mais novo, sem aviso" $?
+feed "9.9 2 novo.html $H"; go; grep -q "pela página" "$P/osa.txt"; t "nivel mais novo: manda para a pagina" $?; [ ! -f "$D/versao/atual.txt" ]; t "e nao instala" $?
 for x in '<html> 1 a b' "9.9 1 ../x.html $H" '9.9;ls 1 novo.html '$H '* * * *' ''; do feed "$x"; go; [ "$R" = 0 ] && [ ! -s "$P/osa.txt" ]; t "linha estranha: $x" $?; done
 feed "2.10 1 novo.html $H"; go; grep -q '2.10' "$P/osa.txt"; t "2.10 e mais nova que 2.3" $?; [ ! -f "$D/versao/atual.txt" ]; t "disse nao, nao instala" $?
 : > "$P/sim"; feed "9.9 1 novo.html $Z"; go; [ ! -f "$D/versao/atual.txt" ] && [ ! -f "$D/versao/baixando" ]; t "soma errada recusada" $?

@@ -8,6 +8,6 @@ function aplicar(S,P){const v=new DataView(P.buffer,P.byteOffset,P.length),E=P.l
  if(q!==n||crc(o)!==v.getUint32(E-8,true))throw Error('O resultado não confere. Nada foi gerado.');return o;}
 const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const de64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-async function montar(S,D){const h=await sha(S),b=D.bases[h];if(h===D.alvo)throw Error('Este já é o firmware completo. Não precisa montar de novo.');if(!b)throw Error('Este não é o firmware oficial V1.8.0 da GP-200LT. Baixe de novo no site da Valeton. Firmware da GP-200 comum ou da JR não serve.');const o=aplicar(S,de64(b));if(await sha(o)!==D.alvo)throw Error('O resultado não confere. Nada foi gerado.');return o;}
+async function montar(S,D){const h=await sha(S),b=D.bases[h];if(h===D.alvo)throw Error('Este já é o nosso firmware. Não precisa montar de novo.');if(!b)throw Error(D.modelo==='GP-200'?'Este não é o firmware oficial V1.8.0 da GP-200 comum. Baixe de novo no site da Valeton. Firmware da GP-200LT, da JR ou já modificado não serve.':'Este não é o firmware oficial V1.8.0 da GP-200LT. Baixe de novo no site da Valeton. Firmware da GP-200 comum ou da JR não serve.');const o=aplicar(S,de64(b));if(await sha(o)!==D.alvo)throw Error('O resultado não confere. Nada foi gerado.');return o;}
 return {montar,sha,aplicar};
 });
