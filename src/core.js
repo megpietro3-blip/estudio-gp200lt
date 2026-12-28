@@ -109,6 +109,8 @@ class Pedal{
   _need(){ if(!this.link) throw new PedalError('gone','conecte a pedaleira primeiro'); }
   _send(bytes){ this._need(); this.link._send(bytes); }
   _recs(recs,cmd=0x12){ for(const f of U.encodeRecords(cmd,recs)) this._send(f); }
+  /** Varios quadros: com pausa, porque a pedaleira so guarda um por vez. */
+  async _sendAll(fr){ for(let i=0;i<fr.length;i++){ if(i) await this.sleep(this.o.fragMs===undefined?25:this.o.fragMs); this._send(fr[i]); } }
 
   // fila unica: uma operacao por vez ; mesma chave = a mais nova substitui a que ainda nao comecou
   job(key,fn){ return new Promise((res,rej)=>{ const g=this.gen;
@@ -190,7 +192,7 @@ class Pedal{
   /** Le o estado da pedaleira; sem resposta em 1 s = firmware sem A/B. */
   // ----- efeitos proprios (firmware 2.5): mensagem 0x1003 versao 4
   async _fxm(op,x={},ms=4000){ const tag=this._fxt=((this._fxt||0)%255)+1, pl=x.payload||[], v=new Uint8Array(16+pl.length), d=new DataView(v.buffer); v.set([4,op,tag,0]); [x.r,x.a,x.b].forEach((w,i)=>d.setUint32(4+4*i,(w||0)>>>0,true)); v.set(pl,16);
-    const w=this.expect((t,y)=>t!==0x1003?undefined:y.length>=16&&y[0]===4&&y[1]===op&&y[2]===tag?Uint8Array.from(y):y.length===20&&y[0]===1?false:undefined,ms); this._recs([{type:0x1003,value:v}],0x11); const y=await w; if(!y) return null; const e=new DataView(y.buffer); return {status:y[3],r:e.getUint32(4,true),a:e.getUint32(8,true),b:e.getUint32(12,true),p:y.slice(16)}; }
+    const w=this.expect((t,y)=>t!==0x1003?undefined:y.length>=16&&y[0]===4&&y[1]===op&&y[2]===tag?Uint8Array.from(y):y.length===20&&y[0]===1?false:undefined,ms); await this._sendAll(U.encodeRecords(0x11,[{type:0x1003,value:v}])); const y=await w; if(!y) return null; const e=new DataView(y.buffer); return {status:y[3],r:e.getUint32(4,true),a:e.getUint32(8,true),b:e.getUint32(12,true),p:y.slice(16)}; }
   async _fxStart(){ const m=(...a)=>this._fxm(...a); this.fx=await IN.tem(m); if(this.fx) await this._own().catch(e=>{ if(e.code==='gone') throw e; this.log('não consegui ler a lista de efeitos próprios: '+e.message); }); }
   async _own(prog){ this.fxs=await IN.lista((...a)=>this._fxm(...a),prog); this.cat.setOwn(this.fxs); return this.fxs; }
   _fxUse(k){ const v=IN.vaga(k), u=v&&this.live&&this.p?this.p.blocks.findIndex((b,m)=>{ const d=this.cat.dec(m,b.id); return d&&!d.none&&d.f===v.f&&d.i===v.i; }):-1; if(u>=0) throw Object.assign(new PedalError('inuse','o efeito desse lugar está no preset aberto'),{at:u}); }

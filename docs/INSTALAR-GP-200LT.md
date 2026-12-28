@@ -11,7 +11,7 @@ Só para a **GP-200LT**, no Windows ou no Mac. Não use na GP-200 comum nem na G
 | Firmware oficial da Valeton para a GP-200LT, **versão 1.8.0** (só essa serve) | [Site da Valeton](https://valeton.net/firmware/) |
 | Programa da Valeton para a GP-200LT | [Site da Valeton](https://valeton.net/software/) |
 | `GP200LT-firmware-completo.html` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
-| `GP-200LT-Windows-2.8.exe` ou `GP-200LT-Mac-2.8.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
+| `GP-200LT-Windows-2.9.exe` ou `GP-200LT-Mac-2.9.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
 
 Se o firmware oficial vier num `.zip`, extraia o `.bin`.
 
@@ -56,7 +56,7 @@ Já usa o ANLX v0.4.7? Pode usar [`GP200LT-para-quem-ja-tem-ANLX.html`](../firmw
 ## 5. Use o Estúdio LT
 
 1. Feche o programa da Valeton.
-2. **Windows:** abra `GP-200LT-Windows-2.8.exe`. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
+2. **Windows:** abra `GP-200LT-Windows-2.9.exe`. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
    **Mac:** instale o Chrome, o Edge ou o Brave, abra o `.zip` e arraste o app para Aplicativos. Se o Mac bloquear, clique em **OK** ou **Concluído** (não mova para o Lixo), vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. [Mais detalhes](../README.md#pode-conter-malware-o-que-fazer).
 3. Clique em **Conectar** (no Mac, permita o MIDI quando o navegador pedir) e faça um **Backup**. Ele guarda presets e ajustes gerais, não capturas, IRs nem NAMs.
 4. **NAM:** importe um arquivo `.nam` A2 Lite (48 kHz) num dos 32 slots. Cada preset usa um NAM. Os seis knobs em 50 dão o som da captura.
@@ -70,6 +70,8 @@ A cadeia A/B não aparece na tela da pedaleira. Ela é controlada pelo Estúdio 
 
 | Problema | O que fazer |
 |---|---|
+| "A pedaleira não respondeu" ao gravar um efeito `.fxlab` | Atualize o programa para a **2.9**. Não precisa trocar o firmware |
+| Som ruim ou sem estéreo pelo RETURN | O RETURN é mono: use cabo TS (mono). Ligue nele a saída de um pré ou pedal, não a guitarra direto. Abaixe o volume do aparelho de fora se distorcer, e deixe reverb e delay depois do retorno |
 | A página recusa o arquivo | Baixe de novo o V1.8.0 da **GP-200LT**. Outra versão ou outro modelo não serve. |
 | A atualização não começa | Teste com o `.bin` oficial. Se ele também falhar, o problema é o programa, o driver ou o cabo. |
 | A pedaleira parou na tela de atualização | Tente instalar o `.bin` oficial. Há relatos de falha do atualizador no Windows 11, e nesse caso ajuda usar um Windows 10 ou um Mac. |

@@ -54,6 +54,8 @@ Quer a sua imagem na tela quando a pedaleira liga? Antes de montar, clique em **
 
 | Problema | O que fazer |
 |---|---|
+| "A pedaleira não respondeu" ao gravar um efeito `.fxlab` | Atualize o programa para a **2.9**. Não precisa trocar o firmware |
+| Som ruim ou sem estéreo pelo RETURN | O RETURN é mono: use cabo TS (mono). Ligue nele a saída de um pré ou pedal, não a guitarra direto. Abaixe o volume do aparelho de fora se distorcer, e deixe reverb e delay depois do retorno |
 | O programa ou a página recusa o arquivo | Baixe de novo o V1.8.0 da **GP-200 comum**. Outra versão, outro modelo ou um firmware já modificado não serve. |
 | Os knobs do NAM ainda se chamam Input e Output | A pedaleira está com outro firmware. Confira no botão **Firmware**. |
 | A pedaleira parou na tela de atualização | Tente instalar o `.bin` oficial. Se falhar no Windows 11, tente num Windows 10 ou num Mac. |

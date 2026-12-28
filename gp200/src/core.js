@@ -168,7 +168,7 @@ class Pedal{
     const w=this.expect((t,y,dv)=>t===T_MX&&y.length>=32&&dv.getUint16(0,true)===0x584D&&dv.getUint32(4,true)===0x3145584D&&y[2]===service&&y[3]===op&&dv.getUint32(8,true)===nonce&&dv.getUint16(12,true)===1&&dv.getUint32(28,true)===y.length-32?{status:dv.getUint16(14,true),r:dv.getUint32(16,true),a:dv.getUint32(20,true),b:dv.getUint32(24,true),p:Uint8Array.from(y.subarray(32))}:undefined,this.o.mxMs||ms);
     await this._sendAll(U.encodeRecords(0x11,[{type:T_MX,value:v}])); return w; }
   async _mxOk(service,op,x,ms){ const r=await this._mx(service,op,x,ms); if(!r) throw new PedalError('timeout','a pedaleira não respondeu ('+service+'/'+op+')'); if(r.status) throw Object.assign(new PedalError('mx','a pedaleira recusou o pedido ('+service+'/'+op+', código '+r.status+')'),{status:r.status}); return r; }
-  async _sendAll(fr){ for(let i=0;i<fr.length;i++){ if(i) await this.sleep(this.o.fragMs===undefined?5:this.o.fragMs); this._send(fr[i]); } }
+  async _sendAll(fr){ for(let i=0;i<fr.length;i++){ if(i) await this.sleep(this.o.fragMs===undefined?25:this.o.fragMs); this._send(fr[i]); } }
   async _hello(){ for(let n=0;n<2;n++){ const x=await this._mx(0,0,{},n?1000:500); if(!x) continue; if(x.status||x.p.length!==32) return null; const d=new DataView(x.p.buffer), w=[...Array(8)].map((_,i)=>d.getUint32(4*i,true));
       return w[0]===1&&w[2]===32&&w[3]===8&&w[4]===4144&&(w[5]===128||w[5]===1024)&&w[6]===12&&w[7]===0x3149584D?{flags:w[1],chunk:w[5]}:null; } return null; }
   async _setup(){ const s=await this._sys(); this.fmt=s.fmt; this.mx=await this._hello(); this.abOk=this.has('chain'); this.cat.peq=false; this.sc8=false; this.knobs2=!!this.mx&&!!(this.mx.flags>>>24&1); this.leve=this.knobs2&&!!(this.mx.flags>>>25&1); this.cat.setNam(this.knobs2); this.fx=false; this.fxs=[]; this.cat.setOwn([]); if(!this.mx) return;
@@ -350,7 +350,7 @@ class Pedal{
     if(this.has('admit')){ const s=await this._admit(want.blocks.map(b=>b.id)); if(s) throw new PedalError('adm','a pedaleira avisou que este preset não cabe na memória dela (código '+s+'). Nada foi gravado'); }
     this.busy='gravando'; this.own=true; this.sel=true; this.emit('state');
     try{ this.undo[pc]=await this._origOf(pc);
-      gone(); this.live=false; await this._go(pc===0?1:0); const RS=U.parseRecords(d); RS.splice(1,0,{type:1,value:Uint8Array.from([pc,0,pc,0])}); const fr=U.encodeRecords(0x12,RS); for(let i=0;i<fr.length;i++){ gone(); if(i) await this.sleep(this.o.fragMs===undefined?10:this.o.fragMs); this._send(fr[i]); this.emit('prog',(i+1)/fr.length); }
+      gone(); this.live=false; await this._go(pc===0?1:0); const RS=U.parseRecords(d); RS.splice(1,0,{type:1,value:Uint8Array.from([pc,0,pc,0])}); const fr=U.encodeRecords(0x12,RS); for(let i=0;i<fr.length;i++){ gone(); if(i) await this.sleep(this.o.fragMs===undefined?25:this.o.fragMs); this._send(fr[i]); this.emit('prog',(i+1)/fr.length); }
       await this.sleep(this.o.selMs===undefined?300:this.o.selMs); gone(); await this._go(pc); let df, st; for(let n=0;n<5;n++){ if(n) await this.sleep(150); st=await this._stored(pc); df=differ(d,st,null); if(!df.length) break; }
       if(df.length) throw new PedalError('verify','a pedaleira gravou algo diferente do enviado ('+[...new Set(df)].join(', ')+')');
       const now=await this._active(), bad=[]; want.blocks.forEach((b,k)=>{ const x=this.cat.dec(k,b.id); if(!this._is(k,now.blocks[k].id,x.f,x.i)) bad.push(k); });
@@ -373,7 +373,7 @@ class Pedal{
   namWrite(i,rec,prog=()=>{}){ return this.job(null,async()=>{ if(!this.has('namw')||!this.has('namr')) throw new PedalError('nonam','este firmware não deixa gravar NAM'); this.busy='gravando NAM'; this.emit('state'); let open=false;
     try{ const same=(a,b)=>a.length===b.length&&a.every((x,k)=>x===b[k]); let f=await this._namInfo(i); for(let n=0;f.b&&n<8;n++){ await this.sleep(this.o.selMs===undefined?300:this.o.selMs); f=await this._namInfo(i); } if(f.b) throw new PedalError('inuse','este NAM está em uso no preset aberto. Coloque outro efeito no bloco (ou abra outro preset) e tente de novo');
       const old=await this._namRead(i,x=>prog(.2*x,'Guardando o NAM antigo…')); if(same(old.rec,rec)) return {ok:true,old:old.rec,same:true};
-      this.guard.permitNam(i,rec); const b=await this._mxOk(5,1,{r:old.r,a:i,b:rec.length}); if(!b.b||b.a!==rec.length) throw new PedalError('mx','a pedaleira não abriu a gravação de NAM'); open=true; const c=this.mx.chunk;
+      this.guard.permitNam(i,rec); const b=await this._mxOk(5,1,{r:old.r,a:i,b:rec.length}); if(!b.b||b.a!==rec.length) throw new PedalError('mx','a pedaleira não abriu a gravação de NAM'); open=true; const c=Math.min(this.mx.chunk,128);   /* um pedido por quadro, ver instala.js */
       for(let at=0;at<rec.length;at+=c){ const x=rec.subarray(at,at+c), r=await this._mxOk(5,2,{r:old.r,a:at,b:b.b,payload:x}); if(r.a!==at+x.length||r.b!==b.b) throw new PedalError('mx','envio de NAM fora de ordem'); prog(.2+.55*(at+x.length)/rec.length,'Enviando…'); }
       open=false; prog(.78,'Gravando…'); let ce=null; try{ await this._mxOk(5,3,{r:old.r,a:i,b:b.b},15000); }catch(e){ if(e.code==='gone') throw e; ce=e; }
       let now=null; for(let n=0;n<4&&!now;n++){ try{ now=await this._namRead(i,x=>prog(.8+.2*x,'Conferindo…')); }catch(e){ if(e.code==='gone') throw e; await this.sleep(300); } }
