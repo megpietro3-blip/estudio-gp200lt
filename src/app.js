@@ -154,6 +154,7 @@ on('t-names','click',()=>{ if(free()) readNames(true); });
 on('t-out','click',()=>saveFile((ped.p.name||'preset').replace(/[^\w -]/g,'_')+'.prst',C.toPrst(C.buildData(ped.p,cat),TPL)));
 const IA=IATELA({dlg,esc,toast,ls,cat,cor:COL,aparelho:'lt',base:()=>C.parseData(C.fromPrst(TIMBRE.branco()).data),livre:()=>!ped.isLive||ped.abOk!==false,usar:p=>openP(p,'<p>Para tocar o timbre, ele precisa ser gravado em um slot da pedaleira. O preset que está nesse slot é substituído; “Desfazer gravação” traz de volta.</p>')}); on('b-ia','click',()=>IA.abrir());
 const FX=EFEITOTELA({dlg,esc,toast,ls,ia:IA,cat,cor:COL,pick,saveFile,ped,semPedal:'O firmware da GP-200LT ainda não aceita efeitos próprios. Por enquanto, na LT, dá para criar, ouvir aqui, guardar e exportar.'}); on('b-efx','click',()=>FX.abrir());
+const SOM=SOMTELA({dlg,esc,toast,ls,ped,pick,ia:IA,cat,aparelho:'lt',nome:i=>S.names[i]||'',slot:i=>U.pcToSlotName(i),livre:free,sair:leave,mostra:()=>{ drawList(); showCur(); },troca:change,move}); on('t-vol','click',()=>SOM.volume()); on('t-cop','click',()=>SOM.copiar());
 on('t-in','click',async()=>{ const [f]=await pick('.prst'); if(f) openPrst(f); });
 async function openPrst(f){ try{ const r=C.fromPrst(new Uint8Array(await f.arrayBuffer())), p=C.parseData(r.data); if(!r.sumOk) toast('A soma de conferência do arquivo está errada. Confira o preset.',true); await openP(p,'<p>Para tocar um preset de arquivo, ele precisa ser gravado em um slot da pedaleira.</p>'); }catch(e){ fail(e); } }
 /** Abre um preset pronto: com a pedaleira ligada, grava no slot escolhido; sem ela, so mostra na tela. */
@@ -304,6 +305,6 @@ setInterval(()=>{ if(!held&&!S.lib&&!ovClose&&document.visibilityState==='visibl
 addEventListener('beforeunload',e=>{ if(ped.isLive&&ped.dirty){ e.preventDefault(); e.returnValue=''; } });
 // sinal de vida: o programa .exe se encerra quando esta conexao cai
 if(!DATA) (async function alive(){ for(;;){ try{ const r=(await fetch('/api/alive')).body.getReader(); while(!(await r.read()).done); }catch(e){} await new Promise(r=>setTimeout(r,1000)); } })();
-window.APP={SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,showFw,makeFw,showLib,cloOk,restore,backup,KIND,move,checkFw};
+window.APP={SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,SOM,showFw,makeFw,showLib,cloOk,restore,backup,KIND,move,checkFw};
 if(DATA) await artLoad().catch(()=>null); draw(); window.__ready=true; if(!DATA) window.APP.UP=GPUP.start({token:ST.token,dlg,toast,leave,disconnect,post,esc,box:$('b-glob').parentNode}); connect(true);
 })().catch(e=>{ document.getElementById('stxt').textContent='Falha ao iniciar: '+e.message; });

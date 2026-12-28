@@ -1,7 +1,7 @@
 # Gera dist\EstudioLT.exe (GP-200LT) e dist\EstudioGP200.exe (GP-200 comum). Usa so o compilador que ja vem no Windows (.NET Framework 4).
 param([string]$Saida='dist')
 $ErrorActionPreference='Stop'; $r=$PSScriptRoot; $csc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"; New-Item -ItemType Directory -Force "$r\$Saida" | Out-Null
-$base=@('index.html','app.css','app.js','guard.js','core.js','catalog.json','drums.json','engine\gp200usb.js','engine\cenas.js','engine\nam_engine.js','engine\dsp_fit.js','engine\nam_a2lite.js','engine\importers.js','engine\desenhos.js','engine\atualiza.js','engine\motores.js','engine\timbre.js','engine\volume.js','engine\efeito.js','engine\instala.js','engine\iatela.js','engine\efeitotela.js')
+$base=@('index.html','app.css','app.js','guard.js','core.js','catalog.json','drums.json','engine\gp200usb.js','engine\cenas.js','engine\nam_engine.js','engine\dsp_fit.js','engine\nam_a2lite.js','engine\importers.js','engine\desenhos.js','engine\atualiza.js','engine\motores.js','engine\timbre.js','engine\volume.js','engine\efeito.js','engine\instala.js','engine\iatela.js','engine\efeitotela.js','engine\escuta.js','engine\somtela.js')
 function New-App($exe,$src,$files,$def){
   $a=@('/nologo','/target:winexe','/optimize+','/codepage:65001',"/out:$r\$Saida\$exe","/win32icon:$r\host\icon.ico",'/r:System.Windows.Forms.dll','/r:System.IO.Compression.dll','/r:System.Drawing.dll',"/resource:$r\host\icon.png,icon.png"); if($def){ $a+="/define:$def" }
   foreach($x in $files){ $a+="/resource:$r\$src\$x,$(Split-Path $x -Leaf)" }

@@ -148,6 +148,7 @@ const IA=IATELA({dlg,esc,toast,ls,cat,cor:COL,aparelho:'gp',base:()=>C.parseData
 async function fxGrava(k,b){ if(!free()) return null; S.lib=true; draw(); try{ return await work('Gravando o efeito na pedaleira',p=>ped.fxInstall(k,b,p)); }catch(e){ if(e.code==='inuse') await tell('Efeito em uso','<p>O efeito desse lugar está no bloco '+MODS[e.at]+' do preset aberto. Tire-o do bloco ou abra outro preset, e tente de novo. Nada foi gravado.</p>'); else fail(e); return null; } finally{ S.lib=false; vt=null; draw(); } }
 function fxUsa(f,i){ if(!free()) return; const vz=k=>{ const d=ped.info(k).d; return d&&d.none; }, k=[f,...ped.p.chain].find(vz); if(k===undefined) return toast('Não há bloco vazio neste preset. Escolha um bloco e troque o efeito dele.',true); pick1(k); return change(k,f,i); }
 const FX=EFEITOTELA({dlg,esc,toast,ls,ia:IA,cat,cor:COL,pick,saveFile,ped,ocupado:()=>!free(),grava:fxGrava,usar:fxUsa}); on('b-efx','click',()=>FX.abrir());
+const SOM=SOMTELA({dlg,esc,toast,ls,ped,pick,ia:IA,cat,aparelho:'gp',nome:i=>S.names[i]||'',slot:i=>U.pcToSlotName(i),livre:free,sair:leave,mostra:()=>{ drawList(); showCur(); },troca:change,move}); on('t-vol','click',()=>SOM.volume()); on('t-cop','click',()=>SOM.copiar());
 on('t-in','click',async()=>{ const [f]=await pick('.prst'); if(f) openPrst(f); });
 async function openPrst(f){ try{ const r=C.fromPrst(new Uint8Array(await f.arrayBuffer())), p=C.parseData(r.data); if(!r.sumOk) toast('A soma de conferência do arquivo está errada. Confira o preset.',true); await openP(p,'<p>Para tocar um preset de arquivo, ele precisa ser gravado em um slot da pedaleira.</p>'); }catch(e){ fail(e); } }
 /** Abre um preset pronto: com a pedaleira ligada, grava no slot escolhido; sem ela, so mostra na tela. */
@@ -292,7 +293,7 @@ addEventListener('beforeunload',e=>{ if(ped.isLive&&ped.dirty){ e.preventDefault
 // mudancas feitas na propria pedaleira aparecem aqui: releitura quando nada mais esta acontecendo
 let held=false; addEventListener('pointerdown',()=>{ held=true; },true); for(const e of ['pointerup','pointercancel','blur']) addEventListener(e,()=>{ held=false; },true);
 setInterval(()=>{ if(!held&&!S.lib&&!ovClose&&document.visibilityState==='visible') ped.poll(); },1800);
-window.APP={SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,showFw,makeFw,fwData,calibrate,showLib,restore,backup,KIND,move,checkFw};
+window.APP={SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,SOM,showFw,makeFw,fwData,calibrate,showLib,restore,backup,KIND,move,checkFw};
 // sinal de vida: o programa .exe se encerra quando esta conexao cai
 if(WIN) (async function alive(){ for(;;){ try{ const r=(await fetch('/api/alive')).body.getReader(); while(!(await r.read()).done); }catch(e){} await new Promise(r=>setTimeout(r,1000)); } })();
 if(!WIN) await artLoad().catch(()=>null); draw(); window.__ready=true; if(WIN) window.APP.UP=GPUP.start({token:ST.token,dlg,toast,leave,disconnect,post,esc,box:$('b-glob').parentNode}); connect(true);
