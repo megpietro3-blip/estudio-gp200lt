@@ -4,6 +4,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 **Idiomas:** Português · [English](https://github.com/megpietro3-blip/gp200lt-studio) · [Español](https://github.com/megpietro3-blip/estudio-gp200lt-es)
 
+**Comunidade** · [Discord](https://discord.gg/vvaMM2WB5S) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Tire dúvidas por voz, troque presets e acompanhe as atualizações de cada modelo.
+
 ![Equipamentos em 3D](docs/prints/3d-equipamentos.png)
 
 ## Baixe o seu
