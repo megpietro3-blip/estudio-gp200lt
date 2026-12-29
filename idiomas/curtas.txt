@@ -312,3 +312,4 @@ biquad pos instavel|unstable post biquad|biquad post inestable
 varredura log|log sweep|barrido log
 . quanto (|. quanto (|. quanto (
 lecture incomplete ou de taille inattendue (|incomplete or unexpected-size read (|lectura incompleta o de tamaño inesperado (
+Breu|Dark Echo|Eco Oscuro

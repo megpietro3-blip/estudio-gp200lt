@@ -1,5 +1,5 @@
-"""NAM, CAB/IR e custo fixo mais leves na GP-200 comum.  apply(imagem 2.4, oficial 1.8.0) -> imagem.  So mexe em arquivo: nada de USB.
-uso: python -I leve.py <2.4.bin> <oficial-1.8.0.bin> <saida.bin> [nam] [cab] [base] [aviso]    (sem os nomes: tudo)
+"""NAM, CAB/IR, SnapTone e custo fixo mais leves na GP-200 comum.  apply(imagem 2.4, oficial 1.8.0) -> imagem.  So mexe em arquivo: nada de USB.
+uso: python -I leve.py <2.4.bin> <oficial-1.8.0.bin> <saida.bin> [nam] [cab] [snap] [base] [aviso]    (sem os nomes: tudo menos snap, que entra na 2.12, depois do painel)
 NAM e CAB sao os mesmos da GP-200LT (../lt-leve). Os lacos fixos sao da GP-200 (src/base.S -> base_blob.json)."""
 import sys, json, struct, hashlib, base64, importlib.util
 from pathlib import Path
@@ -32,6 +32,11 @@ def cab(d, oficial):
     l = v2f(LISTA); assert struct.unpack_from('<2I', d, l) == AJUSTES[:2] and struct.unpack_from('<2I', d, l + 88) == AJUSTES[-2:], 'lista de ajustes diferente'
     novo = c.modulo(f, json.loads((LT / 'cab/cab_blob.json').read_text())); assert len(novo) == N; d[k:k + N] = novo
     struct.pack_into('<10I', d, l, *AJUSTES); struct.pack_into('<4I', d, r, LISTA, len(AJUSTES) // 2, N, fnv(novo))
+# ---- SnapTone: um modulo para os 5 de DST e outro para os 5 de AMP, com a lista de ajustes dentro da biblioteca
+def snap(d):
+    e = importlib.util.spec_from_file_location('snap_leve', LT / 'snap/snap_leve.py'); s = importlib.util.module_from_spec(e); e.loader.exec_module(s)
+    a, n = struct.unpack_from('<2I', d, 0x38); a += 0x30; f2v = lambda f: 0x80000000 + f - P2F
+    s.troca(d, {'dst': (0xD853DB84, 0x20216808, 0x81442D5C, f2v(0x17CF2D), 5, 1), 'amp': (0x70435CFF, 0x43470, 0x8150CA9C, f2v(0x17DD6D), 5, 1)}, a, a + n, v2f, lambda v: a + v - 0x813BA000)
 # ---- custo fixo
 def base(d):
     for n, (a, z, x, s) in json.loads((AQ / 'base_blob.json').read_text()).items():
@@ -44,6 +49,7 @@ def apply(image, oficial, partes=('nam', 'cab', 'base', 'aviso')):
     d = bytearray(image); assert d[:4] == b'FRMW' and struct.unpack_from('<I', d, 4)[0] == len(d) - 0x30 and d[14] == sum(d[0x30:]) & 255, 'imagem invalida'
     if 'nam' in partes: nam(d)
     if 'cab' in partes: cab(d, oficial)
+    if 'snap' in partes: snap(d)
     if 'base' in partes: base(d)
     if 'aviso' in partes: aviso(d)
     d[14] = sum(d[0x30:]) & 255; return bytes(d)

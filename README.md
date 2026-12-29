@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.14.exe` | `GP-200-Mac-2.14.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.14.exe` | `GP-200LT-Mac-2.14.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.15.exe` | `GP-200-Mac-2.15.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.15.exe` | `GP-200LT-Mac-2.15.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -29,7 +29,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - **Efeitos próprios**: peça um delay, um reverb, um compressor ou o que imaginar. A IA cria um efeito novo, você ouve no computador e coloca na pedaleira. [Como usar](#efeitos-próprios).
 - **Equipamentos em 3D**: cada pedal, amp e caixa aparece como um equipamento de verdade, com animação ao trocar. Os knobs do desenho também giram. Em computador fraco, desligue no botão **?**.
 - **Cores do seu jeito**: roxo, azul-marinho, preto, branco, vinho, rosa, dourado, o original ou qualquer cor que você escolher. [Como trocar](#cores).
-- **Pedais novos**: nove pedais nossos guardados no programa, entre eles um oitavador. Você instala só os que quiser. [Como usar](#pedais-novos).
+- **Pedais novos**: dez pedais nossos guardados no programa, entre eles um oitavador e um delay analógico escuro. Você instala só os que quiser. [Como usar](#pedais-novos).
 - **Looper**: um painel para gravar, sobrepor e tocar o looper da pedaleira. [Como usar](#looper).
 - **Copiar som de uma música**: escolha um trecho, e o programa monta um preset parecido e acerta o equalizador ouvindo você tocar.
 - **Volume igual**: mede cada preset enquanto você toca e deixa todos na mesma altura.
@@ -44,6 +44,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - **NAM**: importa arquivos `.nam` A2 Lite (48 kHz, 1.871 pesos) em 32 slots.
 - Importa IR `.wav` e capturas SnapTone.
 - **Atualização pelo próprio programa**: quando sai versão nova, ele avisa e você clica em Atualizar. [Como funciona](#atualizar).
+- **Medidor de volume**: mostra o que entra da guitarra e o que sai da pedaleira, e avisa quando estoura. Precisa do firmware 2.12.
 - **Medidor de processador** na GP-200LT: mostra quanto o preset pesa e quais pedais foram pausados para o som não travar.
 - Ajustes gerais: entrada e saída, USB, MIDI, EQ global, chaves e pedais externos.
 - Backup e restauração de presets, abrir e exportar `.prst`.
@@ -71,13 +72,13 @@ O da **GP-200 comum** é feito em cima do [Custom 0.8.4 R1 do Goaltoday](https:/
 
 O da **GP-200LT** traz lugar para 8 efeitos próprios, até 8 cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas até você escolher a cor.
 
-**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.11**: até 8 cenas por preset, cor da luz de cada chave, afinador novo e tela de palco. Os CTRL 5 a 8 nas chaves vêm desde a 2.10. O som é o mesmo do 2.7. O programa novo também funciona com o da 2.10, o da 2.7, o da 2.5 e o da 2.3 (este sem efeitos próprios), sem as novidades. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
+**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.12**: SnapTone bem mais leve e medidor de volume, além das 8 cenas, das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. Os CTRL 5 a 8 nas chaves vêm desde a 2.10. O som é o mesmo do 2.7. O programa novo também funciona com o da 2.11, o da 2.10, o da 2.7, o da 2.5 e o da 2.3 (este sem efeitos próprios), sem as novidades. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
 
-**Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.11**: cor da luz de cada chave, afinador novo e tela de palco. O som é o mesmo do 2.8. O programa novo também funciona com o da 2.8 e o da 2.4.
+**Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.12**: SnapTone bem mais leve e medidor de volume, além das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. O som é o mesmo do 2.8. O programa novo também funciona com o da 2.11, o da 2.8 e o da 2.4.
 
 ### Luz das chaves, afinador e tela de palco
 
-Precisam do firmware 2.11, nas duas pedaleiras.
+Precisam do firmware 2.11 ou mais novo, nas duas pedaleiras.
 
 ![Afinador e tela de palco](docs/prints/afinador-e-palco.png)
 
@@ -119,7 +120,7 @@ Uma cena é um som diferente dentro do mesmo preset. Na troca, a pedaleira só l
 
 | Pedaleira | Cenas por preset | Precisa de |
 |---|---|---|
-| **GP-200LT** | até 8 | nosso firmware 2.11 (4 cenas da 2.2 à 2.10) |
+| **GP-200LT** | até 8 | nosso firmware 2.11 ou mais novo (4 cenas da 2.2 à 2.10) |
 | **GP-200** (comum) | até 8 | nosso firmware, ou Custom 0.8.4 do Goaltoday (4 no 0.8.2) |
 
 Bom saber:
@@ -162,6 +163,7 @@ Ficam na janela **Efeitos**, na aba **Pedais novos**. Os pedais de fábrica não
 
 - **Distorção, overdrive e fuzz:** Serra Sueca, Metal Cavado, Ouro Velho, Pelúcia, Faísca e Fuzz Oitavado.
 - **Oitavador:** uma e duas oitavas abaixo da guitarra. No modo 0 aceita acordes.
+- **Breu:** delay analógico escuro. As repetições perdem brilho e ficam atrás do que você toca. Com Tail em 1, elas terminam de soar depois que você desliga o pedal.
 - **Modulação:** Coro Dimensão e Caixa Giratória.
 
 Clique em **Ouvir e ajustar** para testar no computador antes. Precisam do mesmo firmware dos efeitos próprios.

@@ -13,7 +13,7 @@ Only for the **GP-200LT**, on Windows or Mac. Do not use it on the regular GP-20
 | Valeton's official firmware for the GP-200LT, **version 1.8.0** (only that one works) | [Valeton website](https://valeton.net/firmware/) |
 | Valeton program for the GP-200LT | [Valeton website](https://valeton.net/software/) |
 | `GP200LT-full-firmware.html` | [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases) |
-| `GP-200LT-Windows-2.14.exe` or `GP-200LT-Mac-2.14.zip` | [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases) |
+| `GP-200LT-Windows-2.15.exe` or `GP-200LT-Mac-2.15.zip` | [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases) |
 
 If the official firmware comes in a `.zip`, extract the `.bin`.
 
@@ -25,7 +25,7 @@ If the official firmware comes in a `.zip`, extract the `.bin`.
 
 ## 2. Build the firmware
 
-In LT Studio: click **Firmware**, then **Build firmware 2.11**, and choose the official 1.8.0 `.bin`. The pedal does not need to be connected.
+In LT Studio: click **Firmware**, then **Build firmware 2.12**, and choose the official 1.8.0 `.bin`. The pedal does not need to be connected.
 
 The page gives the same file:
 
@@ -33,7 +33,7 @@ The page gives the same file:
 2. Drop the official 1.8.0 `.bin` on the page.
 3. Wait for the message **Done** and click **Download the full firmware**.
 
-The downloaded file is called `INSTALL_GP-200LT_firmware-2.11.bin`. Everything happens on your computer, nothing is uploaded.
+The downloaded file is called `INSTALL_GP-200LT_firmware-2.12.bin`. Everything happens on your computer, nothing is uploaded.
 
 Want your own image on the screen when the pedal turns on? Before building, click **Use my own image** in the **Firmware** window (or **Choose the image** on the page). The file name will include `-my-image`.
 
@@ -45,7 +45,7 @@ Already use ANLX v0.4.7? You can use [`GP200LT-if-you-already-have-ANLX.html`](.
 
 1. Close LT Studio, if it is open.
 2. Open the Valeton program with the pedal connected over USB.
-3. Go to **Firmware Update** and choose `INSTALL_GP-200LT_firmware-2.11.bin`.
+3. Go to **Firmware Update** and choose `INSTALL_GP-200LT_firmware-2.12.bin`.
 4. Wait until it finishes. **Do not turn off the pedal or unplug the cable.**
 5. When it restarts, begin with the **volume low** and without headphones.
 
@@ -58,7 +58,7 @@ Already use ANLX v0.4.7? You can use [`GP200LT-if-you-already-have-ANLX.html`](.
 ## 5. Use LT Studio
 
 1. Close the Valeton program.
-2. **Windows:** open `GP-200LT-Windows-2.14.exe`. If "Windows protected your PC" appears, click **More info** and then **Run anyway**.
+2. **Windows:** open `GP-200LT-Windows-2.15.exe`. If "Windows protected your PC" appears, click **More info** and then **Run anyway**.
    **Mac:** install Chrome, Edge or Brave, open the `.zip` and drag the app to Applications. If the Mac blocks it, click **OK** or **Done** (do not move it to the Trash), go to **System Settings > Privacy & Security** and click **Open Anyway**. [More details](../README.md#it-may-contain-malware-what-to-do).
 3. Click **Connect** (on the Mac, allow MIDI when the browser asks) and make a **Backup**. It keeps presets and global settings, not captures, IRs or NAMs.
 4. **NAM:** import an A2 Lite `.nam` file (48 kHz) into one of the 32 slots. Each preset uses one NAM. The six knobs at 50 give the capture's sound.
@@ -79,10 +79,10 @@ The A/B chain does not appear on the pedal's screen. It is controlled by LT Stud
 | The pedal stopped on the update screen | Try to install the official `.bin`. There are reports of the updater failing on Windows 11; in that case Windows 10 or a Mac helps |
 | A pedal stopped sounding | The preset went over the limit and the pedal paused that effect so it would not freeze. LT Studio shows which one. Replace a heavy pedal with a lighter one or empty a block |
 | The sound drops out, crackles or freezes | Remove pedals from the preset. If it continues, go back to the original |
-| CTRL 5, 6, 7 or 8 does nothing on the footswitch | The pedal has firmware 2.7 or earlier, which only accepts CTRL 1 to 4 on the footswitches. Build and install 2.11 |
-| The app says scenes need the new firmware | The pedal has another firmware. Build and install version 2.11 |
-| The **+4** button does not appear in the scenes | The pedal has a firmware older than 2.11, with only 4 scenes. Build and install 2.11 |
-| The app says the pedal does not accept custom effects | It has a firmware older than 2.5. Build and install 2.11 |
+| CTRL 5, 6, 7 or 8 does nothing on the footswitch | The pedal has firmware 2.7 or earlier, which only accepts CTRL 1 to 4 on the footswitches. Build and install 2.12 |
+| The app says scenes need the new firmware | The pedal has another firmware. Build and install version 2.12 |
+| The **+4** button does not appear in the scenes | The pedal has a firmware older than 2.11, with only 4 scenes. Build and install 2.12 |
+| The app says the pedal does not accept custom effects | It has a firmware older than 2.5. Build and install 2.12 |
 | LT Studio does not connect | Close the Valeton program and click **Connect** again |
 
 **To go back to the original:** install the official V1.8.0 `.bin` the same way as in step 3. NAMs, the A/B chain, scenes, custom effects and the extra SnapTones stop working.

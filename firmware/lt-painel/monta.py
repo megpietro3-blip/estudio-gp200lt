@@ -60,7 +60,8 @@ def aplica(img):
     def troca(va, novo, velho): o = v2f(va); assert len(novo) == len(velho) and d[o:o + len(velho)] == velho, (hex(va), d[o:o + len(velho)].hex()); d[o:o + len(novo)] = novo
     usb0 = struct.unpack_from('<I', d, v2f(0x80034588))[0]; c, sy, bss = compila(usb0)
     o = v2f(CODE); d[o:o + FIM - CODE] = c + bytes(FIM - CODE - len(c))
-    troca(0x801765A4, bytes.fromhex('4ff0d30b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 211
+    troca(0x801765A4, bytes.fromhex('4ff0d40b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 212
+    troca(0x110C8, mov(sy['pn_nivel'] | 1) + bytes.fromhex('6047'), bytes.fromhex('2de9f047334d8046d700')[:10])      # medidor (bx ip)
     troca(0x80034588, struct.pack('<I', sy['pn_usb'] | 1), struct.pack('<I', usb0))
     troca(0xAC78, mov(sy['pn_led'] | 1) + bytes.fromhex('6047'), bytes.fromhex('132828bf704730b40446'))        # bx ip
     troca(0x294C, mov(sy['pn_le'] | 1), mov(0x80023051))

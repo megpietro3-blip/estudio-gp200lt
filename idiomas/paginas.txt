@@ -77,7 +77,7 @@ Desconectada|Disconnected|Desconectada
 Estimativa. O valor real aparece na tela da pedaleira|Estimate. The real value appears on the pedal's screen|Estimación. El valor real aparece en la pantalla de la pedalera
 arraste para cá|drag here|arrastra aquí
 Firmware da GP-200 com Ganho e Volume|GP-200 firmware with Gain and Volume|Firmware de la GP-200 con Gain y Volume
-Firmware da GP-200 com Ganho e Volume, versão 2.11|GP-200 firmware with Gain and Volume, version 2.11|Firmware de la GP-200 con Gain y Volume, versión 2.11
+Firmware da GP-200 com Ganho e Volume, versão 2.12|GP-200 firmware with Gain and Volume, version 2.12|Firmware de la GP-200 con Gain y Volume, versión 2.12
 Solte aqui o firmware oficial da Valeton para a|Drop here the official Valeton firmware for the|Suelta aquí el firmware oficial de Valeton para la
 versão 1.8.0|version 1.8.0|versión 1.8.0
 (só essa versão serve), baixado do|(only that version works), downloaded from the|(solo sirve esa versión), descargado del
@@ -124,7 +124,7 @@ Arquivo grande demais para ser um firmware.|File too large to be a firmware.|Arc
 Imagem colocada no firmware.|Image placed in the firmware.|Imagen puesta en el firmware.
 De volta à imagem padrão.|Back to the default image.|De vuelta a la imagen original.
 Firmware completo da GP-200LT|Full GP-200LT firmware|Firmware completo de la GP-200LT
-Firmware completo da GP-200LT, versão 2.11|Full GP-200LT firmware, version 2.11|Firmware completo de la GP-200LT, versión 2.11
+Firmware completo da GP-200LT, versão 2.12|Full GP-200LT firmware, version 2.12|Firmware completo de la GP-200LT, versión 2.12
 Solte aqui o firmware oficial da Valeton para a GP-200LT,|Drop here the official Valeton firmware for the GP-200LT,|Suelta aquí el firmware oficial de Valeton para la GP-200LT,
 (só essa versão serve), baixado do site da Valeton. A página monta o|(only that version works), downloaded from the Valeton website. The page builds the|(solo sirve esa versión), descargado del sitio de Valeton. La página arma el
 completo no seu computador. Nada é enviado.|full firmware on your computer. Nothing is uploaded.|completo en tu computadora. No se envía nada.
@@ -137,7 +137,7 @@ Proteção contra travamento: com efeitos demais, a pedaleira pausa os menos imp
 12 SnapTones de AMP e 5 de DST|12 AMP SnapTones and 5 DST ones|12 SnapTones de AMP y 5 de DST
 Troca de preset pelo footswitch|Preset change by footswitch|Cambio de preset con el footswitch
 Luzes dos footswitches apagadas, até você escolher a cor de cada uma no Estúdio LT|Footswitch lights off, until you choose each color in LT Studio|Luces de los footswitches apagadas, hasta que elijas el color de cada una en Estudio LT
-Use o Estúdio LT (Windows ou Mac) versão 2.11 ou mais nova para montar as cenas, escolher as luzes e a cadeia A/B e importar NAMs.|Use LT Studio (Windows or Mac) to build the scenes, choose the lights and the A/B chain and import NAMs.|Usa Estudio LT (Windows o Mac) para armar las escenas, elegir las luces y la cadena A/B e importar NAM.
+Use o Estúdio LT (Windows ou Mac) versão 2.12 ou mais nova para montar as cenas, escolher as luzes e a cadeia A/B e importar NAMs.|Use LT Studio (Windows or Mac) to build the scenes, choose the lights and the A/B chain and import NAMs.|Usa Estudio LT (Windows o Mac) para armar las escenas, elegir las luces y la cadena A/B e importar NAM.
 Créditos|Credits|Créditos
 Baseado no ANLX v0.4.7, usado com autorização do autor. NAM e cadeia paralela têm como referência o projeto do Goaltoday (GPL-3.0). Projeto de fã, gratuito e não oficial, sem ligação com a Valeton. Valeton, GP-200 e GP-200LT são marcas dos seus donos. Use por sua conta e risco.|Based on ANLX v0.4.7, used with the author's permission. NAM and the parallel chain take Goaltoday's project (GPL-3.0) as reference. Free, unofficial fan project, not affiliated with Valeton. Valeton, GP-200 and GP-200LT are trademarks of their owners. Use at your own risk.|Basado en ANLX v0.4.7, usado con autorización del autor. NAM y la cadena paralela tienen como referencia el proyecto de Goaltoday (GPL-3.0). Proyecto de fans, gratuito y no oficial, sin relación con Valeton. Valeton, GP-200 y GP-200LT son marcas de sus dueños. Úsalo bajo tu propio riesgo.
 Este já é o firmware completo. Não precisa montar de novo.|This is already the full firmware. No need to build it again.|Este ya es el firmware completo. No hace falta armarlo de nuevo.

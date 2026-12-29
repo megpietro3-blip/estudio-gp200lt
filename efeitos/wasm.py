@@ -3,11 +3,13 @@ import subprocess,shutil,tempfile,sys
 from pathlib import Path
 import ziglang
 AQ=Path(__file__).resolve().parent; KIT=Path(sys.argv[1]); zig=Path(ziglang.__file__).parent/'zig.exe'
-for q,h in (('eco',1048576),('sala',425984),('livre',1048576),('pedal',4096),('grave',4096)):
+for q,h in (('eco',1048576),('sala',425984),('livre',1048576),('pedal',4096),('grave',4096),('noite',524288)):
     with tempfile.TemporaryDirectory() as t:
         t=Path(t); s=(KIT/'include/fx.h').read_text(); a='*(volatile const unsigned short *)0x2025f492u'; assert a in s
         (t/'fx.h').write_text(s.replace(a,'sx_bpm').replace('#define FX_RATE','extern unsigned short sx_bpm;\n#define FX_RATE')); [shutil.copy(AQ/n,t) for n in ('comum.h','sobre.h')]
-        (t/'m.c').write_text((AQ/q/'effect.c').read_text(encoding='utf8')+'''
+        fonte=(AQ/q/'effect.c').read_text(encoding='utf8')
+        if q=='noite': (t/'fonte.h').write_text(fonte,encoding='utf8'); [shutil.copy(AQ/'vfx'/n,t) for n in ('vfx_effect.h','vfx_math.h')]; fonte='#define VFX_FONTE "fonte.h"\n#define VFX_MEMORIA %du\n#define VFX_TABELA\n'%h+(AQ/'vfx/ponte.c').read_text(encoding='utf8')
+        (t/'m.c').write_text(fonte+'''
 unsigned short sx_bpm=120; static float H[%d]; static State S; static float B[128], P[16]; static unsigned char ON=1; void *owner_history(void){ return H; }
 %s
 __attribute__((export_name("buf"))) float *buf(void){ return B; } __attribute__((export_name("par"))) float *par(void){ return P; } __attribute__((export_name("tab"))) void *tb(void){ return (char*)&%s+16; }

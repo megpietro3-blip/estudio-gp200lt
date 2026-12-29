@@ -194,6 +194,7 @@ Serra Sueca|m|#30363b|#ff8a3c|cromo|dente|larga
 Metal Cavado|m|#2b2d33|#ff4b3a|cromo|raio|larga
 Ouro Velho|l|#c79a3c|#2f1d0c|liso:#3a2412|sol|serif
 Oitavador|c|#7a5232|#fbeed6|padrao|nada|reta
+Breu|l|#17131f|#c9b3ff|cromo|ecos|serif
 Pelucia|g|#b9bcbf|#b3261e|cromo|nada|mao
 Faisca|m|#e8d9b4|#7a2a1a|galinha|raio|serif
 Fuzz Oitavado|l|#5a2f8f|#ffd23a|cromo|aneis|mao
@@ -209,6 +210,7 @@ Pelucia|Plush|Peluche
 Faisca|Spark|Chispa
 Fuzz Oitavado|Octave Fuzz|Fuzz Octavado
 Oitavador|Octaver|Octavador
+Breu|Dark Echo|Eco Oscuro
 Coro Dimensao|Dim Chorus|Coro Dimension
 Caixa Giratoria|Rotary Cabinet|Caja Giratoria`.split(/\r?\n/)){ const [p,...o]=l.split('|'); for(const n of o) PD[n]=PD[p]; }
 /** Ficha do pedal: a tabela, ou uma inventada do nome (efeitos proprios). */

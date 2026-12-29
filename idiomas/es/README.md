@@ -12,8 +12,8 @@ Editores no oficiales para las pedaleras GP-200 y GP-200LT, en Windows y Mac. Ed
 
 | Tu pedalera | Windows | Mac |
 |---|---|---|
-| **GP-200** (común) | `GP-200-Windows-2.14.exe` | `GP-200-Mac-2.14.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.14.exe` | `GP-200LT-Mac-2.14.zip` |
+| **GP-200** (común) | `GP-200-Windows-2.15.exe` | `GP-200-Mac-2.15.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.15.exe` | `GP-200LT-Mac-2.15.zip` |
 
 Los cuatro están en **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/latest)**.
 
@@ -29,7 +29,7 @@ Cada programa solo funciona con su propia pedalera y rechaza la otra. Ninguno si
 - **Efectos propios**: pide un delay, un reverb, un compresor o lo que imagines. La IA crea un efecto nuevo, lo escuchas en la computadora y lo pones en la pedalera. [Cómo usarlos](#efectos-propios).
 - **Equipos en 3D**: cada pedal, ampli y caja aparece como un equipo real, con animación al cambiar. Los knobs del dibujo también giran. En una computadora lenta, apágalo con el botón **?**.
 - **Colores a tu gusto**: morado, azul marino, negro, blanco, vino, rosa, dorado, el original o cualquier color que elijas. [Cómo cambiarlos](#colores).
-- **Pedales nuevos**: nueve pedales nuestros guardados en el programa, con octavador. Instalas solo los que quieras. [Cómo usarlos](#pedales-nuevos).
+- **Pedales nuevos**: diez pedales nuestros guardados en el programa, con octavador y un delay analógico oscuro. Instalas solo los que quieras. [Cómo usarlos](#pedales-nuevos).
 - **Looper**: un panel para grabar, sobregrabar y tocar el looper de la pedalera. [Cómo usarlo](#looper).
 - **Copiar el sonido de una canción**: eliges una parte, y arma un preset parecido y ajusta el ecualizador mientras te escucha tocar.
 - **Volumen igual**: mide cada preset mientras tocas y deja todos al mismo volumen.
@@ -70,11 +70,11 @@ El de la **GP-200 común** está hecho sobre el [Custom 0.8.4 R1 de Goaltoday](h
 
 El de la **GP-200LT** tiene lugar para 8 efectos propios, hasta 8 escenas, la cadena A/B, 32 slots NAM con seis knobs calibrados con la captura, 12 SnapTones de AMP y 5 de DST, cualquier efecto en cualquier bloque, cambio de preset con el pulsador, y las luces de los pulsadores apagadas hasta que elijas un color.
 
-**¿Ya tienes nuestro firmware?** El actual es el **2.11**. Si el tuyo es anterior, crea e instala el 2.11 para tener hasta 8 escenas, la luz de los pulsadores, el afinador nuevo y la pantalla de escenario.
+**¿Ya tienes nuestro firmware?** El actual es el **2.12**. Si el tuyo es anterior, crea e instala el 2.12 para tener un SnapTone mucho más ligero y el medidor de volumen, además de hasta 8 escenas, la luz de los pulsadores, el afinador nuevo y la pantalla de escenario, que llegaron con el 2.11.
 
 ### Luz de los pulsadores, afinador y pantalla de escenario
 
-Necesitan el firmware 2.11, en las dos pedaleras.
+Necesitan el firmware 2.11 o más nuevo, en las dos pedaleras.
 
 ![Afinador y pantalla de escenario](docs/prints/afinador-e-palco.png)
 
@@ -116,7 +116,7 @@ Una escena es un sonido diferente dentro del mismo preset. Al cambiar de escena,
 
 | Pedalera | Escenas por preset | Necesita |
 |---|---|---|
-| **GP-200LT** | hasta 8 | nuestro firmware 2.11 (4 escenas del 2.2 al 2.10) |
+| **GP-200LT** | hasta 8 | nuestro firmware 2.11 o más nuevo (4 escenas del 2.2 al 2.10) |
 | **GP-200** (común) | hasta 8 | nuestro firmware, o el Custom 0.8.4 de Goaltoday (4 en el 0.8.2) |
 
 Es bueno saber:
@@ -159,6 +159,7 @@ Están en la ventana **Efectos**, en la pestaña **Pedales nuevos**. Los pedales
 
 - **Distorsión, overdrive y fuzz:** Sierra Sueca, Metal Hueco, Oro Viejo, Peluche, Chispa y Fuzz Octavado.
 - **Octavador:** una y dos octavas por debajo de la guitarra. El modo 0 acepta acordes.
+- **Eco Oscuro:** delay analógico oscuro. Las repeticiones pierden brillo y quedan detrás de lo que tocas. Con Tail en 1, terminan de sonar después de apagar el pedal.
 - **Modulación:** Coro Dimensión y Caja Giratoria.
 
 Haz clic en **Escuchar y ajustar** para probarlos antes en la computadora. Necesitan el mismo firmware que los efectos propios.

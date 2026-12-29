@@ -12,8 +12,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | `GP-200-Windows-2.14.exe` | `GP-200-Mac-2.14.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.14.exe` | `GP-200LT-Mac-2.14.zip` |
+| **GP-200** (regular) | `GP-200-Windows-2.15.exe` | `GP-200-Mac-2.15.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.15.exe` | `GP-200LT-Mac-2.15.zip` |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -29,7 +29,7 @@ Each app works only with its own pedal and refuses the other one. None of them w
 - **Your own effects**: ask for a delay, a reverb, a compressor or anything you can think of. The AI creates a new effect, you listen on the computer and put it on the pedal. [How to use](#your-own-effects).
 - **Gear in 3D**: every pedal, amp and cabinet looks like real gear, with an animation when you switch. The knobs in the drawing turn too. On a slow computer, turn it off with the **?** button.
 - **Colors your way**: purple, navy blue, black, white, wine, pink, gold, the original look or any color you pick. [How to use](#colors).
-- **New pedals**: nine pedals of ours stored in the app, including an octaver. You install only the ones you want. [How to use](#new-pedals).
+- **New pedals**: ten pedals of ours stored in the app, including an octaver and a dark analog delay. You install only the ones you want. [How to use](#new-pedals).
 - **Looper**: a panel to record, overdub and play the pedal's looper. [How to use](#looper).
 - **Copy the sound of a song**: choose a section, and the app builds a similar preset and adjusts the equalizer while listening to you play.
 - **Equal volume**: measures each preset while you play and makes them all equally loud.
@@ -70,11 +70,11 @@ The **regular GP-200** firmware is built on [Goaltoday's Custom 0.8.4 R1](https:
 
 The **GP-200LT** firmware has room for 8 custom effects, up to 8 scenes, the A/B chain, 32 NAM slots with six knobs calibrated from the capture, 12 AMP SnapTones and 5 DST ones, any effect in any block, preset change by footswitch, and footswitch lights off until you choose a color.
 
-**Already have our firmware?** The current one is **2.11**. If yours is older, build and install 2.11 to get up to 8 scenes, the footswitch lights, the new tuner and the stage screen.
+**Already have our firmware?** The current one is **2.12**. If yours is older, build and install 2.12 to get a much lighter SnapTone and the level meter, plus up to 8 scenes, the footswitch lights, the new tuner and the stage screen, which came with 2.11.
 
 ### Footswitch lights, tuner and stage screen
 
-They need firmware 2.11, on both pedals.
+They need firmware 2.11 or newer, on both pedals.
 
 ![Tuner and stage screen](docs/prints/afinador-e-palco.png)
 
@@ -116,7 +116,7 @@ A scene is a different sound inside the same preset. When you change scenes, the
 
 | Pedal | Scenes per preset | Needs |
 |---|---|---|
-| **GP-200LT** | up to 8 | our firmware 2.11 (4 scenes from 2.2 to 2.10) |
+| **GP-200LT** | up to 8 | our firmware 2.11 or newer (4 scenes from 2.2 to 2.10) |
 | **GP-200** (regular) | up to 8 | our firmware, or Goaltoday's Custom 0.8.4 (4 on 0.8.2) |
 
 Good to know:
@@ -159,6 +159,7 @@ They are in the **Effects** window, on the **New pedals** tab. The factory pedal
 
 - **Distortion, overdrive and fuzz:** Swedish Saw, Scooped Metal, Old Gold, Plush, Spark and Octave Fuzz.
 - **Octaver:** one and two octaves below the guitar. Mode 0 accepts chords.
+- **Dark Echo:** dark analog delay. The repeats lose brightness and stay behind what you play. With Tail at 1, they ring out after you turn the pedal off.
 - **Modulation:** Dim Chorus and Rotary Cabinet.
 
 Click **Listen and adjust** to try them on the computer first. They need the same firmware as the custom effects.

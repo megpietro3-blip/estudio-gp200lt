@@ -27,8 +27,9 @@ def aplica(img):
     d = bytearray(img); assert hashlib.sha256(img).hexdigest().startswith(BASE), 'nao e a imagem 2.8'
     def troca(va, novo, velho): o = v2f(va); assert len(novo) == len(velho) and d[o:o + len(velho)] == velho, (hex(va), d[o:o + len(velho)].hex()); d[o:o + len(novo)] = novo
     c, sy, bss = compila(); o = v2f(CODE); d[o:o + FIM - CODE] = c + bytes(FIM - CODE - len(c))
-    troca(0x800D1DC4, bytes.fromhex('c0f20271'), bytes.fromhex('c0f20231'))         # aviso aos programas: bit 26 das capacidades (HELLO)
+    troca(0x800D1DC4, bytes.fromhex('c0f60271'), bytes.fromhex('c0f20231'))         # aviso aos programas: bits 26 (luzes e palco) e 27 (medidor) das capacidades (HELLO)
     troca(0x80033A34, struct.pack('<I', sy['pn_usb'] | 1), bytes(4))                 # mensagem 0x1003, vaga na tabela
+    troca(0x113D0, mov(sy['pn_nivel'] | 1) + bytes.fromhex('6047'), bytes.fromhex('2de9f047334d8046d700')[:10])      # medidor (bx ip)
     troca(0x28A0, mov(sy['pn_grava'] | 1), mov(0x80022E85))
     troca(0x80021206, bl(0x80021206, sy['pn_afina']), bl(0x80021206, 0x80027ED8))
     troca(0x28AA, mov(sy['pn_le'] | 1), mov(0x80022C6D))

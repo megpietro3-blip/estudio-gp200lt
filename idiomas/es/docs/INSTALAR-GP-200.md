@@ -28,11 +28,11 @@ Puedes elegir el color de la luz de cada pulsador (o dejarlo sin luz), el afinad
 
 ## 2. Crea el firmware
 
-En Estudio GP-200: haz clic en **Firmware**, luego en **Crear el firmware 2.11**, y elige el `.bin` oficial. La pedalera no necesita estar conectada.
+En Estudio GP-200: haz clic en **Firmware**, luego en **Crear el firmware 2.12**, y elige el `.bin` oficial. La pedalera no necesita estar conectada.
 
 O con la página `GP200-firmware-gain-volume.html`, que está en [Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases): ábrela en Chrome, Edge o Brave, suelta el `.bin` oficial, espera el **Listo** y descarga.
 
-El archivo se llama `INSTALAR_GP-200_firmware-2.11.bin`. Todo pasa en tu computadora, no se envía nada.
+El archivo se llama `INSTALAR_GP-200_firmware-2.12.bin`. Todo pasa en tu computadora, no se envía nada.
 
 ¿Quieres tu propia imagen en la pantalla al encender? Antes de crear, haz clic en **Poner mi imagen** en la ventana **Firmware** (o en **Elegir la imagen** en la página). El archivo sale con `-mi-imagen` en el nombre.
 
@@ -40,7 +40,7 @@ El archivo se llama `INSTALAR_GP-200_firmware-2.11.bin`. Todo pasa en tu computa
 
 1. Cierra Estudio GP-200.
 2. Abre el programa de Valeton con la pedalera conectada por USB.
-3. Ve a **Firmware Update** y elige `INSTALAR_GP-200_firmware-2.11.bin`.
+3. Ve a **Firmware Update** y elige `INSTALAR_GP-200_firmware-2.12.bin`.
 4. Espera a que termine. **No apagues la pedalera ni desconectes el cable.**
 5. Cuando se reinicie, empieza con el **volumen bajo** y sin audífonos.
 

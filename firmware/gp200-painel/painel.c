@@ -30,6 +30,10 @@ typedef struct { u32 magia; u8 livre[8]; u32 soma; } Ajuste; static Ajuste aj; s
 #define PC_F54 0x8026B35Cu
 #define PC_F30 0x80256848u
 #include "../palco.h"
+
+#define MD_R5 0x20261EA8
+#define MD_ROTINA 0x113D0
+#include "../medidor.h"
 static u32 soma(const Ajuste *a) { const u8 *p = (const u8 *)a; u32 h = 0x811C9DC5u; for (u32 i = 0; i < 12; i++) h = (h ^ p[i]) * 0x1000193u; return h; }
 __attribute__((used)) u32 pn_le(u32 id, void *b, u32 n) {
     u32 r = LE(id, b, n); if (id) return r;
@@ -41,13 +45,13 @@ __attribute__((used)) u32 pn_grava(u32 id, const void *b, u32 n) {
     if (!id && sujo2) { sujo2 = 0; aj.magia = 0x324C4E50u; aj.soma = soma(&aj); if (GRAVA(REG, &aj, sizeof aj) != sizeof aj) sujo2 = 1; }
     return GRAVA(id, b, n);
 }
-/* mensagem 0x1003 versao 5: [5, operacao, numero, 0, cor x8, 0 x4]; 0 = ler, 1 = trocar as cores, 2 = ligar (1) ou desligar (0) a tela de palco, no 13o byte */
+/* mensagem 0x1003 versao 5: [5, operacao, numero, 0, cor x8, 0 x4]; 0 = ler, 1 = trocar as cores, 2 = ligar (1) ou desligar (0) a tela de palco, no 13o byte; 3 = pico do som desde a ultima pergunta (entrada, saida E, saida D, em float, nos 12 ultimos bytes) */
 __attribute__((used)) void pn_usb(const u8 *p, u32 resta, u32 cmd) {
     u32 st = 0; if (resta < 20 || (p[2] | p[3] << 8) != 16 || p[4] != 5 || cmd != 0x11) return;
     if (p[5] == 1) {
         for (u32 i = 0; i < 8; i++) if (p[8 + i] > 8) st = 5;
         if (!st) { u32 k = TRAVA(), g = PAG; for (u32 i = 0; i < 8; i++) COR[i] = PREVIA[i] = p[8 + i]; if (g) *(volatile u8 *)(g + 0x17) = 1; sujo = 1; *(volatile u8 *)(ST + 0xB00) = 1; SOLTA(k); }
-    } else if (p[5] == 2) { if (p[16] > 1) st = 5; else { aj.livre[0] = p[16]; sujo2 = 1; *(volatile u8 *)(ST + 0xB00) = 1; } } else if (p[5]) st = 5;
-    u8 *o = (u8 *)resp; o[0] = 3; o[1] = 0x10; o[2] = 16; o[3] = 0; o[4] = 5; o[5] = p[5]; o[6] = p[6]; o[7] = st; for (u32 i = 0; i < 8; i++) o[8 + i] = COR[i]; resp[4] = PC_LIGADO;
+    } else if (p[5] == 2) { if (p[16] > 1) st = 5; else { aj.livre[0] = p[16]; sujo2 = 1; *(volatile u8 *)(ST + 0xB00) = 1; } } else if (p[5] && p[5] != 3) st = 5;
+    u8 *o = (u8 *)resp; o[0] = 3; o[1] = 0x10; o[2] = 16; o[3] = 0; o[4] = 5; o[5] = p[5]; o[6] = p[6]; o[7] = st; for (u32 i = 0; i < 8; i++) o[8 + i] = COR[i]; resp[4] = PC_LIGADO; if (p[5] == 3) md_responde(resp + 2);
     MANDA(resp, 20, 0x12);
 }
