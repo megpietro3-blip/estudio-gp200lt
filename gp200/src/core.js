@@ -206,6 +206,8 @@ class Pedal{
     finally{ this.busy=''; this.emit('state'); } }
   load(){ return this.job('load',()=>this._load()); }
   /* A leitura de um preset gravado traduz os numeros de parametro de EXP/Quick pelos modelos do preset ABERTO: so e fiel com o proprio preset aberto. */
+  /** O slot pc vai ser substituido: guarda como estava (desfazer) e avisa a tela, que guarda uma copia no computador. */
+  _antes(pc,data){ this.undo[pc]=data; this.emit('antes',{pc,data}); }
   async _origOf(pc){ if(!(this.orig&&this.orig.pc===pc)){ await this._go(pc); this.orig={pc,data:await this._stored(pc)}; } return this.orig.data; }
   /** Abre o slot e espera a pedaleira confirmar, lendo o que esta tocando. */
   async _go(pc){ const s=this.sel; this.sel=true; try{ this._recs([{type:T_CMD,value:Uint8Array.from([0,0,pc&255,pc>>8])}]); for(let n=0;;n++){ await this.sleep(this.o.selMs===undefined?120:this.o.selMs); const a=await this._active(); if(a.pc===pc){ this.live=false; return a; } if(n>=12) throw new PedalError('sel','a pedaleira não abriu o slot '+U.pcToSlotName(pc)); } }finally{ this.sel=s; } }
@@ -342,7 +344,7 @@ class Pedal{
   // ----- gravar
   /** Grava o som que esta tocando no slot aberto (com as Scenes dele) e confere. */
   async _store(){ const p=this.p, pc=p.pc; this.busy='gravando'; this.own=true; this.emit('state');
-    try{ const now=await this._active(); if(now.pc!==pc) throw new PedalError('sel','a pedaleira mudou de preset; nada foi gravado'); this.undo[pc]=await this._stored(pc); const want=now.raw, v=new Uint8Array(20); v[0]=pc; putTxt(v,4,16,p.name||now.name||'Preset');
+    try{ const now=await this._active(); if(now.pc!==pc) throw new PedalError('sel','a pedaleira mudou de preset; nada foi gravado'); this._antes(pc,await this._stored(pc)); const want=now.raw, v=new Uint8Array(20); v[0]=pc; putTxt(v,4,16,p.name||now.name||'Preset');
       this._recs([{type:0x2003,value:v}]); let df=null, st; for(let n=0;n<8;n++){ await this.sleep(this.o.selMs===undefined?150:this.o.selMs); st=await this._stored(pc); df=differ(want,st,now); if(!df.length) break; }
       if(df.length&&(df.some(x=>x!=='valor')||!((await this._scenes())||{}).bank)) throw new PedalError('verify','a pedaleira gravou algo diferente do que está tocando ('+[...new Set(df)].join(', ')+'). Confira o preset');
       this.orig={pc,data:st}; this._adopt(now); this.dirty=false; this.emit('change'); return {ok:true,bad:[],now}; }
@@ -356,7 +358,7 @@ class Pedal{
     if(want.fx.mode&0x80&&!this.abOk) throw new PedalError('fw','este preset usa a cadeia A/B, que não existe neste firmware. Nada foi gravado');
     if(this.has('admit')){ const s=await this._admit(want.blocks.map(b=>b.id)); if(s) throw new PedalError('adm','a pedaleira avisou que este preset não cabe na memória dela (código '+s+'). Nada foi gravado'); }
     this.busy='gravando'; this.own=true; this.sel=true; this.emit('state');
-    try{ this.undo[pc]=await this._origOf(pc);
+    try{ this._antes(pc,await this._origOf(pc));
       gone(); this.live=false; await this._go(pc===0?1:0); const RS=U.parseRecords(d); RS.splice(1,0,{type:1,value:Uint8Array.from([pc,0,pc,0])}); const fr=U.encodeRecords(0x12,RS); for(let i=0;i<fr.length;i++){ gone(); if(i) await this.sleep(this.o.fragMs===undefined?25:this.o.fragMs); this._send(fr[i]); this.emit('prog',(i+1)/fr.length); }
       await this.sleep(this.o.selMs===undefined?300:this.o.selMs); gone(); await this._go(pc); let df, st; for(let n=0;n<5;n++){ if(n) await this.sleep(150); st=await this._stored(pc); df=differ(d,st,null); if(!df.length) break; }
       if(df.length) throw new PedalError('verify','a pedaleira gravou algo diferente do enviado ('+[...new Set(df)].join(', ')+')');

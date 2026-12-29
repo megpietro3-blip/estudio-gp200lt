@@ -85,3 +85,4 @@ header .hb button{padding:0 8px}header .hb button#d-play,header .hb button#b-cor
 .claro .bk .nat{text-shadow:none}.claro #ov{background:#0006}.claro #panel,.claro #list{box-shadow:0 3px 14px #0002}.claro ::-webkit-scrollbar-track{background:#0001}
 /* os 11 blocos cabem na largura da cadeia, sem passar por baixo da lista */
 .lane,.split{min-width:0}.bk .ic .des.d3{max-width:calc(100% + 26px);object-fit:contain}
+#ant{background:var(--n19);padding:6px}#ant option{background:none;padding:6px 8px;border-radius:4px}#ant option:checked{background:linear-gradient(var(--a4),var(--a4));color:var(--sobre)}

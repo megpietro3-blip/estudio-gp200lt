@@ -1,0 +1,21 @@
+# A cada envio para o main, roda os testes que nao precisam de pedaleira. Nao publica nada.
+name: Testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Rodar os testes
+        shell: pwsh
+        run: |
+          node --version
+          node test/roda.js
+          if ($LASTEXITCODE) { throw 'testes com erro' }

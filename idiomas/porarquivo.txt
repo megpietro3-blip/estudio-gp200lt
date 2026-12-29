@@ -97,19 +97,20 @@ abertura.js|*da|for the|de la
 GP200LT-firmware-completo.html|*da|for the|de la
 GP200LT-para-quem-ja-tem-ANLX.html|*da|for the|de la
 pacote.js|*as|the|las
-gp200usb.js|port MIDI introuvable|MIDI port not found|puerto MIDI no encontrado
-gp200usb.js|aucune sortie choisie|no output chosen|ninguna salida elegida
-gp200usb.js|impossible d'ouvrir la sortie :|could not open the output:|no se pudo abrir la salida:
-gp200usb.js|la pedale n'a pas repondu|the pedal did not answer|la pedalera no respondió
-gp200usb.js|patch courant illisible|could not read the current preset|no se pudo leer el preset actual
-gp200usb.js|le patch lu n'est pas celui demande|the preset read is not the one requested|el preset leído no es el pedido
-gp200usb.js|aucune sortie ouverte|no output open|ninguna salida abierta
-gp200usb.js|pas d'entree MIDI : lecture impossible|no MIDI input: cannot read|sin entrada MIDI: no se puede leer
-gp200usb.js|un envoi est deja en cours|a transfer is already running|ya hay un envío en curso
-gp200usb.js|la pedale a ete debranchee|the pedal was unplugged|la pedalera fue desconectada
-gp200usb.js|numero de patch invalide|invalid preset number|número de preset inválido
-gp200usb.js|slot doit etre 1-|slot must be 1-|el slot debe ser 1-
-gp200usb.js|Taille invalide:|Invalid size:|Tamaño inválido:
+gp200usb.js|a porta MIDI da pedaleira não foi encontrada|MIDI port not found|puerto MIDI no encontrado
+gp200usb.js|nenhuma saída MIDI escolhida|no output chosen|ninguna salida elegida
+gp200usb.js|não foi possível abrir a porta MIDI:|could not open the output:|no se pudo abrir la salida:
+gp200usb.js|a pedaleira não respondeu|the pedal did not answer|la pedalera no respondió
+gp200usb.js|não consegui ler o preset atual|could not read the current preset|no se pudo leer el preset actual
+gp200usb.js|a pedaleira devolveu outro preset, não o que foi pedido|the preset read is not the one requested|el preset leído no es el pedido
+gp200usb.js|nenhuma saída MIDI aberta|no output open|ninguna salida abierta
+gp200usb.js|sem entrada MIDI: não dá para ler|no MIDI input: cannot read|sin entrada MIDI: no se puede leer
+gp200usb.js|já existe um envio em andamento|a transfer is already running|ya hay un envío en curso
+gp200usb.js|a pedaleira foi desligada do cabo|the pedal was unplugged|la pedalera fue desconectada
+gp200usb.js|número de preset inválido|invalid preset number|número de preset inválido
+gp200usb.js|, veio|, got|, llegó
+gp200usb.js|o slot deve ser de 1 a|slot must be 1-|el slot debe ser 1-
+gp200usb.js|tamanho inválido:|Invalid size:|Tamaño inválido:
 efeito.js|Volume|Volume|Volume
 cenas.js|liga|on|sí
 painel.js|Ligada|On|Activada
@@ -122,3 +123,11 @@ gp200usb.js|valores|values|valores
 guard.js|valor|value|valor
 somtela.js|*para|to|a
 t_timbre.js|Volume|Volume|Volume
+gp200usb.js|a letra deve ser de A a D, veio|the letter must be A to D, got|la letra debe ser de A a D, llegó
+gp200usb.js|um .prst tem 1224 bytes, veio|a .prst file has 1224 bytes, got|un .prst tiene 1224 bytes, llegó
+gp200usb.js|leitura incompleta ou de tamanho inesperado (|incomplete read or unexpected size (|lectura incompleta o de tamaño inesperado (
+gp200usb.js|: valor não finito|: value is not finite|: valor no finito
+roda.js|com erro|failed|con error
+roda.js|todos os|all|los
+roda.js|de|of|de
+roda.js|passaram|passed|pasaron

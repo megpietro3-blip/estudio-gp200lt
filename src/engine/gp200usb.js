@@ -38,10 +38,10 @@
   function slotToPc(slot, letter) {
     if (typeof letter === 'string') letter = letter.toUpperCase().charCodeAt(0) - 65;
     if (!(slot >= 1 && slot <= SLOT_MAX) || Math.floor(slot) !== slot) {
-      throw new UsbError('slot', 'slot doit etre 1-' + SLOT_MAX + ', recu ' + slot);
+      throw new UsbError('slot', 'o slot deve ser de 1 a ' + SLOT_MAX + ', veio ' + slot);
     }
     if (!(letter >= 0 && letter <= 3) || Math.floor(letter) !== letter) {
-      throw new UsbError('letter', 'letter doit etre 0-3 ou A-D, recu ' + letter);
+      throw new UsbError('letter', 'a letra deve ser de A a D, veio ' + letter);
     }
     return (slot - 1) * 4 + letter;
   }
@@ -72,7 +72,7 @@
 
   /** .prst (1224 octets) -> payload device (1184 octets). */
   function prstToDevicePayload(prst, destPc) {
-    if (prst.length !== PRST_SIZE) throw new UsbError('size', '.prst doit faire 1224 bytes, recu ' + prst.length);
+    if (prst.length !== PRST_SIZE) throw new UsbError('size', 'um .prst tem 1224 bytes, veio ' + prst.length);
     const header = buildDeviceHeader(destPc, prst);
     const body = Uint8Array.from(prst.subarray ? prst.subarray(PRST_HDR_OFFSET, PRST_DATA_END) : prst.slice(PRST_HDR_OFFSET, PRST_DATA_END));
     body[PRST_PC_OFFSET] = destPc;
@@ -188,7 +188,7 @@
       const outs = this.access.outputs, ins = this.access.inputs;
       this.closeInput();
       this.out = outs.get ? outs.get(outputId) : null;
-      if (!this.out) throw new UsbError('noport', 'port MIDI introuvable');
+      if (!this.out) throw new UsbError('noport', 'a porta MIDI da pedaleira não foi encontrada');
       // l'entree a le meme nom que la sortie (c'est elle qui porte l'ACK du handshake)
       let inp = null;
       const name = (this.out.name || '').toLowerCase();
@@ -204,9 +204,9 @@
     }
 
     async open() {
-      if (!this.out) throw new UsbError('noport', 'aucune sortie choisie');
+      if (!this.out) throw new UsbError('noport', 'nenhuma saída MIDI escolhida');
       try { if (this.out.open) await this.out.open(); }
-      catch (e) { throw new UsbError('busy', 'impossible d\'ouvrir la sortie : ' + (e && e.message || e)); }
+      catch (e) { throw new UsbError('busy', 'não foi possível abrir a porta MIDI: ' + (e && e.message || e)); }
       this.rx = [];
       if (this.inp) {
         try {
@@ -309,7 +309,7 @@
         const end = err => { if (fin) return; fin = true; if (this._col === col) this._col = null; if (err) reject(err); else resolve(got); };
         const col = m => { if (fin || !accept(m)) return false; got.push(m); if (done(got)) end(); return true; };
         this._col = col;
-        this.sleep(ms).then(() => { if (!fin) this.log('read_timeout', got.length, bytes[9]); end(new UsbError('timeout', "la pedale n'a pas repondu")); });
+        this.sleep(ms).then(() => { if (!fin) this.log('read_timeout', got.length, bytes[9]); end(new UsbError('timeout', "a pedaleira não respondeu")); });
         try { this._send(bytes); } catch (e) { end(e); }
       });
     }
@@ -318,7 +318,7 @@
       const parse = g => g.map(m => parseReadChunk(m, sub, third));
       const got = await this._ask(request, m => !!parseReadChunk(m, sub, third), g => assembleReadChunks(parse(g), size).have >= size, ms);
       const r = assembleReadChunks(parse(got), size);
-      if (!r.data) throw new UsbError('badread', 'lecture incomplete ou de taille inattendue (' + r.have + ' octets)');
+      if (!r.data) throw new UsbError('badread', 'leitura incompleta ou de tamanho inesperado (' + r.have + ' bytes)');
       return r.data;
     }
 
@@ -335,7 +335,7 @@
         d = await sys();
       }
       const pc = d[8] | (d[9] << 8);
-      if (d[9] !== 0 || pc > 255) throw new UsbError('badread', 'patch courant illisible');
+      if (d[9] !== 0 || pc > 255) throw new UsbError('badread', 'não consegui ler o preset atual');
       return pc;
     }
 
@@ -348,7 +348,7 @@
       return this._serial(async () => {
         this._readyToRead();
         const pc = (o.pc === undefined || o.pc === null) ? await this._readCurrentPc(ms) : o.pc;
-        if (!(pc >= 0 && pc <= 255)) throw new UsbError('badread', 'numero de patch invalide');
+        if (!(pc >= 0 && pc <= 255)) throw new UsbError('badread', 'número de preset inválido');
         const same = d => !!d && (d[6] | (d[7] << 8)) === pc;
         let data = null, via = 'edit';
         try { data = await this._readBlock(buildPatchRead(pc, true), 0x18, 0x09, READ_SIZE, ms); }
@@ -356,7 +356,7 @@
         if (!same(data)) {
           via = 'stored';
           data = await this._readBlock(buildPatchRead(pc, false), 0x18, 0x09, READ_SIZE, ms);
-          if (!same(data)) throw new UsbError('badread', "le patch lu n'est pas celui demande");
+          if (!same(data)) throw new UsbError('badread', "a pedaleira devolveu outro preset, não o que foi pedido");
         }
         this.log('read_ok', pc, via);
         return { pc, data, via };
@@ -366,11 +366,11 @@
     /** Lit le patch ENREGISTRE dans l'emplacement `pc` (0..255) : 1176 octets. Lecture seule, rien n'est selectionne ni modifie sur la pedale. */
     async readStoredPatch(pc, o) {
       o = o || {};
-      if (!(pc >= 0 && pc <= 255) || Math.floor(pc) !== pc) throw new UsbError('badread', 'numero de patch invalide');
+      if (!(pc >= 0 && pc <= 255) || Math.floor(pc) !== pc) throw new UsbError('badread', 'número de preset inválido');
       return this._serial(async () => {
         this._readyToRead();
         const data = await this._readBlock(buildPatchRead(pc, false), 0x18, 0x09, READ_SIZE, o.timeoutMs || 1500);
-        if ((data[6] | (data[7] << 8)) !== pc) throw new UsbError('badread', "le patch lu n'est pas celui demande");
+        if ((data[6] | (data[7] << 8)) !== pc) throw new UsbError('badread', "a pedaleira devolveu outro preset, não o que foi pedido");
         return data;
       });
     }
@@ -399,7 +399,7 @@
     /** Envia um registro de IR (0x100a envio, 0x100c renomear, 0x1008 apagar) pelo comando 0x12. */
     async irSend(record, o) {
       o = o || {};
-      if (this.busy) throw new UsbError('busy', 'um envio ja esta em curso');
+      if (this.busy) throw new UsbError('busy', 'já existe um envio em andamento');
       const frames = encodeRecords(0x12, [record]);
       this.busy = true;
       try {
@@ -421,9 +421,10 @@
     }
     async irUpload(slot, name, samples, o) {
       o = o || {};
-      await this.irSend(buildIrRecord(slot, name, samples), o);
+      const rec = buildIrRecord(slot, name, samples), a = this.blind ? null : await this.irSlot(slot, { timeoutMs: 1200 }).catch(() => null);
+      await this.irSend(rec, o);
       const nm = String(name).replace(/\s+$/, '');
-      return this._irConfirm(slot, s => s.state === 0 && s.name === nm, o);
+      return prova(await this._irConfirm(slot, s => s.state === 0 && s.name === nm, o), a, nm, new DataView(rec.value.buffer).getUint32(4, true));
     }
     async irRename(slot, name, o) {
       o = o || {};
@@ -468,10 +469,10 @@
      *  (ex. 0x1014 depois de uma gravacao) durante o envio e ate o.ackMs depois. { frames, ack | null } */
     async snapSend(record, o) {
       o = o || {};
-      if (this.busy) throw new UsbError('busy', 'um envio ja esta em curso');
+      if (this.busy) throw new UsbError('busy', 'já existe um envio em andamento');
       const frames = encodeRecords(0x12, [record]);
       return this._serial(async () => {
-        if (!this.out || this.out.state === 'disconnected') throw new UsbError('noport', 'aucune sortie ouverte');
+        if (!this.out || this.out.state === 'disconnected') throw new UsbError('noport', 'nenhuma saída MIDI aberta');
         this.busy = true;
         let ack = null; const asm = recAssembler();
         const col = (o.ack && this.inp) ? m => { const recs = asm(m); const r = recs && recs.find(o.ack); if (!r) return false; ack = r; return true; } : null;
@@ -504,9 +505,9 @@
     }
     /** Grava um blob (8192 bytes) no slot `id` : 0x1013 em 45 tramas, espera 0x1014, confere com 0x1012. */
     async snapUpload(id, name, blob, o) {
-      const nm = String(name).replace(/\s+$/, '');
-      const r = await this._snapOp(id, buildSnapRecord(id, name, blob), x => x.type === SNAP_T_ACK && x.value[0] === id, s => s.state === 0 && s.name === nm, o);
-      r.ackOk = r.ack ? snapAckOk(r.ack.value) : null;
+      const nm = String(name).replace(/\s+$/, ''), rec = buildSnapRecord(id, name, blob), a = this.blind ? null : await this.snapSlot(id, { timeoutMs: 1200 }).catch(() => null);
+      const r = await this._snapOp(id, rec, x => x.type === SNAP_T_ACK && x.value[0] === id, s => s.state === 0 && s.name === nm, o);
+      r.ackOk = r.ack ? snapAckOk(r.ack.value) : null; prova(r, a, nm, -1); if (r.confirmed && r.ackOk) r.prova = true;
       return r;
     }
     async snapRename(id, name, o) {
@@ -534,7 +535,7 @@
         this._readyToRead(); const out = [];
         for (let i = 0; i < NAM_SLOTS; i++) {
           try { out[i] = await this._namSlotRaw(i, o.timeoutMs || 1200); }
-          catch (e) { if (i === 0) throw new UsbError('nonam', 'este firmware nao responde a NAM ao vivo'); out[i] = { index: i, error: (e && e.code) || 'erro' }; }
+          catch (e) { if (i === 0) throw new UsbError('nonam', 'este firmware não responde a NAM ao vivo'); out[i] = { index: i, error: (e && e.code) || 'erro' }; }
           if (o.onProgress) o.onProgress(i + 1, NAM_SLOTS);
           await this.sleep(20);
         }
@@ -543,8 +544,8 @@
     }
     async _namOp(slot, record, ackFn, ok, o) {
       o = o || {};
-      if (this.blind) throw new UsbError('noread', 'sem entrada MIDI : nao da para conferir a gravacao');
-      try { await this.namSlot(slot, { timeoutMs: 1500 }); } catch (e) { throw new UsbError('nonam', 'este firmware nao responde a NAM ao vivo ; nada foi enviado'); }
+      if (this.blind) throw new UsbError('noread', 'sem entrada MIDI: não dá para conferir a gravação');
+      try { await this.namSlot(slot, { timeoutMs: 1500 }); } catch (e) { throw new UsbError('nonam', 'este firmware não responde a NAM ao vivo; nada foi enviado'); }
       const s = await this.snapSend(record, Object.assign({}, o, { ack: ackFn }));
       if (o.onPhase) o.onPhase('confirm');
       const t0 = Date.now(); let last = null, confirmed = false;
@@ -573,8 +574,8 @@
       try { return await fn(); } finally { this._reading = false; release(); }
     }
     _readyToRead() {
-      if (!this.out || this.out.state === 'disconnected') throw new UsbError('noport', 'aucune sortie ouverte');
-      if (!this.inp) throw new UsbError('noread', "pas d'entree MIDI : lecture impossible");
+      if (!this.out || this.out.state === 'disconnected') throw new UsbError('noport', 'nenhuma saída MIDI aberta');
+      if (!this.inp) throw new UsbError('noread', "sem entrada MIDI: não dá para ler");
     }
 
     async close() {
@@ -586,7 +587,7 @@
     get blind() { return !this.inp; }
 
     _send(bytes) {
-      if (!this.out || this.out.state === 'disconnected') throw new UsbError('gone', 'la pedale a ete debranchee');
+      if (!this.out || this.out.state === 'disconnected') throw new UsbError('gone', 'a pedaleira foi desligada do cabo');
       if (!this.guard) throw new UsbError('guard', 'envio sem porteiro');      // Estudio LT: nada sai sem passar por guard.js
       this.guard.check(bytes);
       this.out.send(Array.from(bytes));
@@ -599,7 +600,7 @@
      */
     async writePreset(slot, letter, prst, o) {
       o = o || {};
-      if (this.busy) throw new UsbError('busy', 'un envoi est deja en cours');
+      if (this.busy) throw new UsbError('busy', 'já existe um envio em andamento');
       const destPc = slotToPc(slot, letter);
       const chunks = buildSysexChunks(prst, destPc);   // valide aussi la taille
       const total = chunks.length;
@@ -724,7 +725,7 @@
     for (const b of b812) b8.push((b >> 4) & 0x0F, b & 0x0F);
     const msg = [0xF0, 0x21, 0x25, 0x7E, 0x47, 0x50, 0x2D, 0x32, 0x12, 0x18]
       .concat(PARAM_UPDATE_HEADER, [moduleIdx & 0xFF, 0x00, paramIdx & 0xFF], typeMeta, b8, nibbleEncodeFloat(value), [0xF7]);
-    if (msg.length !== 62) throw new Error('Taille invalide: ' + msg.length);
+    if (msg.length !== 62) throw new Error('tamanho inválido: ' + msg.length);
     return Uint8Array.from(msg);
   }
 
@@ -870,7 +871,7 @@
   //      F0 "!%~GP-2" cmd totLo totHi offLo offHi <payload em nibbles, alto primeiro> F7, payload = [tipo u16][tam u16][valor]..., 183 bytes por trama
   function encodeRecords(cmd, records) {
     let n = 0; for (const r of records) n += 4 + r.value.length;
-    if (n < 1 || n > 16383) throw new UsbError('size', 'mensagem de tamanho invalido');
+    if (n < 1 || n > 16383) throw new UsbError('size', 'mensagem de tamanho inválido');
     const p = new Uint8Array(n); let at = 0;
     for (const r of records) { p[at] = r.type & 255; p[at + 1] = r.type >> 8; p[at + 2] = r.value.length & 255; p[at + 3] = r.value.length >> 8; p.set(r.value, at + 4); at += 4 + r.value.length; }
     const frames = [];
@@ -909,6 +910,13 @@
       parts = []; exp = 0;
       return parseRecords(all);
     };
+  }
+  /** O nome igual so prova a gravacao quando antes era outro. Regravar com o mesmo nome precisa de outra prova: a soma do IR ou a resposta da pedaleira.
+   *  a = o slot antes do envio. r.prova: true = gravou com certeza ; false = o nome bate, mas ja batia antes. */
+  function prova(r, a, nm, sum) {
+    const n = r.slot && r.slot.checksum;
+    r.prova = !!(r.confirmed && a && (a.state !== 0 || a.name !== nm || (n && sum >= 0 && (n === sum || n !== a.checksum))));
+    return r;
   }
   // ---- IRs do usuario : 20 slots, 1024 amostras int32 (PCM24 com sinal estendido) a 44,1 kHz
   const IR_SLOTS = 20, IR_LEN = 1024;
@@ -954,7 +962,7 @@
   }
   function snapCoeffs(arr, n, what) {
     if (!arr || arr.length !== n) throw new UsbError('blob', what + ': precisa de ' + n + ' valores');
-    for (const v of arr) if (!Number.isFinite(v)) throw new UsbError('blob', what + ': valor nao finito');
+    for (const v of arr) if (!Number.isFinite(v)) throw new UsbError('blob', what + ': valor não finito');
   }
   /** Blob de 8192 bytes (mesmo layout de snaptone_format.build_blob) : FIR A no offset 0, FIR B logo depois. */
   function buildSnapBlob(o) {
@@ -965,7 +973,7 @@
     if (firA.length < 1 || firA.length > SNAP_MAX_TAPS) throw new UsbError('blob', 'FIR A precisa de 1..1024 taps');
     if (firB.length < 1 || firB.length > SNAP_MAX_TAPS) throw new UsbError('blob', 'FIR B precisa de 1..1024 taps');
     if (firA.length + firB.length > SNAP_MAX_FLOATS) throw new UsbError('blob', 'FIR A + FIR B > 2014 taps (limite de 8 KB)');
-    for (const v of firA.concat(firB)) if (!Number.isFinite(v)) throw new UsbError('blob', 'tap de FIR nao finito');
+    for (const v of firA.concat(firB)) if (!Number.isFinite(v)) throw new UsbError('blob', 'tap de FIR não finito');
     const b = new Uint8Array(SNAP_BLOB), dv = new DataView(b.buffer);
     pre.forEach((c, i) => dv.setFloat64(0x18 + 8 * i, c, true));
     post.forEach((c, i) => dv.setFloat64(0x40 + 8 * i, c, true));
@@ -998,7 +1006,7 @@
     for (const v of r.pre.concat(r.post, r.nl)) if (!Number.isFinite(v)) { r.errors.push('coeficiente nao finito (NaN/Inf)'); break; }
     if (!r.errors.length) {
       const taps = (off, n) => { for (let i = 0; i < n; i++) if (!Number.isFinite(dv.getFloat32(SNAP_DATA_OFF + 4 * (off + i), true))) return false; return true; };
-      if (!taps(r.offA, r.lenA) || !taps(r.offB, r.lenB)) r.errors.push('tap de FIR nao finito');
+      if (!taps(r.offA, r.lenA) || !taps(r.offB, r.lenB)) r.errors.push('tap de FIR não finito');
       const stable = c => Math.abs(c[4]) < 1 && Math.abs(c[3]) < 1 + c[4];
       if (!stable(r.pre)) r.errors.push('biquad pre instavel');
       if (!stable(r.post)) r.errors.push('biquad pos instavel');
@@ -1040,7 +1048,7 @@
   function namCheckSlot(s) { if (!(s >= 0 && s < NAM_SLOTS) || Math.floor(s) !== s) throw new UsbError('slot', 'slot NAM deve ser 0-31'); return NAM_ID0 + s; }
   function namLabel(name) {
     const s = String(name || '').replace(/\s+$/, '');
-    if (!/^[A-Za-z0-9 _-]{1,15}$/.test(s) || !s.trim()) throw new UsbError('name', 'nome do NAM: 1 a 15 letras, numeros, espaco, - ou _');
+    if (!/^[A-Za-z0-9 _-]{1,15}$/.test(s) || !s.trim()) throw new UsbError('name', 'nome do NAM: 1 a 15 letras, números, espaço, - ou _');
     const b = new Uint8Array(16); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b;
   }
   /** Registro 0x1013 de um NAM ; rec = saida de REXXELNamModels.create(slot, modelo, nome). */
@@ -1048,7 +1056,7 @@
     const id = namCheckSlot(slot), lb = namLabel(name);
     if (!rec || rec.length !== NAM_REC) throw new UsbError('blob', 'registro NAM deve ter 7552 bytes');
     const d = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
-    if (d.getUint32(0, true) !== 0x314D414E || d.getUint32(12, true) !== 0x41324C31 || d.getUint32(4, true) !== slot) throw new UsbError('blob', 'registro NAM1 invalido ou de outro slot');
+    if (d.getUint32(0, true) !== 0x314D414E || d.getUint32(12, true) !== 0x41324C31 || d.getUint32(4, true) !== slot) throw new UsbError('blob', 'registro NAM1 inválido ou de outro slot');
     const v = new Uint8Array(24 + NAM_BLOB), dv = new DataView(v.buffer);
     v.set(lb, 8); v.set(rec, 24); dv.setUint16(0, id, true);
     if (extra) extra(v.subarray(24));                      // Estudio LT: bloco de calibracao dos knobs, antes da soma

@@ -12,6 +12,12 @@ jobs:
       # sem isto o Windows troca os finais de linha e o abridor do Mac deixa de funcionar
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
+      # com erro em qualquer teste, nada e montado nem publicado
+      - name: Testar antes de publicar
+        shell: pwsh
+        run: |
+          node test/roda.js
+          if ($LASTEXITCODE) { throw 'testes com erro: nada foi publicado' }
       - name: Montar os 4 programas
         shell: powershell
         run: |
@@ -31,6 +37,11 @@ jobs:
           Copy-Item firmware/GP200-firmware-ganho-volume.html saida/
           if ((Get-ChildItem saida -File | Where-Object Length -gt 100kb).Count -ne 6) { throw 'faltou arquivo' }
           Get-FileHash saida/* | Format-Table Hash, Path -Wrap
+      - name: Testar o abridor do Mac
+        shell: bash
+        run: |
+          sh test/t_mac_up.sh "$(mktemp -d)" lt
+          sh test/t_mac_up.sh "$(mktemp -d)" gp200
       - name: Criar o post
         shell: pwsh
         env:

@@ -21,6 +21,9 @@ mac/build.py¦'br.estudio.gp200'¦'br.estudio.gp200.en'¦'br.estudio.gp200.es'
 mac/build.py¦'br.estudio.gp200lt'¦'br.estudio.gp200lt.en'¦'br.estudio.gp200lt.es'
 mac/build.py¦Se o app nao abrir - ¦If the app does not open - ¦Si la app no abre - 
 mac/pkg/launcher.sh¦Saiu a versão $1. Você usa a $CUR. Esta precisa ser baixada pela página do projeto.¦Version $1 is out. You use $CUR. This one must be downloaded from the project page.¦Salió la versión $1. Usas la $CUR. Esta hay que descargarla desde la página del proyecto.
+mac/pkg/launcher.sh¦A versão $CUR pode não ter aberto direito da última vez. Voltar para a $VER? Seus ajustes ficam como estão.¦Version $CUR may not have opened correctly last time. Go back to $VER? Your settings stay as they are.¦Puede que la versión $CUR no se haya abierto bien la última vez. ¿Volver a la $VER? Tus ajustes quedan como están.
+mac/pkg/launcher.sh¦Está funcionando¦It works¦Funciona bien
+mac/pkg/launcher.sh¦\"Voltar\"¦\"Go back\"¦\"Volver\"
 mac/pkg/launcher.sh¦Agora não¦Not now¦Ahora no
 mac/pkg/launcher.sh¦Abrir a página¦Open the page¦Abrir la página
 mac/pkg/launcher.sh¦Saiu a versão $1. Você usa a $CUR. Atualizar agora? Seus ajustes ficam como estão.¦Version $1 is out. You use $CUR. Update now? Your settings stay as they are.¦Salió la versión $1. Usas la $CUR. ¿Actualizar ahora? Tus ajustes quedan como están.

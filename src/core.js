@@ -147,6 +147,8 @@ class Pedal{
     finally{ this.busy=''; this.emit('state'); } }
   load(pc){ return this.job('load',()=>this._load(pc)); }
   /* A leitura de um preset gravado traduz os numeros de parametro de EXP/Quick pelos modelos do preset ABERTO : so e fiel com o proprio preset aberto e sem mudancas. Por isso a copia vem de `orig`, lida logo ao abrir. */
+  /** O slot pc vai ser substituido: guarda como estava (desfazer) e avisa a tela, que guarda uma copia no computador. */
+  _antes(pc,data){ this.undo[pc]=data; this.emit('antes',{pc,data}); }
   async _origOf(pc){ if(!(this.orig&&this.orig.pc===pc)){ await this._go(pc); this.orig={pc,data:await this.link.readStoredPatch(pc,{})}; } return this.orig.data; }
   async _go(pc){ const w=this.expect((t,x)=>t===T_CMD&&x[0]===0&&(x[2]|x[3]<<8)===pc?true:undefined,2000), s=this.sel; this.sel=true; try{ this._recs([{type:T_CMD,value:Uint8Array.from([0,0,pc&255,pc>>8])}]); if(!await w) throw new PedalError('sel','a pedaleira não abriu o slot de destino; nada foi gravado'); await this.sleep(this.o.selMs===undefined?150:this.o.selMs); this.live=false; }finally{ this.sel=s; } }
   readStored(pc){ return this.job(null,async()=>{ this._need(); return this.link.readStoredPatch(pc,{}); }); }
@@ -296,7 +298,7 @@ class Pedal{
     n.exp.forEach((_,i)=>{ if(q.has('e'+i)) n.exp[i]=p.exp[i]; }); n.quick.forEach((_,i)=>{ if(q.has('q'+i)) n.quick[i]=p.quick[i]; }); n.ctrl.forEach((_,i)=>{ if(q.has('c'+i)) n.ctrl[i]=p.ctrl[i]; });
     this.p=n; this.emit('change'); }
   async _swapSave(k,f,i,want){
-    const p=this.p, before=buildData(p,this.cat), stored=await this._origOf(p.pc), keep=this.scn&&this.scn.have?this.scn:null, cenas=async()=>{ if(keep){ await this._scCarry(keep); await this._scRefresh(); await this._scStore(()=>this._store()); } this.undo[p.pc]=stored; }; this.undo[p.pc]=stored;
+    const p=this.p, before=buildData(p,this.cat), stored=await this._origOf(p.pc), keep=this.scn&&this.scn.have?this.scn:null, cenas=async()=>{ if(keep){ await this._scCarry(keep); await this._scRefresh(); await this._scStore(()=>this._store()); } this.undo[p.pc]=stored; }; this._antes(p.pc,stored);
     const t=parseData(before); t.blocks[k].id=want; const d=this.cat.defaults(f,i), m=this.cat.model(f,i); if(m) for(const q of m.p) t.blocks[k].fl[q.s]=d[q.s];
     const r=await this._write(p.pc,buildData(t,this.cat)); if(r.ok){ this._adoptAll(r.now); this.dirty=false; await cenas(); return {ok:true,saved:true}; }
     const back=await this._write(p.pc,before); this._adoptAll(back.now); this.dirty=false; await cenas();
@@ -323,7 +325,7 @@ class Pedal{
   _cid(k,id){ const d=this.cat.dec(k,id); return this.cat.enc(k,d.f,d.i); }
   /** Salva o preset da tela no slot pc. Resolve {ok, bad:[blocos que nao couberam]}. */
   save(pc,o={}){ return this.job(null,async()=>{ this._need(); if(!(Number.isInteger(pc)&&pc>=0&&pc<256)) throw new PedalError('arg','slot inválido'); if(!o.data&&this.isLive&&pc===this.p.pc&&this.scn&&this.scn.have) return this._scStore(()=>this._store()); const src=o.data?clean(o.data):buildData(this.p,this.cat); parseData(src); const keep=this.p;
-      let r; try{ this.undo[pc]=await this._origOf(pc); r=await this._write(pc,src); }catch(e){ if(keep&&!o.data){ this.p=keep; this.dirty=true; } throw e; } if(!o.quiet||this.p){ this._adoptAll(r.now); this.dirty=false; } return r; }); }
+      let r; try{ this._antes(pc,await this._origOf(pc)); r=await this._write(pc,src); }catch(e){ if(keep&&!o.data){ this.p=keep; this.dirty=true; } throw e; } if(!o.quiet||this.p){ this._adoptAll(r.now); this.dirty=false; } return r; }); }
 }
 // ------------------------------------------------------------- cenas (docs/CENAS_LT.md): mensagem 0x1003 versao 2
 SC.mixin(Pedal,PedalError); LP.mixin(Pedal,PedalError);
@@ -354,7 +356,7 @@ Object.assign(Pedal.prototype,{
   async _scPre(){ const s=this.scn; this._scOld=s.mexeu||this.p.blocks.some((b,k)=>b.id>>>0!==s.keys[k])?{st:s.st,keys:s.keys}:null; },
   async _scPost(){ const o=this._scOld; this._scOld=null; if(!o) return false; await this._scCarry(o); return true; },
   /** Gravacao que mantem as cenas: a pedaleira grava o que esta tocando. So a partir da Base. */
-  async _store(){ const p=this.p, pc=p.pc; this.busy='gravando'; const own=this.own; this.own=true; this.emit('state'); try{ const x=await this._scSt(); if(x[7]<8) throw new PedalError('cena','uma cena está aberta; nada foi gravado'); const now=await this._read(null); if(now.pc!==pc) throw new PedalError('sel','a pedaleira mudou de preset; nada foi gravado'); for(const s of [13,14]) p.blocks[10].fl[s]=now.blocks[10].fl[s]; /* palavras do firmware: ele as preenche um instante depois de abrir o preset */ this.undo[pc]=await this._origOf(pc);
+  async _store(){ const p=this.p, pc=p.pc; this.busy='gravando'; const own=this.own; this.own=true; this.emit('state'); try{ const x=await this._scSt(); if(x[7]<8) throw new PedalError('cena','uma cena está aberta; nada foi gravado'); const now=await this._read(null); if(now.pc!==pc) throw new PedalError('sel','a pedaleira mudou de preset; nada foi gravado'); for(const s of [13,14]) p.blocks[10].fl[s]=now.blocks[10].fl[s]; /* palavras do firmware: ele as preenche um instante depois de abrir o preset */ this._antes(pc,await this._origOf(pc));
       const T=(t,n,s)=>{ const v=new Uint8Array(4+n); v[0]=pc; for(let i=0;i<n&&i<s.length;i++) v[4+i]=s.charCodeAt(i); this._recs([H0,{type:t,value:v}]); }; for(const [t,n,s] of [[7,16,p.name||'Preset'],[9,16,p.author||''],[11,40,p.note||'']]){ T(t,n,s); await this.sleep(this.gap); }
       const v=new Uint8Array(20); v[0]=pc; for(let i=0;i<16;i++) v[4+i]=(p.name||'Preset').charCodeAt(i)||0; this._recs([{type:0x2003,value:v}]); const want=buildData(p,this.cat); let st, df;
       for(let n=0;n<8;n++){ await this.sleep(this.o.selMs===undefined?250:this.o.selMs); st=await this.link.readStoredPatch(pc,{}); df=0; for(let i=8;i<RD;i++) if(st[i]!==want[i]&&!skip(i)) df++; if(!df) break; } if(df) throw new PedalError('verify','a pedaleira gravou algo diferente do que está tocando ('+df+' bytes). Confira o preset');

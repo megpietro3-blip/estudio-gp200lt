@@ -10,8 +10,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.13.exe` | `GP-200-Mac-2.13.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.13.exe` | `GP-200LT-Mac-2.13.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.14.exe` | `GP-200-Mac-2.14.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.14.exe` | `GP-200LT-Mac-2.14.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -45,6 +45,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - **Medidor de processador** na GP-200LT: mostra quanto o preset pesa e quais pedais foram pausados para o som não travar.
 - Ajustes gerais: entrada e saída, USB, MIDI, EQ global, chaves e pedais externos.
 - Backup e restauração de presets, abrir e exportar `.prst`.
+- O preset que você substitui fica guardado no computador: **Backup > Presets substituídos…** (os últimos 300, sem as cenas).
 - Filtro de segurança: só saem para a pedaleira as mensagens de uma lista fechada.
 
 Cenas, NAM, cadeia A/B, efeitos próprios, imagem ao ligar e troca livre de tipo de bloco **precisam de um firmware modificado**. No original eles não funcionam.
