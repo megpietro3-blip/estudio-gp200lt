@@ -4,6 +4,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 **Languages:** English · [Português](https://github.com/megpietro3-blip/estudio-gp200lt) · [Español](https://github.com/megpietro3-blip/estudio-gp200lt-es)
 
+**Community** · [Discord](https://discord.gg/vvaMM2WB5S) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Get help in voice chat, share presets and follow updates for your model.
+
 ![Gear in 3D](docs/prints/3d-equipamentos.png)
 
 ## Download yours
