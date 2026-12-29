@@ -49,6 +49,7 @@ class Sim{
     if(cmd===0x11){
       if(rows.length===2&&r.type===0&&last.type===1){if(r.value[0]===0){if(d.getUint32(0,true)!==0xFFFF)no('ativo');return this.reply(cat(tlv(0,[0,0,0,0]),this.live));}const s=d.getUint16(0,true);if(s>255||d.getUint16(2,true)!==s||dv(r.value).getUint16(2,true)!==s)no('salvo');return this.reply(cat(tlv(0,[1,0,s,0]),this.slots[s]));}
       if(rows.length!==1)no('leitura');if(r.type===0x1006){if(v.length)no('estado');return this.reply(cat(...this.state.map(x=>tlv(x.type,x.value))));}
+      if(r.type===0x1003){if(!(this.flags>>>26&1))no('mensagem que este firmware nao conhece');if(v.length!==16||v[0]!==5||v[1]>2)no('painel');this.luz=this.luz||[0,0,0,0,0,0,0,0];const ruim=v[1]===1&&[...v.slice(4,12)].some(c=>c>8);if(v[1]===1&&!ruim)this.luz=[...v.slice(4,12)];if(v[1]===2)this.palco=v[12];return this.reply(tlv(0x1003,[5,v[1],v[2],ruim?5:0,...this.luz,this.palco||0,0,0,0]));}
       if(r.type===0x1009&&v.length===32&&d.getUint16(0,true)===0x5346){if(this.stock)return;return this.sfuMsg(v,d);}
       if(r.type===0x1009&&v.length>=32&&d.getUint16(0,true)===0x584D){if(this.stock)return;return this.mx(L.decodeMX(r,1024));}
       if(r.type===0x1009||r.type===0x1012){if(v.length!==24||d.getUint16(2,true)!==1)no('catalogo');const s=d.getUint16(0,true),A=r.type===0x1009?this.ir:this.clo;if(s>=A.length)no('slot');const o=nul(24),x=A[s];dv(o).setUint16(0,s,true);dv(o).setUint16(2,x?0:1,true);if(x)for(let i=0;i<x.name.length;i++)o[8+i]=x.name.charCodeAt(i);return this.reply(tlv(r.type,o));}

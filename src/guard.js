@@ -1,6 +1,6 @@
 /* guard.js - porteiro: a UNICA passagem para a porta MIDI. Tudo que nao esta nesta lista e recusado, leituras inclusive.
    Fontes: PROTOCOL.md, APP_MIDI.md (secoes 1-6), DUALCHAIN_PROTOCOL.md. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/instala.js').LT,require('./engine/efeito.js')); else root.GPGUARD=f(root.INSTALA.LT,root.EFEITO); })(typeof self!=='undefined'?self:this,function(IN,EF){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/instala.js').LT,require('./engine/efeito.js'),require('./engine/painel.js')); else root.GPGUARD=f(root.INSTALA.LT,root.EFEITO,root.PAINEL); })(typeof self!=='undefined'?self:this,function(IN,EF,PN){
 'use strict';
 // ajustes globais (0x1008): id -> [min,max,posicao dentro dos 72 bytes da tabela 0x1007]
 const SET={1:[-20,20,6],2:[0,2,8],3:[0,1,0xA],4:[0,1,0xC],5:[-20,20,0xE],6:[0,1,0x10],7:[0,1,0x12],8:[0,1,0x14],9:[-20,20,0x16],0x24:[0,1,0x46],0x28:[0,2,0x39],
@@ -11,7 +11,7 @@ const EQ={1:[19,20000],8:[20,20000],0xA:[-20,20],9:[0.1,10],0xC:[20,20000],0xE:[
 const SLOTS=[0,1,2,3,4,5,6,7,0x11,0x12,0x13];                                      // chaves da LT
 const slotKind=s=>s>=0x11?'combo':s&1?'hold':'tap';
 /** Funcao permitida nesse tipo de chave. */
-function fnOk(kind,fn,t){ if(t===2&&kind==='tap'&&fn>=0x1B&&fn<=0x1E) return true; /* Cena A..D, so na pagina Usuario */ if(!Number.isInteger(fn)||fn<0||fn>0x1A||fn===0x16) return false; const ctrl=(fn>=1&&fn<=4)||fn>=0x17;
+function fnOk(kind,fn,t){ if(t===2&&(kind==='tap'||kind==='hold')&&(fn>=0x1B&&fn<=0x1E||fn>=0x2F&&fn<=0x32)) return true; /* Cena A..H, so na pagina Usuario */ if(!Number.isInteger(fn)||fn<0||fn>0x1A||fn===0x16) return false; const ctrl=(fn>=1&&fn<=4)||fn>=0x17;
   if(kind==='tap') return true; if(kind==='hold') return !ctrl&&fn!==8; if(kind==='combo') return fn!==8; return kind==='ext'&&fn!==0x15; }
 const setOk=(id,v)=>{ const t=SET[id]; return !!t&&Number.isInteger(v)&&(t[0]==='ext'?fnOk('ext',v):v>=t[0]&&v<=t[1]); };
 const eqOk=(id,v)=>{ const t=EQ[id]; return !!t&&typeof v==='number'&&Number.isFinite(v)&&v>=t[0]-1e-4&&v<=t[1]+1e-4; };
@@ -70,7 +70,7 @@ class Guard{
       case 1: return need(pre&&n===4&&!v[3]&&(d[4]===1?v[0]===v[2]&&!v[1]:v[0]===0xFF&&v[1]===0xFF)&&d[6]===v[2],'leitura');
       case 0x1006: case 0x1007: return need(!pre&&n===0);
       case 7: return need(!pre&&n===4&&z(1,4));
-      case 0x1003: if(v[0]===4) return need(!pre&&this._efeito(v,n),'efeito'); return need(!pre&&n===4&&!v[3]&&(v[0]===1?z(1,4):v[0]===2?(v[1]===0?!v[2]:v[1]===5&&v[2]<=5):v[0]===3&&z(1,4)));
+      case 0x1003: if(v[0]===5) return need(!pre&&PN.pode('lt',v),'cor da luz'); if(v[0]===4) return need(!pre&&this._efeito(v,n),'efeito'); return need(!pre&&n===4&&!v[3]&&(v[0]===1?z(1,4):v[0]===2?(v[1]===0?!v[2]:v[1]===5&&v[2]<=9):v[0]===3&&z(1,4)));
       case 0x1008: return need(!pre&&n===4&&!v[1]&&!!SET[v[0]]&&z(2,4),'id '+x.getUint16(0,true));
       case 0x100F: return need(!pre&&n===4&&v[0]<=2&&!v[1]&&SLOTS.includes(v[2])&&!v[3]);
       case 0x1005: return need(!pre&&n===8&&!v[1]&&!!EQ[v[0]]&&z(2,8));
@@ -87,7 +87,7 @@ class Guard{
       case 0x0C: { const g=v[0]>>4, e=v[0]&15; return need(pre&&n===12&&g<=2&&e<=2&&(v[1]===0xFF||(v[1]<=10&&v[2]<=12))&&Number.isFinite(x.getFloat32(4,true))&&Number.isFinite(x.getFloat32(8,true)),'EXP'); }
       case 0x0F: return need(pre&&n===8&&v[0]<8&&z(1,4),'CTRL');
       case 0x10: return need(pre&&n===4&&v[0]<=2&&(v[1]<=10?v[2]<=12:(v[1]===0xB||v[1]===0xC||v[1]===0xFF)&&!v[2])&&!v[3],'acesso rápido');
-      case 0x1003: if(n===4) return need(!pre&&v[0]===2&&!v[3]&&(v[1]===1||v[1]===4?!v[2]:(v[1]===2||v[1]===3)&&v[2]<=3),'cena'); return need(!pre&&n===12&&abOk(v),'A/B');
+      case 0x1003: if(n===4) return need(!pre&&v[0]===2&&!v[3]&&(v[1]===1||v[1]===4?!v[2]:(v[1]===2||v[1]===3)&&v[2]<=7),'cena'); return need(!pre&&n===12&&abOk(v),'A/B');
       case 7: case 9: case 11: need(pre&&n===(t===11?44:20)&&z(1,4),'texto'); return this._name(v.subarray(4),true);
       case 0x2003: need(!pre&&n===20&&z(1,4),'gravar'); return this._name(v.subarray(4));
       case 0x1001: { const u=n===4?u16le(v,2):-1, k=[[0,99],[0,100],[40,250]][v[0]]; return need(pre&&!!k&&!v[1]&&u>=k[0]&&u<=k[1],'bateria'); }

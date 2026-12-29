@@ -6,8 +6,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.10.exe` | `GP-200-Mac-2.10.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.10.exe` | `GP-200LT-Mac-2.10.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.11.exe` | `GP-200-Mac-2.11.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.11.exe` | `GP-200LT-Mac-2.11.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -26,6 +26,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - Edita presets ao vivo: troca modelos, gira knobs, liga e desliga blocos, muda a ordem.
 - Coloca qualquer tipo de efeito em qualquer bloco, ou deixa o bloco vazio.
 - **Cenas**: vários sons no mesmo preset. Você escolhe quais pedais ligam, quais knobs mudam e qual chave do pé chama cada cena. [Como usar](#cenas).
+- **Luz de cada chave, afinador maior e tela de palco** com o nome do preset bem grande. [Como usar](#luz-das-chaves-afinador-e-tela-de-palco).
 - **Imagem ao ligar**: ponha a sua foto, um desenho ou o nome da banda na tela que aparece quando a pedaleira liga. [Como usar](#imagem-ao-ligar).
 - **Cadeia A/B**: dois caminhos paralelos com mistura, pan, polaridade e atraso.
 - **NAM**: importa arquivos `.nam` A2 Lite (48 kHz, 1.871 pesos) em 32 slots.
@@ -49,11 +50,21 @@ Cenas, NAM, cadeia A/B, efeitos próprios, imagem ao ligar e troca livre de tipo
 
 O da **GP-200 comum** é feito em cima do [Custom 0.8.4 R1 do Goaltoday](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS): 32 slots de NAM, cadeia A/B, até 8 cenas e qualquer efeito em qualquer bloco. A diferença está no NAM: no lugar de Input e Output há **Gain** e **Volume**. O Gain muda a distorção e o corpo do som sem pular o volume, com uma curva medida em cada captura. O programa também funciona com o firmware do Goaltoday, com os knobs dele.
 
-O da **GP-200LT** traz lugar para 8 efeitos próprios, cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas.
+O da **GP-200LT** traz lugar para 8 efeitos próprios, até 8 cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas até você escolher a cor.
 
-**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.10**: os CTRL 5 a 8 passam a funcionar nas chaves e, para quem vem da 2.5 ou antes, o NAM, o CAB e o IR gastam bem menos processador, com o mesmo som, e cabem mais efeitos ligados juntos. O programa novo também funciona com o da 2.5 e o da 2.3 (este sem efeitos próprios). Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
+**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.11**: até 8 cenas por preset, cor da luz de cada chave, afinador novo e tela de palco. Os CTRL 5 a 8 nas chaves vêm desde a 2.10. O som é o mesmo do 2.7. O programa novo também funciona com o da 2.10, o da 2.7, o da 2.5 e o da 2.3 (este sem efeitos próprios), sem as novidades. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
 
-**Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.8**: o NAM, o CAB, o IR e a parte fixa da cadeia gastam menos processador, com o mesmo som. O programa novo também funciona com o da 2.4.
+**Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.11**: cor da luz de cada chave, afinador novo e tela de palco. O som é o mesmo do 2.8. O programa novo também funciona com o da 2.8 e o da 2.4.
+
+### Luz das chaves, afinador e tela de palco
+
+Precisam do firmware 2.11, nas duas pedaleiras.
+
+![Afinador e tela de palco](docs/prints/afinador-e-palco.png)
+
+- **Luz de cada chave:** em **Ajustes**, na página das chaves, escolha a cor de cada uma, ou **Apagada**. Na GP-200LT todas continuam apagadas até você escolher.
+- **Afinador:** abre do mesmo jeito de sempre, com um desenho maior e mais fácil de ler.
+- **Tela de palco:** mostra o nome do preset bem grande, para ler em pé. Vem desligada. Para usar, ligue em **Ajustes**, na página **Entrada e saída**.
 
 ### Imagem ao ligar
 
@@ -82,14 +93,14 @@ Uma cena é um som diferente dentro do mesmo preset. Na troca, a pedaleira só l
 
 1. Monte o som normal do preset. Ele é a **Base**.
 2. Na faixa **CENAS**, embaixo da cadeia, clique em **Criar cenas neste preset**.
-3. Clique em **A** e ligue, desligue ou gire o que quiser. Isso fica só na cena A. Repita em **B**, **C** e **D**.
+3. Clique em **A** e ligue, desligue ou gire o que quiser. Isso fica só na cena A. Repita em **B**, **C** e **D**. Quer mais? Clique em **+4** para ter também **E**, **F**, **G** e **H**.
 4. Para ver tudo junto, clique em **Escolher pedais e knobs**: uma tabela com os pedais e os knobs de cada cena. Em laranja, o que é diferente da Base.
 5. Em **Chaves do pé**, escolha qual chave chama cada cena.
 6. Clique em **Salvar**. Sem isso as cenas se perdem ao trocar de preset.
 
 | Pedaleira | Cenas por preset | Precisa de |
 |---|---|---|
-| **GP-200LT** | 4 | nosso firmware, da versão 2.2 em diante |
+| **GP-200LT** | até 8 | nosso firmware 2.11 (4 cenas da 2.2 à 2.10) |
 | **GP-200** (comum) | até 8 | nosso firmware, ou Custom 0.8.4 do Goaltoday (4 no 0.8.2) |
 
 Bom saber:
@@ -264,7 +275,7 @@ Tudo foi testado com pedaleira simulada ou com o firmware em emulador. Ainda nã
 
 - os efeitos próprios, nas duas pedaleiras;
 - Volume igual, Copiar som e Modo show, com o som e o tempo de uma pedaleira de verdade;
-- as cenas, nas duas pedaleiras;
+- as cenas, a cor das luzes, o afinador novo e a tela de palco, nas duas pedaleiras;
 - a proteção contra travamento e o alinhamento do NAM da versão 2.3;
 - a cadeia A/B e os knobs novos do NAM na GP-200LT;
 - a comunicação com a GP-200 comum, e o Gain e o Volume do nosso firmware para ela;

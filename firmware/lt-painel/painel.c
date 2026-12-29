@@ -1,0 +1,72 @@
+/* painel.c - ajustes nossos da GP-200LT: cor do LED de cada footswitch. Codigo nosso (MIT).
+   Guardados num registro proprio da memoria de ajustes, lido e gravado junto com o registro 0 (os ajustes de fabrica), na mesma tarefa. */
+typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
+#define ST 0x2025F53Cu
+#define REG 0x10Au                       /* a fabrica usa 0 (ajustes), 1 (ordem) e 2 a 257 (presets); o limite e 299 */
+#define MAGIA 0x314C4E50u                /* PNL1 */
+#define APAGADO 0u                       /* 1 a 7 = cor (bit 0, 1 e 2 sao as tres luzes do LED) */
+#define FABRICA 8u                       /* a cor que a pedaleira escolheria */
+typedef struct { u8 nivel, aceso; u16 vezes, ritmo, conta; } Led;
+#define LEDS ((volatile Led *)0x20266A2Cu)
+#define PINOS ((void (*)(u32, u32))0xAD19u)
+#define LE ((u32 (*)(u32, void *, u32))0x80023051u)
+#define GRAVA ((u32 (*)(u32, const void *, u32))0x80188901u)
+#define TRAVA ((u32 (*)(void))0x6CDu)
+#define SOLTA ((void (*)(u32))0x6D5u)
+#define MANDA ((void (*)(const void *, u32, u32))0x16021u)
+extern void USB0(const u8 *, u32, u32);  /* quem cuidava da mensagem 0x1003 antes (efeitos proprios) */
+
+#define AF_MEDIDA 0x803FAF74u            /* resultado do afinador: nota, sustenido e desvio */
+#define AF_FONTE 0x802A99A4u             /* 45 pontos, da propria pedaleira */
+#define AF_Y 40
+#define AF_ALT 130
+#include "../afinador.h"
+
+typedef struct { u32 magia; u8 cor[4], livre[4]; u32 soma; } Ajuste;
+static Ajuste aj; static u8 sujo; static Led pedido[8]; static u32 resp[5];
+
+#define PC_LIGADO (aj.livre[0] == 1)
+#define PC_CRIA 0x8001EC78u
+#define PC_MUDA 0x8001EF84u
+#define PC_NOME 0x800275F8u
+#define PC_TELA 0x58
+#define PC_CENAS 0x8017EDA4u
+#define PC_F80 0x802C3BD0u
+#define PC_F60 0x80291170u
+#define PC_F54 0x80289198u
+#define PC_F30 0x80274684u
+#include "../palco.h"
+
+#include "cenas.h"
+
+static u32 soma(const Ajuste *a) { const u8 *p = (const u8 *)a; u32 h = 0x811C9DC5u; for (u32 i = 0; i < 12; i++) h = (h ^ p[i]) * 0x1000193u; return h; }
+static void acende(u32 i, u32 nivel, u32 vezes, u32 ritmo) {
+    volatile Led *l = LEDS + i;
+    if (i - 10 < 8) { u32 c = aj.cor[(i - 10) >> 1]; if (c == APAGADO) nivel = vezes = ritmo = 0; else if (c < FABRICA && nivel) nivel = c; }
+    l->nivel = nivel; l->vezes = vezes; l->ritmo = ritmo; l->aceso = 0; l->conta = 0; PINOS(i, nivel);
+}
+/* no lugar da rotina de fabrica que acende um LED */
+__attribute__((used)) void pn_led(u32 i, u32 nivel, u32 vezes, u32 ritmo) {
+    if (i >= 19) return; if (i - 10 < 8) { Led *p = pedido + i - 10; p->nivel = nivel; p->vezes = vezes; p->ritmo = ritmo; }
+    acende(i, nivel, vezes, ritmo);
+}
+__attribute__((used)) u32 pn_le(u32 id, void *b, u32 n) {
+    u32 r = LE(id, b, n); if (id) return r;
+    Ajuste t; if (LE(REG, &t, sizeof t) == sizeof t && t.magia == MAGIA && t.soma == soma(&t)) { for (u32 i = 0; i < 4; i++) if (t.cor[i] > FABRICA) return r; aj = t; }
+    return r;
+}
+__attribute__((used)) u32 pn_grava(u32 id, const void *b, u32 n) {
+    if (!id && sujo) { sujo = 0; aj.magia = MAGIA; aj.soma = soma(&aj); if (GRAVA(REG, &aj, sizeof aj) != sizeof aj) { sujo = 1; } }
+    return GRAVA(id, b, n);
+}
+/* mensagem 0x1003 versao 5: [5, operacao, numero, 0, cor x4, livre x4, 0 x4]; 0 = ler, 1 = trocar as cores, 2 = ligar (1) ou desligar (0) a tela de palco, no 13o byte. A resposta traz o que ficou e, no 4o byte, o estado */
+__attribute__((used)) void pn_usb(const u8 *p, u32 resta, u32 cmd) {
+    u32 n = p[2] | p[3] << 8, st = 0; if (n == 4 && resta >= 8 && p[4] == 2) { cn_usb(p, cmd); return; } if (n < 1 || resta < 5 || p[4] != 5) { USB0(p, resta, cmd); return; }
+    if (n != 16 || n + 4 > resta || cmd != 0x11) return;
+    if (p[5] == 1) {
+        for (u32 i = 0; i < 4; i++) if (p[8 + i] > FABRICA) st = 5;
+        if (!st) { u32 k = TRAVA(); for (u32 i = 0; i < 4; i++) aj.cor[i] = p[8 + i]; for (u32 i = 0; i < 8; i++) acende(i + 10, pedido[i].nivel, pedido[i].vezes, pedido[i].ritmo); sujo = 1; *(volatile u8 *)(ST + 0xB00) = 1; SOLTA(k); }
+    } else if (p[5] == 2) { if (p[16] > 1) st = 5; else { aj.livre[0] = p[16]; sujo = 1; *(volatile u8 *)(ST + 0xB00) = 1; } } else if (p[5]) st = 5;
+    u8 *o = (u8 *)resp; o[0] = 3; o[1] = 0x10; o[2] = 16; o[3] = 0; o[4] = 5; o[5] = p[5]; o[6] = p[6]; o[7] = st; for (u32 i = 0; i < 4; i++) { o[8 + i] = aj.cor[i]; o[12 + i] = 0; } resp[4] = PC_LIGADO;
+    MANDA(resp, 20, 0x12);
+}

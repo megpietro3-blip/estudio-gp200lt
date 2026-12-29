@@ -1,6 +1,6 @@
 /* guard.js - porteiro: a UNICA passagem para a porta MIDI. Tudo que nao esta nesta lista e recusado, leituras inclusive.
    Fonte: GP-200 Custom 0.8.2 Public Protocol 1.2.6 (capitulos 1 a 7). */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/instala.js'),require('./engine/efeito.js')); else root.GPGUARD=f(root.INSTALA,root.EFEITO); })(typeof self!=='undefined'?self:this,function(IN,EF){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/instala.js'),require('./engine/efeito.js'),require('./engine/painel.js')); else root.GPGUARD=f(root.INSTALA,root.EFEITO,root.PAINEL); })(typeof self!=='undefined'?self:this,function(IN,EF,PN){
 'use strict';
 // ajustes globais (0x1008): seletor -> [min,max,posicao nos 72 bytes da leitura 0x1007,largura]
 const SET={1:[-20,20,6],2:[0,2,8],3:[0,1,10],4:[0,1,12],5:[-20,20,14],6:[0,1,16],7:[0,1,18],8:[0,1,20],9:[-20,20,22],12:[0,2,45,1],14:[0,2,28],15:[0,16,30],16:[0,16,32],17:[-1,16,34],18:[-1,16,36],19:[0,4,38],20:[0,1,40],21:[0,1,42],
@@ -62,6 +62,7 @@ class Guard{
     if(cmd===0x11){ switch(t){
       case 1: return need(pre&&n===4&&!v[3]&&(d[4]===1?v[0]===v[2]&&!v[1]&&d[6]===v[2]:v[0]===0xFF&&v[1]===0xFF&&!v[2]&&!d[6]),'leitura');
       case 0x1006: return need(!pre&&n===0);
+      case 0x1003: return need(!pre&&PN.pode('gp',v),'cor da luz');
       case 0x1009: if(n===32&&u16le(v,0)===0x5346) return need(!pre&&sfuOk(v,x),'chave de cena'); if(n>=32) return need(!pre&&this._mx(x,v,n),'extensão'); return need(!pre&&n===24&&v[0]<20&&!v[1]&&v[2]===1&&z(3,24));
       case 0x1012: return need(!pre&&n===24&&v[0]<10&&!v[1]&&v[2]===1&&z(3,24));
       default: return need(false,'leitura fora da lista'); } }

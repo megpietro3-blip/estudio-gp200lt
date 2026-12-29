@@ -1,6 +1,6 @@
 /* core.js - logica do Estudio GP-200, sem DOM: catalogo, IDs, preset, sessao com a pedaleira.
    Fonte: GP-200 Custom 0.8.2 Public Protocol 1.2.6. Usa MidiLink (engine/gp200usb.js) para portas, IR e SnapTone. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js'),require('./engine/painel.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA,root.PAINEL); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN){
 'use strict';
 const MODS=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'], NB=11, CAB=5, EQF=6, PEQ=6, NAM=11;
 const RD=1176, PR=1224, B0=0x78, BS=72;
@@ -275,6 +275,13 @@ class Pedal{
 
   // ----- ajustes da pedaleira. Tudo e conferido lendo o estado de volta.
   /** Le tudo: {g:{id:valor}, eq:{id:valor}, fs:[[20]x3], styles:[20]} */
+  // ----- cor da luz de cada chave (mensagem 0x1003 versao 5). So pergunta a um firmware que diz ter isto.
+  get temLuz(){ return !!this.mx&&!!(this.mx.flags>>>26&1); }
+  /** op: 0 le, 1 troca as cores, 2 liga ou desliga a tela de palco. A resposta traz sempre tudo. */
+  _painel(op,x){ return this.job(null,async()=>{ if(!this.temLuz) return null; for(let n=0;n<2;n++){ const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.resposta('gp',y,op,tag):undefined,this.o.abMs||1000); this._recs([{type:PN.TIPO,value:op===1?PN.trocar('gp',tag,x):op===2?PN.palco(tag,x):PN.ler(tag)}],0x11); const r=await w; if(!r) continue; if(r.st||!r.cor||(op===1&&r.cor.join()!==x.join())||(op===2&&r.palco!==!!x)) throw new PedalError('luz','a pedaleira recusou o ajuste'); this.palco=r.palco; return this.luz=r.cor; } throw new PedalError('timeout','a pedaleira não respondeu a este ajuste'); }); }
+  lerLuz(){ return this._painel(0); }
+  trocarLuz(cor){ return this._painel(1,cor); }
+  async trocarPalco(liga){ return await this._painel(2,!!liga)?this.palco:null; }
   readGlobals(){ return this.job('glob',()=>this._globals()); }
   async _globals(){ this._need(); const o=await this._sys(); if(!o.full) throw new PedalError('timeout','a pedaleira não respondeu à leitura dos ajustes'); this.glob=o; this.emit('glob'); return o; }
   /** Envia e rele ate o valor valer. */
