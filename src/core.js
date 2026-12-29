@@ -211,7 +211,7 @@ class Pedal{
     if(!x){ if(this.ldOk===null&&x===false) this.ldOk=false; return null; } this.ldOk=true; const v=new DataView(x.buffer), total=v.getUint32(16,true)||1, on=k=>!!(this.p&&this.p.blocks[k].on);
     const off=v.getUint32(4,true), d={last:v.getUint32(8,true)/total,peak:v.getUint32(12,true)/total,block:[...Array(NB)].map((_,k)=>v.getUint32(20+4*k,true)/total),off,paused:[...Array(NB).keys()].filter(k=>off>>>k&1&&on(k))}; this.dsp=d; this.emit('dsp',d); return d; }
   /** Pergunta a carga, se nada mais importante estiver na fila. */
-  dspPoll(){ if(!this.isLive||!this.ldOk||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('dsp',async()=>{ if(this.isLive) await this._dspAsk(); })); }
+  dspPoll(){ if(!this.isLive||!this.ldOk||this.busy||this.sel||this.own||(this.run&&!this.med)||this.q.length) return; this._soft(this.job('dsp',async()=>{ if(this.isLive) await this._dspAsk(); })); }
   _abWords(p,x){ const v=new DataView(x.buffer); p.blocks[9].fl[13]=fin(v.getFloat32(12,true),0); p.blocks[8].fl[13]=fin(v.getFloat32(16,true),0); }
   /** Muda o estado inteiro (null = desligado). chain: nova ordem, se ela tambem mudou. */
   setAB(st,chain){ if(!this.p) return false; if(st&&(!abOk(st)||Math.abs(st.align)>this.abMax)) return false; if(chain&&!isPerm(chain)) return false; if(this.isLive&&!this.abOk) return false;
@@ -228,8 +228,8 @@ class Pedal{
   /** op: 0 le, 1 troca as cores, 2 liga ou desliga a tela de palco. A resposta traz sempre tudo. */
   _painel(op,x){ return this.job(null,async()=>{ if(!this.temLuz) return null; for(let n=0;n<2;n++){ const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.resposta('lt',y,op,tag):undefined,this.o.abMs||1000); this._recs([{type:PN.TIPO,value:op===1?PN.trocar('lt',tag,x):op===2?PN.palco(tag,x):PN.ler(tag)}],0x11); const r=await w; if(!r) continue; if(r.st||!r.cor||(op===1&&r.cor.join()!==x.join())||(op===2&&r.palco!==!!x)) throw new PedalError('luz','a pedaleira recusou o ajuste'); this.palco=r.palco; return this.luz=r.cor; } throw new PedalError('timeout','a pedaleira não respondeu a este ajuste'); }); }
   get temMedidor(){ return (this.fx||0)>=212; }
-  /** Pergunta o volume de entrada e saida, se nada mais estiver na fila. */
-  medPoll(){ if(!this.isLive||!this.temMedidor||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('med',async()=>{ if(!this.isLive) return; const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.pico(y,tag):undefined,this.o.abMs||400); this._recs([{type:PN.TIPO,value:PN.medir(tag)}],0x11); const m=await w; if(m) this.emit('pico',m); })); }
+  /** Pergunta o volume de entrada e saida, se nada mais estiver na fila. med = as outras buscas esperam a vez dela em vez de desistir. */
+  medPoll(){ if(!this.isLive||!this.temMedidor||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('med',async()=>{ if(!this.isLive) return; this.med=true; try{ const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.pico(y,tag):undefined,this.o.abMs||400); this._recs([{type:PN.TIPO,value:PN.medir(tag)}],0x11); const m=await w; if(m) this.emit('pico',m); }finally{ this.med=false; } })); }
   lerLuz(){ return this._painel(0); }
   trocarLuz(cor){ return this._painel(1,cor); }
   async trocarPalco(liga){ return await this._painel(2,!!liga)?this.palco:null; }

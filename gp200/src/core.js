@@ -214,7 +214,7 @@ class Pedal{
   nameOf(pc){ return this.job(null,async()=>{ this._need(); return txt(await this._stored(pc),0x1C,16); }); }
   select(pc){ return this.job('load',async()=>{ this._need(); await this._go(pc); const p=await this._load(); if(p&&p.pc!==pc) throw new PedalError('sel','a pedaleira ficou em '+U.pcToSlotName(p.pc)); this.dirty=false; return {ok:true}; }); }
   /** Confere, parado, se algo mudou na propria pedaleira. */
-  poll(){ if(!this.isLive||this.run||this.q.length||this.busy) return Promise.resolve(); return this.job('poll',async()=>{ const p=this.p, now=await this._active(); if(this.q.length||p!==this.p||!this.live) return; if(now.pc!==p.pc) return this._load(); if(sig(now,false,true)===sig(p,false,true)) return; const d=sig(now,true,true)!==sig(p,true,true); this._adopt(now); if(d){ this.dirty=true; this.emit('change'); } }).catch(()=>null); }
+  poll(){ if(!this.isLive||(this.run&&!this.med)||this.q.length||this.busy) return Promise.resolve(); return this.job('poll',async()=>{ const p=this.p, now=await this._active(); if(this.q.length||p!==this.p||!this.live) return; if(now.pc!==p.pc) return this._load(); if(sig(now,false,true)===sig(p,false,true)) return; const d=sig(now,true,true)!==sig(p,true,true); this._adopt(now); if(d){ this.dirty=true; this.emit('change'); } }).catch(()=>null); }
   /** Scenes do preset aberto: {pc, mode, bank} ou null se nao der para saber. */
   async _scenes(){ if(!this.has('snap')) return null; const h=await this._snap(1).catch(()=>null); return h&&{pc:h.pc,mode:h.mode,bank:h.pres!==0}; }
   scenes(){ return this.job(null,()=>this._scenes()); }
@@ -282,8 +282,8 @@ class Pedal{
   /** op: 0 le, 1 troca as cores, 2 liga ou desliga a tela de palco. A resposta traz sempre tudo. */
   _painel(op,x){ return this.job(null,async()=>{ if(!this.temLuz) return null; for(let n=0;n<2;n++){ const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.resposta('gp',y,op,tag):undefined,this.o.abMs||1000); this._recs([{type:PN.TIPO,value:op===1?PN.trocar('gp',tag,x):op===2?PN.palco(tag,x):PN.ler(tag)}],0x11); const r=await w; if(!r) continue; if(r.st||!r.cor||(op===1&&r.cor.join()!==x.join())||(op===2&&r.palco!==!!x)) throw new PedalError('luz','a pedaleira recusou o ajuste'); this.palco=r.palco; return this.luz=r.cor; } throw new PedalError('timeout','a pedaleira não respondeu a este ajuste'); }); }
   get temMedidor(){ return !!this.mx&&!!(this.mx.flags>>>27&1); }
-  /** Pergunta o volume de entrada e saida, se nada mais estiver na fila. */
-  medPoll(){ if(!this.isLive||!this.temMedidor||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('med',async()=>{ if(!this.isLive) return; const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.pico(y,tag):undefined,this.o.abMs||400); this._recs([{type:PN.TIPO,value:PN.medir(tag)}],0x11); const m=await w; if(m) this.emit('pico',m); })); }
+  /** Pergunta o volume de entrada e saida, se nada mais estiver na fila. med = as outras buscas esperam a vez dela em vez de desistir. */
+  medPoll(){ if(!this.isLive||!this.temMedidor||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('med',async()=>{ if(!this.isLive) return; this.med=true; try{ const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.pico(y,tag):undefined,this.o.abMs||400); this._recs([{type:PN.TIPO,value:PN.medir(tag)}],0x11); const m=await w; if(m) this.emit('pico',m); }finally{ this.med=false; } })); }
   lerLuz(){ return this._painel(0); }
   trocarLuz(cor){ return this._painel(1,cor); }
   async trocarPalco(liga){ return await this._painel(2,!!liga)?this.palco:null; }
