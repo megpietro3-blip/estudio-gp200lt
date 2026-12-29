@@ -3,7 +3,7 @@
 root.GPUP={
   /** o: {ver, dlg, toast, leave, disconnect, post, esc, box} */
   start(o){
-    const b=document.createElement('button'); b.id='b-up'; b.className='hidden'; b.style.cssText='background:#0f7f76;color:#fff'; o.box.prepend(b); let last=null;
+    const b=document.createElement('button'); b.id='b-up'; b.className='hidden pri'; o.box.prepend(b); let last=null;
     const look=async()=>{ let r; try{ r=await (await fetch('/api/update')).json(); }catch(e){ r={err:'sem resposta'}; } last=r; const up=!!r.nova; b.classList.toggle('hidden',!up); if(up){ b.textContent='Atualizar para '+r.nova; b.title='Saiu uma versão nova do programa'; } return r; };
     b.onclick=async()=>{ const r=last; if(!r||!r.nova) return;
       if(!r.pode){ if(await o.dlg({small:true,title:'Versão '+r.nova,html:'<p>Esta versão mudou uma parte do programa que não dá para trocar daqui. Baixe o arquivo novo na página do projeto e use no lugar deste.</p>',buttons:[['Agora não',null],['Abrir a página',1,'pri']]})) o.post('/api/site').catch(()=>0); return; }
