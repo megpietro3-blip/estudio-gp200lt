@@ -1,0 +1,29 @@
+# Depois que a versao e publicada, avisa os canais do Discord e do Fluxer. Espera os tres idiomas e nunca avisa duas vezes.
+name: Avisar comunidades
+on:
+  workflow_run:
+    workflows: ['Publicar versão']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      versao: { description: 'Versao, por exemplo v2.15', required: true }
+      simular: { description: 'So mostrar o texto, sem enviar', type: boolean, default: true }
+permissions:
+  contents: write
+concurrency: avisos
+jobs:
+  avisar:
+    if: endsWith(github.repository, 'pietro3-blip/estudio-gp200lt') && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao || github.event.workflow_run.head_branch }}
+          SIMULAR: ${{ inputs.simular && '--simular' || '' }}
+          DISCORD_GP200: ${{ secrets.DISCORD_GP200 }}
+          DISCORD_LT: ${{ secrets.DISCORD_LT }}
+          FLUXER_GP200: ${{ secrets.FLUXER_GP200 }}
+          FLUXER_LT: ${{ secrets.FLUXER_LT }}
+        run: node .github/avisos/avisar.js "$VERSAO" $SIMULAR
