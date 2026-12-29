@@ -2,14 +2,16 @@
 
 Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac. Editam presets, importam capturas NAM, controlam a cadeia paralela A/B e criam timbres e efeitos com IA, de graça.
 
+**Idiomas:** Português · [English](https://github.com/megpietro3-blip/gp200lt-studio) · [Español](https://github.com/megpietro3-blip/estudio-gp200lt-es)
+
 ![Equipamentos em 3D](docs/prints/3d-equipamentos.png)
 
 ## Baixe o seu
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.12.exe` | `GP-200-Mac-2.12.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.12.exe` | `GP-200LT-Mac-2.12.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.13.exe` | `GP-200-Mac-2.13.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.13.exe` | `GP-200LT-Mac-2.13.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -22,6 +24,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - **IA de timbres**: descreva o som, uma música ou um guitarrista, e ela monta o preset. [Como usar](#ia).
 - **Efeitos próprios**: peça um delay, um reverb, um compressor ou o que imaginar. A IA cria um efeito novo, você ouve no computador e coloca na pedaleira. [Como usar](#efeitos-próprios).
 - **Equipamentos em 3D**: cada pedal, amp e caixa aparece como um equipamento de verdade, com animação ao trocar. Os knobs do desenho também giram. Em computador fraco, desligue no botão **?**.
+- **Cores do seu jeito**: roxo, azul-marinho, preto, branco, vinho, rosa, dourado, o original ou qualquer cor que você escolher. [Como trocar](#cores).
 - **Pedais novos**: nove pedais nossos guardados no programa, entre eles um oitavador. Você instala só os que quiser. [Como usar](#pedais-novos).
 - **Looper**: um painel para gravar, sobrepor e tocar o looper da pedaleira. [Como usar](#looper).
 - **Copiar som de uma música**: escolha um trecho, e o programa monta um preset parecido e acerta o equalizador ouvindo você tocar.
@@ -43,6 +46,12 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - Filtro de segurança: só saem para a pedaleira as mensagens de uma lista fechada.
 
 Cenas, NAM, cadeia A/B, efeitos próprios, imagem ao ligar e troca livre de tipo de bloco **precisam de um firmware modificado**. No original eles não funcionam.
+
+## Cores
+
+![Menu de cores](docs/prints/cores.png)
+
+Clique no botão redondo ao lado do **?** e escolha. O programa lembra da sua escolha. **Outra cor…** monta o visual inteiro a partir de qualquer cor.
 
 ## Firmware
 
@@ -328,6 +337,14 @@ python mac/build.py
 ```
 
 Os testes que usam o emulador precisam de um firmware, e os de `gp200/test/` precisam da especificação do firmware Custom em `gp200/ref/spec/`. Nenhum dos dois está incluído.
+
+### Outros idiomas
+
+As versões em inglês e espanhol saem deste mesmo código. Os textos traduzidos ficam em `idiomas/`:
+
+```
+node --expose-internals idiomas/gera.js en pasta-de-saida
+```
 
 ## Pastas
 

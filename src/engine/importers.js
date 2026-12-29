@@ -67,7 +67,7 @@ function snapValidateNam(text){
   catch(e){ const m=String((e&&e.message)||e);
     const unsup=NamEngine.NamUnsupported && e instanceof NamEngine.NamUnsupported;
     // mensagens do nam_engine que indicam arquivo quebrado/incompleto (o resto é recurso não suportado)
-    if(unsup && !/contagem de pesos|pesos insuficientes|não é um \.nam|sem submodels|sem "layers"|sem "weights"|configuração incompleta|itens, esperado|head sem out_channels/.test(m)) return {kind:'unsupported', why:m};
+    if(unsup && !/contagem de pesos|pesos insuficientes|não é um \.nam|sem submodels|sem "layers"|sem "weights"|configuração incompleta|itens, esperado|head sem out_channels|weight count does|not enough weights|not a \.nam|without (submodels|"layers"|"weights"|out_channels)|incomplete configuration|items, expected|el conteo de pesos|no es un \.nam|sin (submodels|"layers"|"weights"|out_channels)|configuración incompleta|elementos, se esperaba/.test(m)) return {kind:'unsupported', why:m};
     return {kind:'invalid', why:m}; }
 }
 async function unzipBin(u8){

@@ -1,0 +1,314 @@
+VOL (volume)|VOL (volume)|VOL (volumen)
+CAB (caixa / IR)|CAB (cabinet / IR)|CAB (caja / IR)
+Erro:|Error:|Error:
+Fechar|Close|Cerrar
+Cancelar|Cancel|Cancelar
+Continuar|Continue|Continuar
+Entendi|Got it|Entendido
+Gravar|Write|Grabar
+Preparando…|Preparing…|Preparando…
+Parar|Stop|Parar
+Vazio|Empty|Vacío
+Desconhecido|Unknown|Desconocido
+Tipo:|Type:|Tipo:
+Ligar / desligar|On / off|Encender / apagar
+Vazio (nenhum)|Empty (none)|Vacío (ninguno)
+FX loop: envio|FX loop: send|FX loop: envío
+FX loop: retorno|FX loop: return|FX loop: retorno
+A/B ligado|A/B on|A/B activado
+Ligar A/B|Turn on A/B|Activar A/B
+Aviso|Notice|Aviso
+Cadeia A/B|A/B chain|Cadena A/B
+Mover:|Move:|Mover:
+Mistura:|Mix:|Mezcla:
+Inverter B:|Invert B:|Invertir B:
+Atraso:|Delay:|Retraso:
+Alinhar|Align|Alinear
+Acesso|Quick access|Acceso
+Descartar|Discard|Descartar
+Salvar|Save|Guardar
+Efeito desconhecido|Unknown effect|Efecto desconocido
+Salvar mesmo assim|Save anyway|Guardar de todos modos
+Salvo, mas nem tudo coube|Saved, but not everything fit|Guardado, pero no todo cupo
+Desfazer|Undo|Deshacer
+Preset anterior recuperado.|Previous preset restored.|Preset anterior recuperado.
+Abrir “|Open “|Abrir “
+Desligado|Off|Apagado
+Controla|Controls|Controla
+Envio|Send|Envío
+Retorno|Return|Retorno
+Modo|Mode|Modo
+Paralelo|Parallel|Paralelo
+Estilo|Style|Estilo
+Nada|Nothing|Nada
+Bateria|Drums|Batería
+Afinador|Tuner|Afinador
+TAP (tempo)|TAP (tempo)|TAP (tempo)
+Banco +|Bank +|Banco +
+Banco −|Bank −|Banco −
+Ritmo +|Rhythm +|Ritmo +
+Ritmo −|Rhythm −|Ritmo −
+Banco|Bank|Banco
+Cena B|Scene B|Escena B
+Cena C|Scene C|Escena C
+Cena D|Scene D|Escena D
+Cena|Scene|Escena
+Cena Base|Base scene|Escena Base
+Ligado|On|Encendido
+Omni (todos)|Omni (all)|Omni (todos)
+Canal|Channel|Canal
+Seco (sem efeito)|Dry (no effect)|Seco (sin efecto)
+Guitarra|Guitar|Guitarra
+Linha|Line|Línea
+Tela inicial|Home screen|Pantalla inicial
+Chaves|Footswitches|Pulsadores
+Chave|Footswitch|Pulsador
+Chave 1|Footswitch 1|Pulsador 1
+Chave 2|Footswitch 2|Pulsador 2
+EQ global|Global EQ|EQ global
+Pedais externos|External pedals|Pedales externos
+Interna|Internal|Interno
+Externa|External|Externo
+Misturada|Mixed|Mixto
+Ganho (dB)|Gain (dB)|Ganancia (dB)
+Banda|Band|Banda
+Cenas|Scenes|Escenas
+CENAS|SCENES|ESCENAS
+Espera escolher|Waits for you to choose|Espera a que elijas
+Toque|Tap|Toque
+Segurar|Hold|Mantener
+Duas juntas|Two together|Dos juntos
+Entrada EXP/FS|EXP/FS input|Entrada EXP/FS
+Entrada EXP 2 / FS|EXP 2 / FS input|Entrada EXP 2 / FS
+Ligado nela|Connected to it|Conectado a ella
+Gravando “|Writing “|Grabando “
+Enviando…|Sending…|Enviando…
+IR gravado.|IR written.|IR grabado.
+Gravar assim|Write as is|Grabar así
+Conferindo…|Checking…|Comprobando…
+Converter|Convert|Convertir
+Convertendo “|Converting “|Convirtiendo “
+Erro medido:|Measured error:|Error medido:
+Exportar|Export|Exportar
+Exportando “|Exporting “|Exportando “
+Lendo|Reading|Leyendo
+Lendo…|Reading…|Leyendo…
+Lendo “|Reading “|Leyendo “
+Guardando “|Storing “|Guardando “
+Usar|Use|Usar
+Importar|Import|Importar
+Trocar|Change|Cambiar
+Renomear|Rename|Renombrar
+Apagar|Delete|Borrar
+Substituir|Replace|Reemplazar
+Renomeando|Renaming|Renombrando
+Renomeado.|Renamed.|Renombrado.
+Apagando|Deleting|Borrando
+Apagado.|Deleted.|Borrado.
+Preset completo|Complete preset|Preset completo
+Restaurar presets|Restore presets|Restaurar presets
+Marcar todos|Select all|Marcar todos
+Desmarcar todos|Unselect all|Desmarcar todos
+Restaurar marcados|Restore selected|Restaurar marcados
+Restaurando|Restoring|Restaurando
+Gravando|Writing|Grabando
+Gravando…|Writing…|Grabando…
+Ajustes gerais…|Global settings…|Ajustes globales…
+Ajustes gerais:|Global settings:|Ajustes globales:
+Copiar tudo|Copy everything|Copiar todo
+Firmware original Valeton GP-200LT V1.8.0|Original Valeton GP-200LT V1.8.0 firmware|Firmware original Valeton GP-200LT V1.8.0
+Firmware original Valeton GP-200 V1.8.0|Original Valeton GP-200 V1.8.0 firmware|Firmware original Valeton GP-200 V1.8.0
+Tamanho|Size|Tamaño
+Nosso firmware|Our firmware|Nuestro firmware
+arquivo grande demais|file too large|archivo demasiado grande
+Como instalar|How to install|Cómo instalar
+Montar:|Build:|Crear:
+Conferir:|Check:|Comprobar:
+Ordem:|Order:|Orden:
+Salvar:|Save:|Guardar:
+Figuras:|Pictures:|Figuras:
+Voltar aos desenhos|Back to the drawings|Volver a los dibujos
+Conectar|Connect|Conectar
+Conectada.|Connected.|Conectada.
+Conectada|Connected|Conectada
+Pedaleira:|Pedal:|Pedalera:
+Pedaleira desconectada|Pedal disconnected|Pedalera desconectada
+Processador|Processor|Procesador
+Processador: ~|Processor: ~|Procesador: ~
+Como estava|As it was|Como estaba
+Voltar|Back|Volver
+Ajuste|Setting|Ajuste
+Ajustes|Settings|Ajustes
+Escolher imagem…|Choose image…|Elegir imagen…
+Encaixe|Fit|Encaje
+Mostrar inteira|Show whole|Mostrar entera
+Fundo|Background|Fondo
+Texto|Text|Texto
+Lugar|Position|Lugar
+Embaixo|Bottom|Abajo
+Guardar|Store|Conservar
+Atualizar|Update|Actualizar
+Baixando…|Downloading…|Descargando…
+Como funciona|How it works|Cómo funciona
+Criar cenas neste preset|Create scenes in this preset|Crear escenas en este preset
+Tipo|Type|Tipo
+Modelo|Model|Modelo
+Tirar|Remove|Quitar
+Tirar?|Remove?|¿Quitar?
+Ouvir|Listen|Escuchar
+Quais pedais ficam ligados|Which pedals stay on|Qué pedales quedan encendidos
+Separar|Split|Separar
+Aplicar|Apply|Aplicar
+Colocar “|Put “|Poner “
+Regravar|Write again|Volver a grabar
+Efeitos|Effects|Efectos
+Prontos|Ready-made|Listos
+Outros|Others|Otros
+Pedais novos|New pedals|Pedales nuevos
+Instalar|Install|Instalar
+Usa ~|Uses ~|Usa ~
+Construindo…|Building…|Construyendo…
+Mudar|Change|Cambiar
+Criar efeito|Create effect|Crear efecto
+Abrir .fxlab|Open .fxlab|Abrir .fxlab
+Tirar “|Remove “|Quitar “
+Pronto:|Done:|Listo:
+Pronto|Done|Listo
+Voltar tudo|Restore everything|Volver todo
+Ambiente, bem espacial|Ambient, very spacious|Ambiental, muy espacial
+Quem pensa|Who does the thinking|Quién piensa
+Chave guardada neste computador.|Key stored on this computer.|Clave guardada en esta computadora.
+Pensando…|Thinking…|Pensando…
+Criar timbre|Create tone|Crear sonido
+Criar timbre parecido|Create a similar tone|Crear un sonido parecido
+Tocando.|Playing.|Sonando.
+Parado.|Stopped.|Parado.
+Apagar mesmo?|Really delete?|¿Borrar de verdad?
+Esperar eu tocar|Wait until I play|Esperar a que toque
+Salvar arquivo|Save file|Guardar archivo
+Trocar arquivo|Change file|Cambiar archivo
+Escolher arquivo|Choose file|Elegir archivo
+Trazer|Bring in|Traer
+Parei:|I stopped:|Me detuve:
+Apagada|Dark|Sin luz
+Vermelho|Red|Rojo
+Verde|Green|Verde
+Amarelo|Yellow|Amarillo
+Azul|Blue|Azul
+Magenta|Magenta|Magenta
+Ciano|Cyan|Cian
+Branco|White|Blanco
+Cor original|Original color|Color original
+Escolher…|Choose…|Elegir…
+Desligada|Off|Apagada
+Subir|Move up|Subir
+Descer|Move down|Bajar
+Agora|Now|Ahora
+Trocas|Changes|Cambios
+Marcar neste ponto|Mark this point|Marcar en este punto
+Ir|Go|Ir
+Som|Sound|Sonido
+Abrindo…|Opening…|Abriendo…
+Modo show|Show mode|Modo show
+Volume igual|Equal volume|Volumen igual
+Estava|Was|Estaba
+Toque agora (|Play now (|Toca ahora (
+Limpo|Clean|Limpio
+Drive leve|Light drive|Drive suave
+Distorcido|Distorted|Distorsionado
+Muito distorcido|Very distorted|Muy distorsionado
+Filtro|Filter|Filtro
+Ligar/desligar tudo (Bypass)|All on/off (Bypass)|Encender/apagar todo (Bypass)
+Fita Gasta|Worn Tape|Cinta Gastada
+Eco Limpo|Clean Echo|Eco Limpio
+Escada|Staircase|Escalera
+Nuvem|Cloud|Nube
+Oitava Celeste|Heaven Octave|Octava Celeste
+Catedral Escura|Dark Cathedral|Catedral Oscura
+Almofada|Soft Pad|Almohada
+Cortado 80|Gated 80|Cortado 80
+Caverna Suja|Dirty Cave|Cueva Sucia
+Cola|Glue|Pegamento
+Rasgado|Ripped|Rasgado
+Serra Fria|Cold Saw|Sierra Fria
+Boca Aberta|Open Mouth|Boca Abierta
+Coro Largo|Wide Chorus|Coro Ancho
+Turbina|Turbine|Turbina
+Redemoinho|Whirlpool|Remolino
+Balanco|Sway|Balanceo
+Picote|Chopper|Picado
+Subsolo|Underground|Subsuelo
+Arco|Bow|Arco
+Robo|Robot|Robot
+Radio Velho|Old Radio|Radio Vieja
+Dobra|Doubler|Doblador
+Serra Sueca|Swedish Saw|Sierra Sueca
+Metal Cavado|Scooped Metal|Metal Hueco
+Ouro Velho|Old Gold|Oro Viejo
+Pelucia|Plush|Peluche
+Faisca|Spark|Chispa
+Fuzz Oitavado|Octave Fuzz|Fuzz Octavado
+Coro Dimensao|Dim Chorus|Coro Dimension
+Caixa Giratoria|Rotary Cabinet|Caja Giratoria
+Meu Efeito|My Effect|Mi Efecto
+Timbre IA|AI Tone|Sonido IA
+Oitavador|Octaver|Octavador
+Oitava|Octave|Octava
+Cores do programa|App colors|Colores del programa
+Roxo|Purple|Morado
+Azul-marinho|Navy blue|Azul marino
+Preto|Black|Negro
+Vinho|Wine|Vino
+Rosa|Pink|Rosa
+Dourado|Gold|Dorado
+Sua cor|Your color|Tu color
+Outra cor…|Another color…|Otro color…
+Escolha qualquer cor|Pick any color|Elige cualquier color
+Edição|Edit|Edición
+Experimental.|Experimental.|Experimental.
+Solte o .bin oficial aqui|Drop the official .bin here|Suelta el .bin oficial aquí
+Escolher a imagem…|Choose the image…|Elegir la imagen…
+Baixar o firmware|Download the firmware|Descargar el firmware
+Baixar o firmware completo|Download the full firmware|Descargar el firmware completo
+Montando…|Building…|Creando…
+Imagem escolhida. Agora solte o firmware acima.|Image chosen. Now drop the firmware above.|Imagen elegida. Ahora suelta el firmware arriba.
+(ganho) e|and|y
+● arquivo aberto|● file open|● archivo abierto
++ outro modelo|+ another model|+ otro modelo
+← Voltar|← Back|← Volver
+■ Parar|■ Stop|■ Parar
+▶ Ouvir|▶ Listen|▶ Escuchar
+Exportar .fxlab|Export .fxlab|Exportar .fxlab
+● Sobrepor|● Overdub|● Sobregrabar
+● Gravar|● Record|● Grabar
+▶ Tocar|▶ Play|▶ Tocar
+Tocar|Play|Tocar
+(vazio)|(empty)|(vacío)
+(desligado)|(off)|(apagado)
+(gasta muito processador)|(uses a lot of processor)|(usa mucho procesador)
+(com defeito)|(faulty)|(con defecto)
+(efeito seu)|(your effect)|(efecto tuyo)
+, retorno|, return|, retorno
+2 chaves|2 footswitches|2 pulsadores
+19 desliga|19 turns off|19 apaga
+20001 desliga|20001 turns off|20001 apaga
+: pisar|: press|: pisar
+: segurar|: hold|: mantener
+” agora.|” now.|” ahora.
+” atualizado nos guardados.|” updated in your stored effects.|” actualizado en los guardados.
+” guardado neste computador.|” stored on this computer.|” guardado en esta computadora.
+nomes longos demais|names too long|nombres demasiado largos
+· cena|· scene|· escena
+· vazio|· empty|· vacío
+(fica)|(stays)|(se queda)
+· substitui “|· replaces “|· reemplaza “
+”: usar esse|”: use this one|”: usar ese
+, arquivo tem|, the file has|, el archivo tiene
+captura recusada:|capture refused:|captura rechazada:
+blob recusado:|blob refused:|blob rechazado:
+biquad pre instavel|unstable pre biquad|biquad pre inestable
+biquad pos instavel|unstable post biquad|biquad post inestable
+: valor nao finito|: non-finite value|: valor no finito
+varredura log|log sweep|barrido log
+. quanto (|. quanto (|. quanto (
+lecture incomplete ou de taille inattendue (|incomplete or unexpected-size read (|lectura incompleta o de tamaño inesperado (

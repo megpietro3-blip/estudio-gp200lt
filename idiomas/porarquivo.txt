@@ -1,0 +1,124 @@
+app.js|pesado|heavy|pesado
+app.js|centro|center|centro
+app.js|atrasado|delayed|retrasado
+app.js|arq.|file|arch.
+app.js|paralelo|parallel|paralelo
+app.js|desligado|off|apagado
+app.js|parado|stopped|parado
+app.js|captura|capture|captura
+app.js|bom|good|bueno
+app.js|vazio|empty|vacío
+app.js|*substituem|replace|reemplazan
+app.js|*de|of|de
+app.js|confirmados.|confirmed.|confirmados.
+app.js|correta|correct|correcta
+app.js|figuras guardadas.|pictures stored.|figuras guardadas.
+app.js|*No|In|En la
+core.js|Afinador|Tuner|Afinador
+core.js|gravando efeito|writing effect|grabando efecto
+core.js|gravando NAM|writing NAM|grabando NAM
+core.js|tirando efeito|removing effect|quitando efecto
+core.js|envio|send|envío
+core.js|troca|swap|cambio
+core.js|ordem|order|orden
+core.js|controles|controls|controles
+core.js|cadeia|chain|cadena
+core.js|valor|value|valor
+core.js|efeito|effect|efecto
+guard.js|comando|command|comando
+guard.js|tamanho incoerente|inconsistent size|tamaño incoherente
+guard.js|quadro incompleto|incomplete frame|trama incompleta
+guard.js|mensagem longa desconhecida|unknown long message|mensaje largo desconocido
+guard.js|nome vazio|empty name|nombre vacío
+guard.js|registro cortado|truncated record|registro cortado
+guard.js|prefixo|prefix|prefijo
+guard.js|leitura|read|lectura
+guard.js|efeito|effect|efecto
+guard.js|liga/desliga|on/off|encendido/apagado
+guard.js|modelo|model|modelo
+guard.js|valor|value|valor
+guard.js|cadeia|chain|cadena
+guard.js|texto|text|texto
+guard.js|gravar|write|grabar
+guard.js|bateria|drums|batería
+guard.js|chave|footswitch|pulsador
+guard.js|tamanho|size|tamaño
+guard.js|soma|checksum|suma
+guard.js|estrutura|structure|estructura
+guard.js|estilo|style|estilo
+cenas.js|*de|of|de
+cenas.js|*Em|In|En
+cenas.js|knob muda|knob changes|knob cambia
+cenas.js|knobs mudam|knobs change|knobs cambian
+desenhos.js|*captura NAM|NAM capture|captura NAM
+efeito.js|Efeito|Effect|Efecto
+efeito.js|*Meu|My|Mi
+efeitotela.js|*de|of|de
+instala.js|*de|of|de
+somtela.js|*de|of|de
+somtela.js|*seco|dry|seco
+nam_engine.js|*de|of|de
+nam_engine.js|*camada|layer|capa
+nam_engine.js|*itens, esperado|items, expected|elementos, se esperaba
+escuta.js|*graves|lows|graves
+escuta.js|*agudos|highs|agudos
+escuta.js|secos|thin|secos
+escuta.js|fortes|strong|fuertes
+escuta.js|escuros|dark|oscuros
+escuta.js|brilhantes|bright|brillantes
+escuta.js|bem comprimido|very compressed|muy comprimido
+escuta.js|quase mono|almost mono|casi mono
+escuta.js|pouco aberto|slightly wide|poco abierto
+importers.js|mono|mono|mono
+importers.js|*silencioso!|silent!|¡silencioso!
+importers.js|*arquitetura|architecture|arquitectura
+importers.js|*pesos|weights|pesos
+importers.js|*canais /|channels /|canales /
+importers.js|arquitetura "|architecture "|arquitectura "
+pacote.js|vai junto|included|va incluido
+pacote.js|*nem NAM|or NAM|ni NAM
+pacote.js|arquivos.|files.|archivos.
+pacote.js|arquivo.|file.|archivo.
+pacote.js|GP-200 comum|regular GP-200|GP-200 común
+pacote.js|efeito|effect|efecto
+pacote.js|esses slots|those slots|esos slots
+pacote.js|esse slot|that slot|ese slot
+painel.js|*de|of|de
+show.js|nenhuma|none|ninguno
+volume.js|presets.|presets.|presets.
+timbre.js|a IA montou um efeito que não deixa passar som|the AI built an effect that lets no sound through|la IA armó un efecto que no deja pasar sonido
+GP200-firmware-ganho-volume.html|*da|of the|de la
+GP200-firmware-ganho-volume.html|*no|on|en
+app.js|*no|in|en el
+app.js|*em|in|en
+app.js|*pausado|paused|pausado
+show.js|*em|in|en
+abertura.js|*da|for the|de la
+GP200LT-firmware-completo.html|*da|for the|de la
+GP200LT-para-quem-ja-tem-ANLX.html|*da|for the|de la
+pacote.js|*as|the|las
+gp200usb.js|port MIDI introuvable|MIDI port not found|puerto MIDI no encontrado
+gp200usb.js|aucune sortie choisie|no output chosen|ninguna salida elegida
+gp200usb.js|impossible d'ouvrir la sortie :|could not open the output:|no se pudo abrir la salida:
+gp200usb.js|la pedale n'a pas repondu|the pedal did not answer|la pedalera no respondió
+gp200usb.js|patch courant illisible|could not read the current preset|no se pudo leer el preset actual
+gp200usb.js|le patch lu n'est pas celui demande|the preset read is not the one requested|el preset leído no es el pedido
+gp200usb.js|aucune sortie ouverte|no output open|ninguna salida abierta
+gp200usb.js|pas d'entree MIDI : lecture impossible|no MIDI input: cannot read|sin entrada MIDI: no se puede leer
+gp200usb.js|un envoi est deja en cours|a transfer is already running|ya hay un envío en curso
+gp200usb.js|la pedale a ete debranchee|the pedal was unplugged|la pedalera fue desconectada
+gp200usb.js|numero de patch invalide|invalid preset number|número de preset inválido
+gp200usb.js|slot doit etre 1-|slot must be 1-|el slot debe ser 1-
+gp200usb.js|Taille invalide:|Invalid size:|Tamaño inválido:
+efeito.js|Volume|Volume|Volume
+cenas.js|liga|on|sí
+painel.js|Ligada|On|Activada
+painel.js|Desligada|Off|Desactivada
+nam_engine.js|FiLM ativo (|active FiLM (|FiLM activo (
+app.js|bloco|block|bloque
+app.js|*e|and|y
+pacote.js|cenas|scenes|escenas
+gp200usb.js|valores|values|valores
+guard.js|valor|value|valor
+somtela.js|*para|to|a
+t_timbre.js|Volume|Volume|Volume

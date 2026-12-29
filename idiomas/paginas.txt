@@ -1,0 +1,149 @@
+1 chave|1 footswitch|1 pulsador
+, escolha qual chave chama cada cena.|, choose which footswitch calls each scene.|, elige qué pulsador llama a cada escena.
+Compressor forte somado ao som limpo: mais sustain sem perder a palhetada.|Strong compressor added to the clean sound: more sustain without losing the pick attack.|Compresor fuerte sumado al sonido limpio: más sustain sin perder el ataque de la púa.
+O filtro abre conforme a força da palhetada.|The filter opens with how hard you pick.|El filtro se abre según la fuerza de la púa.
+a IA montou um efeito que não deixa passar som|the AI built an effect that lets no sound through|la IA armó un efecto que no deja pasar sonido
+efeito grande demais|effect too large|efecto demasiado grande
+” nesta pedaleira|” on this pedal|” en esta pedalera
+Estúdio GP-200 (não oficial)|GP-200 Studio (unofficial)|Estudio GP-200 (no oficial)
+ESTÚDIO GP-200|GP-200 STUDIO|ESTUDIO GP-200
+editor não oficial para a GP-200|unofficial editor for the GP-200|editor no oficial para la GP-200
+Estúdio LT (não oficial)|LT Studio (unofficial)|Estudio LT (no oficial)
+ESTÚDIO LT|LT STUDIO|ESTUDIO LT
+editor não oficial para GP-200LT|unofficial editor for GP-200LT|editor no oficial para GP-200LT
+Descreva um som e a IA monta o preset|Describe a sound and the AI builds the preset|Describe un sonido y la IA arma el preset
+IA|AI|IA
+Crie seus próprios efeitos|Create your own effects|Crea tus propios efectos
+BATERIA|DRUMS|BATERÍA
+Tocar / parar|Play / stop|Tocar / parar
+Ritmo|Rhythm|Ritmo
+Volume da bateria|Drum volume|Volumen de la batería
+Gravar e tocar loops com o looper da pedaleira|Record and play loops with the pedal's looper|Grabar y tocar loops con el looper de la pedalera
+TAMANHO|SIZE|TAMAÑO
+Ajustar|Fit|Ajustar
+Entrada, saída, USB, MIDI, chaves e EQ global|Input, output, USB, MIDI, footswitches and global EQ|Entrada, salida, USB, MIDI, pulsadores y EQ global
+Verificar um arquivo de firmware|Check a firmware file|Verificar un archivo de firmware
+Cópia de segurança|Backup copy|Copia de seguridad
+Ajuda e opções|Help and options|Ayuda y opciones
+Tipo de efeito deste bloco|Effect type of this block|Tipo de efecto de este bloque
+Buscar|Search|Buscar
+Nome do preset|Preset name|Nombre del preset
+Preset anterior|Previous preset|Preset anterior
+Próximo preset|Next preset|Preset siguiente
+Volume|Volume|Volumen
+Pan|Pan|Pan
+Tempo|Tempo|Tempo
+Categoria do preset|Preset category|Categoría del preset
+Ajustes do preset|Preset settings|Ajustes del preset
+Expressão, acesso rápido e FX loop|Expression, quick access and FX loop|Expresión, acceso rápido y FX loop
+Divide a cadeia em dois caminhos paralelos.|Splits the chain into two parallel paths.|Divide la cadena en dos caminos paralelos.
+Mover para a esquerda|Move left|Mover a la izquierda
+Mover para a direita|Move right|Mover a la derecha
+Antes da divisão|Before the split|Antes de la división
+Depois da junção|After the merge|Después de la unión
+Antes|Before|Antes
+Depois|After|Después
+Duplo clique: metade|Double click: halfway|Doble clic: mitad
+Mistura|Mix|Mezcla
+Troca a polaridade do caminho B|Flips the polarity of path B|Invierte la polaridad del camino B
+Inverter B|Invert B|Invertir B
+Direita atrasa A, esquerda atrasa B|Right delays A, left delays B|Derecha retrasa A, izquierda retrasa B
+Atraso|Delay|Retraso
+Põe o Atraso que junta A e B, pelos blocos ligados em cada caminho|Sets the Delay that lines up A and B, from the blocks turned on in each path|Pone el Retraso que alinea A y B, según los bloques encendidos en cada camino
+Salvar na pedaleira|Save to the pedal|Guardar en la pedalera
+Salvar em outro slot|Save to another slot|Guardar en otro slot
+Salvar em…|Save to…|Guardar en…
+Abrir arquivo .prst|Open a .prst file|Abrir archivo .prst
+Abrir|Open|Abrir
+Guardar em arquivo .prst|Store in a .prst file|Guardar en archivo .prst
+Desfaz a última mudança (Ctrl+Z). Vale para efeito, knob, liga/desliga, ordem e A/B|Undoes the last change (Ctrl+Z). Works for effect, knob, on/off, order and A/B|Deshace el último cambio (Ctrl+Z). Vale para efecto, knob, encendido/apagado, orden y A/B
+Refaz o que foi desfeito (Ctrl+Y)|Redoes what was undone (Ctrl+Y)|Rehace lo que se deshizo (Ctrl+Y)
+↶ Desfazer|↶ Undo|↶ Deshacer
+↷ Refazer|↷ Redo|↷ Rehacer
+Joga fora as mudanças e deixa o preset como está gravado na pedaleira|Throws away the changes and leaves the preset as saved on the pedal|Descarta los cambios y deja el preset como está guardado en la pedalera
+Volta o que estava gravado antes do último salvamento|Brings back what was stored before the last save|Vuelve a lo que estaba guardado antes de la última vez
+Desfazer gravação|Undo save|Deshacer guardado
+Reler os nomes|Read the names again|Volver a leer los nombres
+Reler|Reload|Releer
+Deixa os presets com o mesmo volume|Makes the presets equally loud|Deja los presets con el mismo volumen
+Monta um timbre parecido com o de uma gravação|Builds a tone similar to a recording|Arma un sonido parecido al de una grabación
+Copiar som|Copy sound|Copiar sonido
+Um arquivo com o preset, os NAM, IR e cenas dele|One file with the preset and its NAMs, IRs and scenes|Un archivo con el preset y sus NAM, IR y escenas
+Toca a base da música e troca de preset e cena na hora marcada|Plays the song's backing track and changes preset and scene at the set time|Toca la base de la canción y cambia de preset y escena en el momento marcado
+Informações|Information|Información
+Autor|Author|Autor
+Nota|Note|Nota
+Desconectada|Disconnected|Desconectada
+Estimativa. O valor real aparece na tela da pedaleira|Estimate. The real value appears on the pedal's screen|Estimación. El valor real aparece en la pantalla de la pedalera
+arraste para cá|drag here|arrastra aquí
+Firmware da GP-200 com Ganho e Volume|GP-200 firmware with Gain and Volume|Firmware de la GP-200 con Gain y Volume
+Firmware da GP-200 com Ganho e Volume, versão 2.11|GP-200 firmware with Gain and Volume, version 2.11|Firmware de la GP-200 con Gain y Volume, versión 2.11
+Solte aqui o firmware oficial da Valeton para a|Drop here the official Valeton firmware for the|Suelta aquí el firmware oficial de Valeton para la
+versão 1.8.0|version 1.8.0|versión 1.8.0
+(só essa versão serve), baixado do|(only that version works), downloaded from the|(solo sirve esa versión), descargado del
+site da Valeton|Valeton website|sitio de Valeton
+. A página monta o|. The page builds the|. La página arma el
+modificado no seu computador. Nada é enviado.|modified firmware on your computer. Nothing is uploaded.|modificado en tu computadora. No se envía nada.
+Só para a GP-200 comum: não serve na GP-200LT nem na JR. Os knobs novos e a versão mais leve só foram testados em emulador, não numa pedaleira real. Guarde o firmware oficial para poder voltar.|Only for the regular GP-200: it does not work on the GP-200LT or the JR. The new knobs and the lighter version were only tested in an emulator, not on a real pedal. Keep the official firmware so you can go back.|Solo para la GP-200 común: no sirve en la GP-200LT ni en la JR. Los knobs nuevos y la versión más liviana solo se probaron en emulador, no en una pedalera real. Guarda el firmware oficial para poder volver.
+ou clique para escolher|or click to choose|o haz clic para elegir
+Imagem ao ligar|Startup image|Imagen al encender
+(opcional): troque a imagem que a pedaleira mostra quando liga. Pode ser uma foto, um desenho ou o nome da banda.|(optional): change the image the pedal shows when it turns on. It can be a photo, a drawing or your band's name.|(opcional): cambia la imagen que la pedalera muestra al encender. Puede ser una foto, un dibujo o el nombre de la banda.
+O que vem nele|What it includes|Qué trae
+NAM com|NAM with|NAM con
+no lugar de Input e Output. O Gain muda a distorção e o corpo do som, com o volume compensado. Com tudo em 50, o som é o da captura|instead of Input and Output. Gain changes the distortion and body of the sound, with the volume compensated. With everything at 50, the sound is the capture's|en lugar de Input y Output. Gain cambia la distorsión y el cuerpo del sonido, con el volumen compensado. Con todo en 50, el sonido es el de la captura
+Bass, Middle e Treble do NAM refeitos|NAM Bass, Middle and Treble redone|Bass, Middle y Treble del NAM rehechos
+NAM, CAB, IR e a parte fixa da cadeia mais leves, com o mesmo som: cabem mais efeitos ligados juntos|Lighter NAM, CAB, IR and fixed part of the chain, with the same sound: more effects fit at once|NAM, CAB, IR y la parte fija de la cadena más livianos, con el mismo sonido: caben más efectos encendidos juntos
+32 slots de NAM, vazios|32 NAM slots, empty|32 slots de NAM, vacíos
+Cadeia dupla de sinal (A/B)|Dual signal chain (A/B)|Cadena doble de señal (A/B)
+Até 8 cenas por preset|Up to 8 scenes per preset|Hasta 8 escenas por preset
+Qualquer efeito em qualquer bloco|Any effect in any block|Cualquier efecto en cualquier bloque
+A cor da luz de cada chave, ou sem luz|The light color of each footswitch, or no light|El color de la luz de cada pulsador, o sin luz
+Afinador novo, maior e mais fácil de ler|New tuner, larger and easier to read|Afinador nuevo, más grande y fácil de leer
+Tela de palco com o nome do preset bem grande (só aparece se você ligar)|Stage screen with the preset name in large letters (only shows if you turn it on)|Pantalla de escenario con el nombre del preset bien grande (solo aparece si la activas)
+A imagem que você quiser ao ligar|Any image you want at startup|La imagen que quieras al encender
+Faça backup dos presets. Tenha no computador os arquivos das suas capturas e IRs.|Back up your presets. Have the files of your captures and IRs on your computer.|Haz una copia de los presets. Ten en la computadora los archivos de tus capturas e IR.
+Abra o programa da Valeton, vá em Firmware Update e escolha o arquivo baixado aqui.|Open the Valeton program, go to Firmware Update and choose the file downloaded here.|Abre el programa de Valeton, ve a Firmware Update y elige el archivo descargado aquí.
+Não desligue nem tire o cabo no meio.|Do not turn it off or unplug the cable halfway.|No la apagues ni quites el cable a la mitad.
+Ligue com o volume baixo.|Turn it on with the volume low.|Enciéndela con el volumen bajo.
+Importe os NAMs pelo Estúdio GP-200, versão 2.4 ou mais nova: ele calibra os knobs para cada captura. NAMs que já estavam na pedaleira usam uma curva genérica até serem importados de novo.|Import your NAMs with GP-200 Studio: it calibrates the knobs for each capture. NAMs already on the pedal use a generic curve until you import them again.|Importa los NAM con Estudio GP-200: calibra los knobs para cada captura. Los NAM que ya estaban en la pedalera usan una curva genérica hasta que los importes de nuevo.
+Para voltar ao original, instale o firmware oficial da Valeton do mesmo jeito.|To go back to the original, install the official Valeton firmware the same way.|Para volver al original, instala el firmware oficial de Valeton de la misma manera.
+Origem e licença|Origin and license|Origen y licencia
+Baseado no|Based on|Basado en
+Custom 0.8.4 R1 do Goaltoday|Goaltoday's Custom 0.8.4 R1|Custom 0.8.4 R1 de Goaltoday
+, que fez o NAM, a cadeia A/B, as cenas e a troca livre de blocos. O Gain, o Volume, os tons do NAM e a versão mais leve são nossos. As modificações são software livre (|, who made the NAM, the A/B chain, the scenes and the free block types. The Gain, the Volume, the NAM tone controls and the lighter version are ours. The modifications are free software (|, que hizo el NAM, la cadena A/B, las escenas y el cambio libre de bloques. El Gain, el Volume, los tonos del NAM y la versión más liviana son nuestros. Las modificaciones son software libre (
+), sem nenhuma garantia.|), with no warranty.|), sin ninguna garantía.
+Código-fonte|Source code|Código fuente
+. O firmware original é da Valeton e não vem nesta página. Projeto de fã, sem ligação com a Valeton.|. The original firmware belongs to Valeton and is not included in this page. Fan project, not affiliated with Valeton.|. El firmware original es de Valeton y no viene en esta página. Proyecto de fans, sin relación con Valeton.
+pedaleira desconhecida|unknown pedal|pedalera desconocida
+Este arquivo é um .zip. Extraia o .bin que está dentro dele e solte o .bin aqui.|This file is a .zip. Extract the .bin inside it and drop the .bin here.|Este archivo es un .zip. Extrae el .bin que está adentro y suéltalo aquí.
+Este já é o nosso firmware. Para mudar a imagem ao ligar, escolha a imagem primeiro. Para voltar à imagem padrão, use o firmware oficial V1.8.0.|This is already our firmware. To change the startup image, choose the image first. To go back to the default image, use the official V1.8.0 firmware.|Este ya es nuestro firmware. Para cambiar la imagen al encender, elige la imagen primero. Para volver a la imagen original, usa el firmware oficial V1.8.0.
+Usar esta imagem|Use this image|Usar esta imagen
+Pronto, com a sua imagem. O arquivo foi conferido.|Done, with your image. The file was checked.|Listo, con tu imagen. El archivo fue comprobado.
+Pronto. O arquivo foi conferido byte a byte.|Done. The file was checked byte by byte.|Listo. El archivo fue comprobado byte por byte.
+Arquivo grande demais para ser um firmware.|File too large to be a firmware.|Archivo demasiado grande para ser un firmware.
+Imagem colocada no firmware.|Image placed in the firmware.|Imagen puesta en el firmware.
+De volta à imagem padrão.|Back to the default image.|De vuelta a la imagen original.
+Firmware completo da GP-200LT|Full GP-200LT firmware|Firmware completo de la GP-200LT
+Firmware completo da GP-200LT, versão 2.11|Full GP-200LT firmware, version 2.11|Firmware completo de la GP-200LT, versión 2.11
+Solte aqui o firmware oficial da Valeton para a GP-200LT,|Drop here the official Valeton firmware for the GP-200LT,|Suelta aquí el firmware oficial de Valeton para la GP-200LT,
+(só essa versão serve), baixado do site da Valeton. A página monta o|(only that version works), downloaded from the Valeton website. The page builds the|(solo sirve esa versión), descargado del sitio de Valeton. La página arma el
+completo no seu computador. Nada é enviado.|full firmware on your computer. Nothing is uploaded.|completo en tu computadora. No se envía nada.
+Só para a GP-200LT. As cenas, a cadeia A/B, a proteção contra travamento e os knobs novos do NAM só foram testados em emulador, não numa pedaleira real. Guarde o firmware oficial para poder voltar.|Only for the GP-200LT. The scenes, the A/B chain, the freeze protection and the new NAM knobs were only tested in an emulator, not on a real pedal. Keep the official firmware so you can go back.|Solo para la GP-200LT. Las escenas, la cadena A/B, la protección contra cuelgues y los knobs nuevos del NAM solo se probaron en emulador, no en una pedalera real. Guarda el firmware oficial para poder volver.
+Cenas: até 8 sons por preset (A a H), montados pelo Estúdio LT|Scenes: up to 8 sounds per preset (A to H), built in LT Studio|Escenas: hasta 8 sonidos por preset (A a H), armados en Estudio LT
+Efeitos próprios: até 8 efeitos criados com a IA do Estúdio, no lugar dos de fábrica que você escolher. Dá para tirar quando quiser|Your own effects: up to 8 effects made with the Studio's AI, in place of the factory ones you choose. Remove them whenever you want|Efectos propios: hasta 8 efectos creados con la IA del Estudio, en lugar de los de fábrica que elijas. Se pueden quitar cuando quieras
+Cadeia dupla de sinal (A/B), agora com NAM e AMP alinhados|Dual signal chain (A/B), now with NAM and AMP aligned|Cadena doble de señal (A/B), ahora con NAM y AMP alineados
+Proteção contra travamento: com efeitos demais, a pedaleira pausa os menos importantes em vez de travar|Freeze protection: with too many effects, the pedal pauses the less important ones instead of freezing|Protección contra cuelgues: con demasiados efectos, la pedalera pausa los menos importantes en vez de colgarse
+32 slots de NAM, vazios, com seis knobs|32 NAM slots, empty, with six knobs|32 slots de NAM, vacíos, con seis knobs
+12 SnapTones de AMP e 5 de DST|12 AMP SnapTones and 5 DST ones|12 SnapTones de AMP y 5 de DST
+Troca de preset pelo footswitch|Preset change by footswitch|Cambio de preset con el footswitch
+Luzes dos footswitches apagadas, até você escolher a cor de cada uma no Estúdio LT|Footswitch lights off, until you choose each color in LT Studio|Luces de los footswitches apagadas, hasta que elijas el color de cada una en Estudio LT
+Use o Estúdio LT (Windows ou Mac) versão 2.11 ou mais nova para montar as cenas, escolher as luzes e a cadeia A/B e importar NAMs.|Use LT Studio (Windows or Mac) to build the scenes, choose the lights and the A/B chain and import NAMs.|Usa Estudio LT (Windows o Mac) para armar las escenas, elegir las luces y la cadena A/B e importar NAM.
+Créditos|Credits|Créditos
+Baseado no ANLX v0.4.7, usado com autorização do autor. NAM e cadeia paralela têm como referência o projeto do Goaltoday (GPL-3.0). Projeto de fã, gratuito e não oficial, sem ligação com a Valeton. Valeton, GP-200 e GP-200LT são marcas dos seus donos. Use por sua conta e risco.|Based on ANLX v0.4.7, used with the author's permission. NAM and the parallel chain take Goaltoday's project (GPL-3.0) as reference. Free, unofficial fan project, not affiliated with Valeton. Valeton, GP-200 and GP-200LT are trademarks of their owners. Use at your own risk.|Basado en ANLX v0.4.7, usado con autorización del autor. NAM y la cadena paralela tienen como referencia el proyecto de Goaltoday (GPL-3.0). Proyecto de fans, gratuito y no oficial, sin relación con Valeton. Valeton, GP-200 y GP-200LT son marcas de sus dueños. Úsalo bajo tu propio riesgo.
+Este já é o firmware completo. Não precisa montar de novo.|This is already the full firmware. No need to build it again.|Este ya es el firmware completo. No hace falta armarlo de nuevo.
+Solte aqui o seu firmware|Drop here your|Suelta aquí tu firmware
+ANLX v0.4.7 da GP-200LT|ANLX v0.4.7 firmware for the GP-200LT|ANLX v0.4.7 de la GP-200LT
+(arquivo c3c8b324). A página monta o|(file c3c8b324). The page builds the|(archivo c3c8b324). La página arma el
+Solte o .bin do ANLX aqui|Drop the ANLX .bin here|Suelta el .bin de ANLX aquí
+Este não é o ANLX v0.4.7 (arquivo c3c8b324) da GP-200LT. Firmware da GP-200 comum ou da JR não serve.|This is not ANLX v0.4.7 (file c3c8b324) for the GP-200LT. Firmware for the regular GP-200 or the JR does not work.|Este no es el ANLX v0.4.7 (archivo c3c8b324) de la GP-200LT. El firmware de la GP-200 común o de la JR no sirve.
+GP-200 comum|regular GP-200|GP-200 común

@@ -1,0 +1,116 @@
+# pedacos de frase procurados pelas expressoes dos testes de tela: pt|en|es (o mais longo vale primeiro)
+está com o nosso firmware|has our firmware|tiene nuestro firmware
+já está com o (nosso )?firmware|already has (our )?firmware|ya tiene (nuestro |el )?firmware
+Nosso firmware da GP-200|Our GP-200 firmware|Nuestro firmware de la GP-200
+nosso firmware|our firmware|nuestro firmware
+cenas|scenes|escenas
+não é usada|not used|no se usa
+em uso|in use|en uso
+O novo traz|The new one|El nuevo
+GP-200 comum|regular GP-200|GP-200 común
+Montar o firmware|Build the firmware|Crear el firmware
+^Montar|^Build|^Crear
+^INSTALAR|^INSTAL|^INSTALAR
+^Outra|^Another|^(Otra|Otro)
+^Processador|^Processor|^Procesador
+Processador|Processor|Procesador
+Não coube|did not fit|No cupo
+íntegro|Intact|íntegro
+reconhecida|Recognized|reconocida
+Não instale|Do not install|No instales
+corrompido|corrupted|dañado
+cortado|is cut|cortado
+não confirmou|did not confirm|no confirmó
+não tem este recurso|does not have this feature|no tiene esta función
+A confirmar na pedaleira|To be confirmed on the pedal|Por confirmar en la pedalera
+luzes|lights|luces
+Calibrando|Calibrating|Calibrando
+confirmados|confirmed|confirmar
+^Firmware da |firmware|^Firmware de la 
+a que vem no firmware|the one that comes with the firmware|la que viene en el firmware
+Escolha uma imagem|Choose an image|Elige una imagen
+assim que vai aparecer|This is how it will look|Así va a aparecer
+a sua|yours|la tuya
+minha-imagem|my-image|mi-imagen
+com outra imagem ao ligar|with a different startup image|con otra imagen al encender
+não reconhec|not recogni|no reconoc
+desconhec|unknown|desconoc
+não consegui abrir|could not open|no pude abrir
+Já é|This is already|Este ya es
+já é o nosso|already our|ya es nuestro
+está na pedaleira|is on the pedal|está en la pedalera
+na pedaleira agora|on the pedal now|en la pedalera ahora
+alinhados|aligned|alineados
+Pausado para não travar|Paused to avoid freezing|Pausado para no bloquearse
+Gravar a Base|Save the Base|Grabar la Base
+sem efeito|without the effect|sin efecto
+Escreva o efeito|Type the effect|Escribe el efecto
+Construindo|Building|Construyendo
+cota|quota|cuota
+limite|limit|límite
+amanh|tomorrow|mañana
+espere|wait|espera
+no lugar de um efeito|takes the place of|en el lugar de uno
+bloco vazio|empty block|bloque vacío
+Efeito em uso|Effect in use|Efecto en uso
+volta para esse lugar|goes back to that place|vuelve a ese lugar
+vale a daqui|the one from here is used|vale la de aquí
+ficou mais leve|is lighter now|quedó más liviano
+efeitos de fábrica voltam|factory effects go back|efectos de fábrica vuelven
+Conecte a pedaleira|Connect the pedal|Conecta (primero )?la pedalera
+18 anos|over 18|18 años
+Pensando|Thinking|Pensando
+substitu|replaced|reemplaza
+não salvas|Unsaved|sin guardar
+Gravado em|Saved to|Grabado en
+gravado em|saved to|grabado en
+Desfazer|Undo|Deshacer
+recuperado|restored|recuperado
+Receber MIDI por|Receive MIDI via|Recibir MIDI por
+Gravando|Recording|Grabando
+Junta em um arquivo|Puts in one file|Junta en un archivo
+não abriu|did not open|no abrió
+danificado|damaged|dañado
+continuam como est|stay as they are|siguen como est
+Descartar|Discard|Descartar
+Toque agora|Play now|Toca ahora
+Ouvindo|Listening|Escuchando
+desconectada|disconnected|desconectó
+Fora do acerto|Left out|Fuera del ajuste
+Adicione a primeira|Add the first|Agrega la primera
+Falta um ajuste|One setting is missing|Falta un ajuste
+Volumes gravados|Volumes written|Volúmenes grabados
+de antes de volta|Previous volumes are back|Volvieron los volúmenes
+distorcido|distorted|distorsionado
+Medido na gravação|Measured from the recording|Medido en la grabación
+Toque a mesma|Play the same|Toca la misma
+A diferença foi|The difference went|La diferencia pasó
+foi de|went from|pasó de
+para|to|a
+voltou ao que estava gravado|is back to what was stored|volvió a lo que estaba grabado
+cena B|scene B|escena B
+já tem|already has|ya tiene
+vai junto|included|va incluido
+Erro|Error|Error
+vazio|empty|vac[ií]o
+Parar|Stop|Parar
+Tirar|Remove|Quitar
+falta|missing|falta
+([\d,]+)|([\d.,]+)|([\d,]+)
+3 tentativas|3 attempts|3 intentos
+^Firmware da|^GP-200(LT)? firmware|^Firmware de la
+com a sua imagem|with your image|con tu imagen
+está com o nosso firmware 2\\.8\\. O novo traz|has our firmware 2\\.8\\. The new one brings|tiene nuestro firmware 2\\.8\\. El nuevo trae
+Custom do Goaltoday|Goaltoday Custom|Custom de Goaltoday
+Sem CAB|No CAB|Sin CAB
+fica fraco|gets weak|queda débil
+o som some|the sound disappears|el sonido desaparece
+Só um caminho tem NAM|Only one path has a NAM|Solo un camino tiene NAM
+não é um preset completo|is not a complete preset|no es un preset completo
+versão mais nova|newer version|versión más nueva
+mais nova|newer|más nueva
+demais|too|demasiado
+hoje|today|hoy
+4 cenas|4 scenes|4 escenas
+Reimporte este NAM para os knobs funcionarem direito|Import this NAM again so the knobs work properly|Vuelve a importar este NAM para que los knobs funcionen bien
+não guarda a calibração|does not store the|no guarda la calibración

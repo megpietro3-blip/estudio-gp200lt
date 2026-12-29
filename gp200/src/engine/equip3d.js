@@ -201,11 +201,21 @@ Coro Dimensao|l|#6f8fa8|#f4fbff|liso|onda|reta
 Caixa Giratoria|v|#7a4522|#f3dfae|cromo|nada|serif`);
 const COR=[['#4f7a3a','#c0772a','#2f6f8f'],['#26262b'],['#a8452a','#2f7d5a','#c79a2a','#5a2f6e','#2b2d33','#8a2230'],0,['#2c2e33'],0,['#1f4d5c','#2f4a3a','#4a2b5e'],['#3a5fa0','#7a3d7a','#2f8f8f','#5a4a9a'],['#5a3a78','#254a78','#7a3b26'],['#1f5a6a','#4a3a7a','#7a5a3a'],['#2a2c30'],['#12302e']];
 const SL=['mola','x','dente','','nada','','nada','onda','ecos','arcos','x','rede'];
+// os nossos pedais instalados pelo programa em outro idioma sao o mesmo desenho
+for(const l of `Serra Sueca|Swedish Saw|Sierra Sueca
+Metal Cavado|Scooped Metal|Metal Hueco
+Ouro Velho|Old Gold|Oro Viejo
+Pelucia|Plush|Peluche
+Faisca|Spark|Chispa
+Fuzz Oitavado|Octave Fuzz|Fuzz Octavado
+Oitavador|Octaver|Octavador
+Coro Dimensao|Dim Chorus|Coro Dimension
+Caixa Giratoria|Rotary Cabinet|Caja Giratoria`.split(/\r?\n/)){ const [p,...o]=l.split('|'); for(const n of o) PD[n]=PD[p]; }
 /** Ficha do pedal: a tabela, ou uma inventada do nome (efeitos proprios). */
 function ficha(f,nm){ const n=String(nm).trim(), a=PD[n]; if(a&&!((f===2||f===0)&&n==='Tape')) return a; const h=hash(n), C=COR[f]||COR[2], c=C[h%C.length]; return {s:f===1||f===10?'w':f===6?'q':'m',c,i:claro(c)?'#1f1b18':'#f6f0e2',k:[['padrao','cromo','liso','hex'][(h>>>6)%4]],a:SL[f]==='x'?'nada':SL[f]||'onda',ft:['reta','larga','serif','maq'][(h>>>9)%4]}; }
 /** Monta um pedal. V: valores 0 a 1 dos knobs; W: chaves [0/1]. */
 const ACENTO={Pelucia:'Pelúcia',Faisca:'Faísca','Coro Dimensao':'Coro Dimensão','Caixa Giratoria':'Caixa Giratória'};
-function pedal(f,nm,on,V,W){ const F=ficha(f,nm), L=[], n=V.length, p=nm==='Penesas'||nm==='Ouro Velho'?{t:'pinta',c:F.c,r:.36,m:.55,v:1.6,q:[0,0,0,.25],e:3}:pinta(F.c,1.7,.05), rot=[-.40,.34], hh=hash(nm); nm=ACENTO[nm]||nm; let w,h,d, tilt; const kn=(R,x,y,z,v)=>knob(L,F.k[0],x,y,z,R,v,F.k[1]);
+function pedal(f,nm,on,V,W){ const F=ficha(f,nm), L=[], n=V.length, p=nm==='Penesas'||F.c==='#c79a3c'?{t:'pinta',c:F.c,r:.36,m:.55,v:1.6,q:[0,0,0,.25],e:3}:pinta(F.c,1.7,.05), rot=[-.40,.34], hh=hash(nm); nm=ACENTO[nm]||nm; let w,h,d, tilt; const kn=(R,x,y,z,v)=>knob(L,F.k[0],x,y,z,R,v,F.k[1]);
   const ledC=['#ff3b30','#ff3b30','#3ea0ff','#48e06a','#ffb52e'][hh%5];
   const poeK=(cx0,cy0,aw,ah,z,mx,tri)=>{ const q=grade(n+0,aw,ah,mx,tri); q.P.forEach((a,i)=>kn(q.R,cx0+a[0],cy0+a[1],typeof z==='function'?z(cy0+a[1]):z,V[i])); };
   if(F.s==='w'){ w=104; h=262; d=64; const a=-.13+.2*((V.length?V[0]:.5)-.5)*2*.55, C=livre([[-41,-122],[41,-122],[44,-40],[47,70],[44,108],[30,122],[-30,122],[-44,108],[-47,70],[-44,-40]]); const g=M(T(0,0,34),RX(a)); L.push(pc('wb',()=>ergue(livre([[-50,-126],[50,-126],[53,70],[49,112],[34,128],[-34,128],[-49,112],[-53,70]]),22,3,1.5),martel(F.c)),pc('wr',()=>ergue(C,18,4,0),pinta(F.c,1.5),g),pc('wg',()=>ergue(C.map(c=>[c[0]*.86,c[1]*.9,c[2],c[3]]),3.4,1.2),BORR,M(g,T(0,4,17.6))));

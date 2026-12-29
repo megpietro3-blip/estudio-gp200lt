@@ -1,0 +1,56 @@
+*¦megpietro3-blip/estudio-gp200lt¦megpietro3-blip/gp200lt-studio¦megpietro3-blip/estudio-gp200lt-es
+*¦<html lang="pt-BR">¦<html lang="en">¦<html lang="es">
+*¦toLocaleString('pt-BR')¦toLocaleString('en-US')¦toLocaleString('es-ES')
+*¦.replace('.',',')¦.replace('.','.')¦.replace('.',',')
+*¦Brazilian Portuguese¦English¦Spanish
+*¦GP200-firmware-ganho-volume¦GP200-firmware-gain-volume¦GP200-firmware-gain-volume
+*¦GP200LT-firmware-completo¦GP200LT-full-firmware¦GP200LT-firmware-completo
+*¦GP200LT-para-quem-ja-tem-ANLX¦GP200LT-if-you-already-have-ANLX¦GP200LT-si-ya-tienes-ANLX
+*¦Estudio-GP200.html¦GP200-Studio.html¦Estudio-GP200-ES.html
+*¦Estudio-LT.html¦GP200LT-Studio.html¦Estudio-LT-ES.html
+*¦-minha-imagem¦-my-image¦-mi-imagen
+*¦INSTALAR_GP-200¦INSTALL_GP-200¦INSTALAR_GP-200
+src/app.js¦(v<0?'E ':'D ')¦(v<0?'L ':'R ')¦(v<0?'I ':'D ')
+gp200/src/app.js¦(v<0?'E ':'D ')¦(v<0?'L ':'R ')¦(v<0?'I ':'D ')
+src/app.js¦/^Erro/.test¦/^Error/.test¦/^Error/.test
+gp200/src/app.js¦/^Erro/.test¦/^Error/.test¦/^Error/.test
+**/app.css¦arraste para cá¦drag here¦arrastra aquí
+mac/build.py¦'Estúdio GP-200','Estudio GP-200'¦'GP-200 Studio','GP-200 Studio'¦'Estudio GP-200 ES','Estudio GP-200 ES'
+mac/build.py¦'Estúdio LT','Estudio LT'¦'LT Studio','LT Studio'¦'Estudio LT ES','Estudio LT ES'
+mac/build.py¦'br.estudio.gp200'¦'br.estudio.gp200.en'¦'br.estudio.gp200.es'
+mac/build.py¦'br.estudio.gp200lt'¦'br.estudio.gp200lt.en'¦'br.estudio.gp200lt.es'
+mac/build.py¦Se o app nao abrir - ¦If the app does not open - ¦Si la app no abre - 
+mac/pkg/launcher.sh¦Saiu a versão $1. Você usa a $CUR. Esta precisa ser baixada pela página do projeto.¦Version $1 is out. You use $CUR. This one must be downloaded from the project page.¦Salió la versión $1. Usas la $CUR. Esta hay que descargarla desde la página del proyecto.
+mac/pkg/launcher.sh¦Agora não¦Not now¦Ahora no
+mac/pkg/launcher.sh¦Abrir a página¦Open the page¦Abrir la página
+mac/pkg/launcher.sh¦Saiu a versão $1. Você usa a $CUR. Atualizar agora? Seus ajustes ficam como estão.¦Version $1 is out. You use $CUR. Update now? Your settings stay as they are.¦Salió la versión $1. Usas la $CUR. ¿Actualizar ahora? Tus ajustes quedan como están.
+mac/pkg/launcher.sh¦\"Atualizar\"¦\"Update\"¦\"Actualizar\"
+mac/pkg/launcher.sh¦Não consegui baixar a versão nova. O programa continua na $CUR.¦Could not download the new version. The app stays on $CUR.¦No pude descargar la versión nueva. El programa sigue en la $CUR.
+mac/pkg/launcher.sh¦Versão $1 pronta. Feche a janela do programa e abra de novo.¦Version $1 is ready. Close the app window and open it again.¦Versión $1 lista. Cierra la ventana del programa y ábrelo de nuevo.
+mac/pkg/launcher.sh¦Não consegui preparar o programa na sua pasta Biblioteca.¦Could not prepare the app in your Library folder.¦No pude preparar el programa en tu carpeta Biblioteca.
+mac/pkg/launcher.sh¦Este programa precisa do Google Chrome, do Microsoft Edge ou do Brave na pasta Aplicativos. O Safari não conversa com a pedaleira. Instale um deles e abra de novo.¦This app needs Google Chrome, Microsoft Edge or Brave in the Applications folder. Safari cannot talk to the pedal. Install one of them and open the app again.¦Este programa necesita Google Chrome, Microsoft Edge o Brave en la carpeta Aplicaciones. Safari no se comunica con la pedalera. Instala uno de ellos y abre de nuevo.
+host/Program.cs¦"Estudio GP-200 (nao oficial)"¦"GP-200 Studio (unofficial)"¦"Estudio GP-200 (no oficial)"
+host/Program.cs¦AssemblyProduct("Estudio GP-200")¦AssemblyProduct("GP-200 Studio")¦AssemblyProduct("Estudio GP-200 ES")
+host/Program.cs¦Editor independente para a GP-200¦Independent editor for the GP-200¦Editor independiente para la GP-200
+host/Program.cs¦"Estudio LT (nao oficial)"¦"LT Studio (unofficial)"¦"Estudio LT (no oficial)"
+host/Program.cs¦AssemblyProduct("Estudio LT")¦AssemblyProduct("LT Studio")¦AssemblyProduct("Estudio LT ES")
+host/Program.cs¦Editor independente para GP-200LT¦Independent editor for GP-200LT¦Editor independiente para GP-200LT
+host/Program.cs¦"Estúdio GP-200 (não oficial)", Key = "EstudioGP200"¦"GP-200 Studio (unofficial)", Key = "EstudioGP200EN"¦"Estudio GP-200 (no oficial)", Key = "EstudioGP200ES"
+host/Program.cs¦"Estúdio LT (não oficial)", Key = "EstudioLT"¦"LT Studio (unofficial)", Key = "EstudioLTEN"¦"Estudio LT (no oficial)", Key = "EstudioLTES"
+host/Program.cs¦47210 a 47213¦47210 to 47213¦47210 a 47213
+host/Program.cs¦47200 a 47203¦47200 to 47203¦47200 a 47203
+host/Program.cs¦As portas internas ¦The internal ports ¦Los puertos internos 
+host/Program.cs¦ estão em uso por outro programa. Reinicie o computador e tente de novo.¦ are in use by another program. Restart the computer and try again.¦ están en uso por otro programa. Reinicia la computadora e inténtalo de nuevo.
+host/Program.cs¦Não encontrei o Microsoft Edge nem o Google Chrome. Um deles é necessário para abrir a janela.¦Could not find Microsoft Edge or Google Chrome. One of them is needed to open the window.¦No encontré Microsoft Edge ni Google Chrome. Se necesita uno de ellos para abrir la ventana.
+host/Program.cs¦Falha ao iniciar: ¦Failed to start: ¦Error al iniciar: 
+host/Program.cs¦"arquivo grande demais"¦"file too large"¦"archivo demasiado grande"
+host/Program.cs¦"conteúdo inesperado"¦"unexpected content"¦"contenido inesperado"
+host/Program.cs¦"faltam arquivos"¦"files missing"¦"faltan archivos"
+host/Program.cs¦"resposta estranha"¦"strange answer"¦"respuesta extraña"
+host/Program.cs¦"sem internet"¦"no internet"¦"sin internet"
+host/Program.cs¦não há versão nova para este programa¦there is no new version for this app¦no hay versión nueva para este programa
+host/Program.cs¦o arquivo chegou diferente do esperado¦the file arrived different from expected¦el archivo llegó diferente de lo esperado
+host/Program.cs¦Escolha a pasta do programa GP-200 da Valeton¦Choose the folder of Valeton's GP-200 program¦Elige la carpeta del programa GP-200 de Valeton
+.github/workflows/publicar.yml¦"Estúdio GP-200 e GP-200LT $($v.TrimStart('v')) (Windows e Mac)"¦"GP-200 and GP-200LT Studio $($v.TrimStart('v')) (Windows and Mac)"¦"Estudio GP-200 y GP-200LT $($v.TrimStart('v')) (Windows y Mac)"
+host/Program.cs¦Esta pasta não tem as figuras da GP-200.¦This folder does not have the GP-200 pictures.¦Esta carpeta no tiene las figuras de la GP-200.
+*¦INSTALAR-GP-200¦INSTALL-GP-200¦INSTALAR-GP-200

@@ -1,5 +1,5 @@
 // firmware LT com efeitos, emulado. Nada de USB real.
-const F=require('../ab27/blib/fw.js');const {Pedal,setBlk,tlv,N}=F;const fs=require('fs');const R='D:/Users/pipaj/Downloads/Projetos/estudio-gp200lt/src/',E=require(R+'engine/efeito.js');
+const F=require('../ab27/blib/fw.js');const {Pedal,setBlk,tlv,N}=F;const fs=require('fs');const R=__dirname+'/../../../src/',E=require(R+'engine/efeito.js');
 const Z=0x6E3000,cat=JSON.parse(fs.readFileSync(R+'catalog.json','utf8'));
 const crc32=(u,c=~0)=>{for(const x of u){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xEDB88320&-(c&1));}return ~c>>>0;};
 class P25 extends Pedal{constructor(o={}){super(__dirname+'/'+(o.img||'f25.bin'),{cache:__dirname+'/'+(o.cache||'c25.json'),...o});this.k=1;const P=this,val=()=>(0xFFFFFF-Math.floor(P.e.vm.ic()*P.k))&0xFFFFFF;
