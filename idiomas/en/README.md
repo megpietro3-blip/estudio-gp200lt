@@ -17,7 +17,9 @@ All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-st
 
 Each app works only with its own pedal and refuses the other one. None of them works with the GP-200 JR.
 
-> Fan project. Not affiliated with Valeton. Use at your own risk and make a backup first.
+> **Use at your own risk.** Even though the author tests on their own GP-200LT, everyone installs and uses this at their own risk, with no warranty. Not every feature has been confirmed on a real pedal, and the regular GP-200 version was only tested in an emulator.
+>
+> Fan project, not affiliated with Valeton. Make a backup first.
 
 ## What it does
 
@@ -308,7 +310,7 @@ Global settings:
 
 ## Status
 
-Everything was tested with a simulated pedal or with the firmware in an emulator. Not yet confirmed on a real pedal:
+The automatic tests use a simulated pedal and the firmware in an emulator. All of this still needs confirming on real pedals:
 
 - custom effects, new pedals, the looper from the app and a different model per scene, on both pedals;
 - Equal volume, Copy sound and Show mode, with the sound and timing of a real pedal;

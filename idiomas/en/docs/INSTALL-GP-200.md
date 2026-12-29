@@ -2,7 +2,7 @@
 
 Only for the **regular GP-200**, on Windows or Mac. Do not use it on the GP-200LT or the GP-200 JR. For the LT, see [this other guide](INSTALL-GP-200LT.md).
 
-> **Experimental.** The new NAM Gain and Volume were only tested in an emulator, not on a real pedal. Install at your own risk.
+> **Experimental.** The new NAM Gain and Volume were only tested in an emulator, not on a real pedal. Everyone installs it at their own risk, with no warranty.
 
 ## What this firmware changes
 

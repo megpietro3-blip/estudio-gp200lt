@@ -69,7 +69,7 @@ recuperado|restored|recuperado
 Receber MIDI por|Receive MIDI via|Recibir MIDI por
 Gravando|Recording|Grabando
 Junta em um arquivo|Puts in one file|Junta en un archivo
-não abriu|did not open|no abrió
+não abriu|did not open|no se abrió
 danificado|damaged|dañado
 continuam como est|stay as they are|siguen como est
 Descartar|Discard|Descartar
@@ -114,3 +114,5 @@ hoje|today|hoy
 4 cenas|4 scenes|4 escenas
 Reimporte este NAM para os knobs funcionarem direito|Import this NAM again so the knobs work properly|Vuelve a importar este NAM para que los knobs funcionen bien
 não guarda a calibração|does not store the|no guarda la calibración
+Volumes gravados|Volumes written|Volúmenes grabados
+Tela de palco|Stage screen|Pantalla de escenario

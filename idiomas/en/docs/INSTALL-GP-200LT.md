@@ -2,7 +2,9 @@
 
 Only for the **GP-200LT**, on Windows or Mac. Do not use it on the regular GP-200 or the GP-200 JR.
 
-> **Experimental.** Custom effects, scenes, light colors, the new tuner, the stage screen, the A/B chain, the new NAM knobs and the freeze protection were only tested in an emulator, not on a real pedal. Install at your own risk.
+> **Experimental.** Custom effects, scenes, light colors, the new tuner, the stage screen, the A/B chain, the new NAM knobs and the freeze protection have not all been confirmed on a real pedal yet.
+>
+> **Use at your own risk.** Even though the author tests on their own GP-200LT, everyone installs and uses this at their own risk, with no warranty. Not every feature has been confirmed on a real pedal, and the regular GP-200 version was only tested in an emulator.
 
 ## What to download
 

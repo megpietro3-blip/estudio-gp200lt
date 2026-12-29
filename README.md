@@ -17,7 +17,9 @@ Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/est
 
 Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na GP-200 JR.
 
-> Projeto de fã. Não tem ligação com a Valeton. Use por sua conta e risco e faça backup antes.
+> **Use por sua conta e risco.** Mesmo com os testes na GP-200LT do autor, cada pessoa instala e usa por conta própria, sem garantia. Nem todas as funções foram confirmadas em pedaleira real, e a versão da GP-200 comum só foi testada em emulador.
+>
+> Projeto de fã, sem ligação com a Valeton. Faça backup antes.
 
 ## O que faz
 
@@ -311,7 +313,7 @@ Ajustes gerais:
 
 ## Estado
 
-Tudo foi testado com pedaleira simulada ou com o firmware em emulador. Ainda não foi confirmado numa pedaleira real:
+Os testes automáticos usam pedaleira simulada e o firmware em emulador. Ainda falta confirmar tudo isto em pedaleiras reais:
 
 - os efeitos próprios, os pedais novos, o looper pelo programa e a troca de modelo por cena, nas duas pedaleiras;
 - Volume igual, Copiar som e Modo show, com o som e o tempo de uma pedaleira de verdade;

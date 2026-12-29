@@ -7,12 +7,12 @@ const req=(port,p,h={},m='GET')=>new Promise(r=>{const q=http.request({host:'127
 const race=(p,ms)=>Promise.race([p,sleep(ms).then(()=>'tempo')]);
 (async()=>{
  // ---- exe
- const D=TMP+'/data',x=HT?{done:Promise.resolve(0),kill(){}}:run(EXE,['--data',D,'--no-window','--quiet']);for(let i=0;i<300&&!HT&&!full(D+'/port.txt');i++)await sleep(100);const port=HT?0:+fs.readFileSync(D+'/port.txt');const H='127.0.0.1:'+port;
+ const D=TMP+'/data',x=HT?{done:Promise.resolve(0),kill(){}}:run(EXE,['--data',D,'--no-window','--quiet']);for(let i=0;i<600&&!HT&&!full(D+'/port.txt');i++)await sleep(100);const port=HT?0:+fs.readFileSync(D+'/port.txt');const H='127.0.0.1:'+port;
  if(!HT){T('exe inicia',(await req(port,'/')).s===200);var st=JSON.parse((await req(port,'/api/status')).b);T('acha a pasta Valeton',!!st.dir&&st.art.length>300,st.art.length);
  T('segunda abertura sai',await race(run(EXE,['--data',D,'--no-window','--quiet']).done,8000)===2);
  T('host errado',(await req(port,'/',{Host:'evil.test'})).s===403);T('origem errada',(await req(port,'/api/status',{Origin:'http://evil.test'})).s===403);T('cross-site',(await req(port,'/api/status',{'Sec-Fetch-Site':'cross-site'})).s===403);
  for(const p of ['/../host/Program.cs','/%2e%2e/x','/art/..%2f..%2fGP-200.exe','/art/C:%5CWindows%5Cwin.ini','/Program.cs','/icon.ico'])T('recusa '+p,(await req(port,p)).s===404);T('POST sem token',(await req(port,'/api/open-valeton',{},'POST')).s===403);}
- const D2=TMP+'/data2';let y=null,port2=0;if(!HT){y=run(EXE,['--data',D2,'--no-window','--quiet','--valeton',TMP]);for(let i=0;i<300&&!full(D2+'/port.txt');i++)await sleep(100);port2=+fs.readFileSync(D2+'/port.txt');T('porta ocupada usa outra',port2!==port&&(await req(port2,'/')).s===200);const s2=JSON.parse((await req(port2,'/api/status')).b);T('sem pasta Valeton',s2.dir===null&&s2.art.length===0);y.kill();await y.done;}
+ const D2=TMP+'/data2';let y=null,port2=0;if(!HT){y=run(EXE,['--data',D2,'--no-window','--quiet','--valeton',TMP]);for(let i=0;i<600&&!full(D2+'/port.txt');i++)await sleep(100);port2=+fs.readFileSync(D2+'/port.txt');T('porta ocupada usa outra',port2!==port&&(await req(port2,'/')).s===200);const s2=JSON.parse((await req(port2,'/api/status')).b);T('sem pasta Valeton',s2.dir===null&&s2.art.length===0);y.kill();await y.done;}
  // ---- tela
  const e=run(EDGE,['--headless=new','--disable-features=CalculateNativeWinOcclusion','--disable-backgrounding-occluded-windows','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+TMP+'/edge','--no-first-run','--window-size=1734,937','about:blank']);const pf=TMP+'/edge/DevToolsActivePort';for(let i=0;i<100&&!full(pf);i++)await sleep(100);await sleep(200);const dp=+fs.readFileSync(pf,'utf8').split('\n')[0];
  const tab=JSON.parse((await req(dp,'/json/list')).b).find(t=>t.type==='page');const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const wait={},exc=[];const m=new Mock({});

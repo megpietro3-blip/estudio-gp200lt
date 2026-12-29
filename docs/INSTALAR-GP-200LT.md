@@ -2,7 +2,9 @@
 
 Só para a **GP-200LT**, no Windows ou no Mac. Não use na GP-200 comum nem na GP-200 JR.
 
-> **Experimental.** Os efeitos próprios, as cenas, a cor das luzes, o afinador novo, a tela de palco, a cadeia A/B, os knobs novos do NAM e a proteção contra travamento só foram testados em emulador, não numa pedaleira real. Instale por sua conta e risco.
+> **Experimental.** Os efeitos próprios, as cenas, a cor das luzes, o afinador novo, a tela de palco, a cadeia A/B, os knobs novos do NAM e a proteção contra travamento ainda não foram todos confirmados em pedaleira real.
+>
+> **Use por sua conta e risco.** Mesmo com os testes na GP-200LT do autor, cada pessoa instala e usa por conta própria, sem garantia. Nem todas as funções foram confirmadas em pedaleira real, e a versão da GP-200 comum só foi testada em emulador.
 
 ## O que baixar
 
