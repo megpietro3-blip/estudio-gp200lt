@@ -2,12 +2,14 @@
 
 Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac. Editam presets, importam capturas NAM, controlam a cadeia paralela A/B e criam timbres e efeitos com IA, de graça.
 
+![Equipamentos em 3D](docs/prints/3d-equipamentos.png)
+
 ## Baixe o seu
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.11.exe` | `GP-200-Mac-2.11.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.11.exe` | `GP-200LT-Mac-2.11.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.12.exe` | `GP-200-Mac-2.12.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.12.exe` | `GP-200LT-Mac-2.12.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -19,6 +21,9 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 
 - **IA de timbres**: descreva o som, uma música ou um guitarrista, e ela monta o preset. [Como usar](#ia).
 - **Efeitos próprios**: peça um delay, um reverb, um compressor ou o que imaginar. A IA cria um efeito novo, você ouve no computador e coloca na pedaleira. [Como usar](#efeitos-próprios).
+- **Equipamentos em 3D**: cada pedal, amp e caixa aparece como um equipamento de verdade, com animação ao trocar. Os knobs do desenho também giram. Em computador fraco, desligue no botão **?**.
+- **Pedais novos**: nove pedais nossos guardados no programa, entre eles um oitavador. Você instala só os que quiser. [Como usar](#pedais-novos).
+- **Looper**: um painel para gravar, sobrepor e tocar o looper da pedaleira. [Como usar](#looper).
 - **Copiar som de uma música**: escolha um trecho, e o programa monta um preset parecido e acerta o equalizador ouvindo você tocar.
 - **Volume igual**: mede cada preset enquanto você toca e deixa todos na mesma altura.
 - **Modo show**: toca a sua base e troca presets e cenas sozinho, na hora marcada. [Como usar](#modo-show).
@@ -105,7 +110,8 @@ Uma cena é um som diferente dentro do mesmo preset. Na troca, a pedaleira só l
 
 Bom saber:
 
-- Modelos, ordem dos pedais e cadeia A/B são os mesmos em todas as cenas. Mude-os na Base.
+- Por padrão, os modelos são os mesmos em todas as cenas. Para usar outro amp, caixa ou efeito em uma cena, abra **Escolher pedais e knobs**, clique no pedal e em **+ outro modelo**. Só acontece se você pedir. O segundo modelo ocupa outro bloco da cadeia e gasta processador.
+- A ordem dos pedais e a cadeia A/B são iguais em todas as cenas. Mude-as na Base.
 - O espaço é limitado. Se houver knobs diferentes demais, o programa avisa e não grava.
 - O knob ligado ao pedal de expressão segue a posição do pedal, não a cena.
 - Na GP-200LT, pisar de novo na chave da cena aberta volta para a Base. Espere um instante entre uma cena e outra.
@@ -133,6 +139,27 @@ Clique em **IA**, escreva o som que você quer e clique em **Criar timbre**. Pe�
 | **GP-200** (comum) | nosso firmware **2.4** ou mais novo, ou Custom 0.8.4 do Goaltoday | instalar o firmware de novo |
 
 A pedaleira não roda uma IA. A IA escolhe e liga as peças do efeito, e o programa monta o arquivo e confere os limites antes de enviar.
+
+### Pedais novos
+
+![Pedais novos](docs/prints/pedais-novos.png)
+
+Ficam na janela **Efeitos**, na aba **Pedais novos**. Os pedais de fábrica não mudam: um novo só entra na pedaleira se você clicar em **Instalar** e escolher qual ele substitui.
+
+- **Distorção, overdrive e fuzz:** Serra Sueca, Metal Cavado, Ouro Velho, Pelúcia, Faísca e Fuzz Oitavado.
+- **Oitavador:** uma e duas oitavas abaixo da guitarra. No modo 0 aceita acordes.
+- **Modulação:** Coro Dimensão e Caixa Giratória.
+
+Clique em **Ouvir e ajustar** para testar no computador antes. Precisam do mesmo firmware dos efeitos próprios.
+
+## Looper
+
+![Looper](docs/prints/looper.png)
+
+Clique em **Looper**, ao lado da bateria. O painel controla o looper que já existe na pedaleira: gravar, sobrepor, tocar, parar, apagar, metade da velocidade e ao contrário. Também escolhe se o loop entra antes ou depois dos efeitos.
+
+- Não precisa de firmware novo.
+- A pedaleira não conta ao programa o que o looper está fazendo. Se você usar o pé e a tela ao mesmo tempo, o painel pode mostrar outra coisa.
 
 ## Desfazer e deixar a cadeia leve
 
@@ -225,6 +252,10 @@ As fotos foram feitas com uma pedaleira simulada.
 |---|---|
 | ![Modo show](docs/prints/modo-show.png) | ![Copiar som](docs/prints/copiar-som.png) |
 
+| Pedal em 3D | Delay de fita |
+|---|---|
+| ![Pedal em 3D](docs/prints/gp200-3d-drive.png) | ![Delay de fita](docs/prints/gp200-3d-delay.png) |
+
 ### GP-200LT
 
 Tela inicial:
@@ -273,7 +304,7 @@ Ajustes gerais:
 
 Tudo foi testado com pedaleira simulada ou com o firmware em emulador. Ainda não foi confirmado numa pedaleira real:
 
-- os efeitos próprios, nas duas pedaleiras;
+- os efeitos próprios, os pedais novos, o looper pelo programa e a troca de modelo por cena, nas duas pedaleiras;
 - Volume igual, Copiar som e Modo show, com o som e o tempo de uma pedaleira de verdade;
 - as cenas, a cor das luzes, o afinador novo e a tela de palco, nas duas pedaleiras;
 - a proteção contra travamento e o alinhamento do NAM da versão 2.3;

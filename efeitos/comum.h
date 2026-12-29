@@ -2,7 +2,9 @@
 #ifndef COMUM_H
 #define COMUM_H
 #include "fx.h"
+#ifndef NC
 #define NC 16
+#endif
 /* Cada controle do motor vale a + b*knob[src]; src < 0: valor fixo a. O programa troca esta tabela para criar um efeito novo. */
 typedef struct { float a, b; int src; } Ctl;
 typedef struct { unsigned marca[4]; Ctl c[NC]; } Tab;

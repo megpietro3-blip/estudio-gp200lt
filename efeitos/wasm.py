@@ -3,10 +3,10 @@ import subprocess,shutil,tempfile,sys
 from pathlib import Path
 import ziglang
 AQ=Path(__file__).resolve().parent; KIT=Path(sys.argv[1]); zig=Path(ziglang.__file__).parent/'zig.exe'
-for q,h in (('eco',1048576),('sala',425984),('livre',1048576)):
+for q,h in (('eco',1048576),('sala',425984),('livre',1048576),('pedal',4096),('grave',4096)):
     with tempfile.TemporaryDirectory() as t:
         t=Path(t); s=(KIT/'include/fx.h').read_text(); a='*(volatile const unsigned short *)0x2025f492u'; assert a in s
-        (t/'fx.h').write_text(s.replace(a,'sx_bpm').replace('#define FX_RATE','extern unsigned short sx_bpm;\n#define FX_RATE')); shutil.copy(AQ/'comum.h',t)
+        (t/'fx.h').write_text(s.replace(a,'sx_bpm').replace('#define FX_RATE','extern unsigned short sx_bpm;\n#define FX_RATE')); [shutil.copy(AQ/n,t) for n in ('comum.h','sobre.h')]
         (t/'m.c').write_text((AQ/q/'effect.c').read_text(encoding='utf8')+'''
 unsigned short sx_bpm=120; static float H[%d]; static State S; static float B[128], P[16]; static unsigned char ON=1; void *owner_history(void){ return H; }
 %s

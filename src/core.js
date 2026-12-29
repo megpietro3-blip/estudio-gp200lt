@@ -1,6 +1,6 @@
 /* core.js - logica do Estudio GP-200LT, sem DOM: catalogo, IDs, preset, sessao com a pedaleira.
    Fonte: PROTOCOL.md (firmware ANLX v0.4.7 + NAM). Usa MidiLink (engine/gp200usb.js) para portas e leituras. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js').LT,require('./engine/painel.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA.LT,root.PAINEL); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js').LT,require('./engine/painel.js'),require('./engine/looper.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA.LT,root.PAINEL,root.LOOPER); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN,LP){
 'use strict';
 const MODS=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'], NB=11, CAB=5, NAM=11;
 const RD=1176, PR=1224, B0=0x78, BS=72;
@@ -326,7 +326,7 @@ class Pedal{
       let r; try{ this.undo[pc]=await this._origOf(pc); r=await this._write(pc,src); }catch(e){ if(keep&&!o.data){ this.p=keep; this.dirty=true; } throw e; } if(!o.quiet||this.p){ this._adoptAll(r.now); this.dirty=false; } return r; }); }
 }
 // ------------------------------------------------------------- cenas (docs/CENAS_LT.md): mensagem 0x1003 versao 2
-SC.mixin(Pedal,PedalError);
+SC.mixin(Pedal,PedalError); LP.mixin(Pedal,PedalError);
 const stOf=p=>{ const u=new Uint8Array(SC.SZ), v=new DataView(u.buffer); let on=0; p.blocks.forEach((b,k)=>{ for(let j=0;j<15;j++) v.setFloat32(60*k+4*j,fin(b.fl[j],0),true); if(b.on) on|=1<<k; }); v.setUint32(660,on,true); return u; };
 const ehCena=f=>f>=27&&f<=30||f>=47&&f<=50, FSL=[0,2,4,6,1,3,5,7];
 const FIRM='Para usar as cenas por aqui, instale na GP-200LT o nosso firmware (botão “Firmware”).';
@@ -351,7 +351,7 @@ Object.assign(Pedal.prototype,{
   async _scCarry(o){ if(!(await this._scSt())[4]) await this._scDo(1,0,x=>x[4],'a pedaleira não entrou no modo de cenas'); const base=await this._read(null); let now=base; const own=this.own; this.own=true;
     try{ for(let i=0;i<o.st.length;i++){ for(let k=0;k<NB;k++){ const b=now.blocks[k], m=this.info(k).m, eq=b.id>>>0===o.keys[k], val=s=>eq?SC.val(o.st[i],k,s):base.blocks[k].fl[s]; if(m) for(const q of m.p.slice().sort((x,y)=>(x.sy!==undefined)-(y.sy!==undefined))) if(q.s<13&&Math.abs(b.fl[q.s]-val(q.s))>1e-6) await this._param(k,q.s,val(q.s)); if(!this._scFollow(k)&&b.on!==SC.isOn(o.st[i],k)){ this._send(U.buildBypassMsg(k,SC.isOn(o.st[i],k))); await this.sleep(this.gap); } } await this._scCapture(i); now=await this._read(null); } await this._scBase(); this._adopt(await this._scLive()); }finally{ this.own=own; } },
   _scFollow(k){ const d=this.info(k).d; return !!d&&d.f===10&&this.p.exp.some(e=>e.mod===k); },
-  async _scPre(){ const s=this.scn; this._scOld=this.p.blocks.some((b,k)=>b.id>>>0!==s.keys[k])?{st:s.st,keys:s.keys}:null; },
+  async _scPre(){ const s=this.scn; this._scOld=s.mexeu||this.p.blocks.some((b,k)=>b.id>>>0!==s.keys[k])?{st:s.st,keys:s.keys}:null; },
   async _scPost(){ const o=this._scOld; this._scOld=null; if(!o) return false; await this._scCarry(o); return true; },
   /** Gravacao que mantem as cenas: a pedaleira grava o que esta tocando. So a partir da Base. */
   async _store(){ const p=this.p, pc=p.pc; this.busy='gravando'; const own=this.own; this.own=true; this.emit('state'); try{ const x=await this._scSt(); if(x[7]<8) throw new PedalError('cena','uma cena está aberta; nada foi gravado'); const now=await this._read(null); if(now.pc!==pc) throw new PedalError('sel','a pedaleira mudou de preset; nada foi gravado'); for(const s of [13,14]) p.blocks[10].fl[s]=now.blocks[10].fl[s]; /* palavras do firmware: ele as preenche um instante depois de abrir o preset */ this.undo[pc]=await this._origOf(pc);

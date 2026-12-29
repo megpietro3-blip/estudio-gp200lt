@@ -1,7 +1,7 @@
 // Estudio LT e Estudio GP-200 (nao oficiais): o mesmo programa, compilado com ou sem GP200. Serve a tela embutida so em 127.0.0.1 e abre o Edge em janela de aplicativo.
 using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets; using System.Reflection;
 using System.IO.Compression; using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Text; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyVersion("2.11.0.0")]
+[assembly: AssemblyVersion("2.12.0.0")]
 #if GP200
 [assembly: AssemblyTitle("Estudio GP-200 (nao oficial)")] [assembly: AssemblyProduct("Estudio GP-200")] [assembly: AssemblyDescription("Editor independente para a GP-200")]
 #else
@@ -36,7 +36,7 @@ static class Program {
         ui = new Form { ShowInTaskbar = false, FormBorderStyle = FormBorderStyle.None, Opacity = 0, Size = new System.Drawing.Size(1, 1), StartPosition = FormStartPosition.Manual, Location = new System.Drawing.Point(-3000, -3000) }; var hnd = ui.Handle;
         new Thread(() => { while (!quit) if (ev.WaitOne(500)) Front(); }) { IsBackground = true }.Start();
         long t0 = Environment.TickCount; lastLive = t0;
-        var t = new System.Windows.Forms.Timer { Interval = 500 }; t.Tick += (s, e) => { if (Volatile.Read(ref live) > 0) { lastLive = Environment.TickCount; return; } bool gone = noEdge || edge == null || edge.HasExited; long idle = unchecked((int)(Environment.TickCount - (int)Interlocked.Read(ref lastLive))); if (gone && idle > (everLive ? 4000 : 25000)) Application.ExitThread(); }; t.Start();
+        var t = new System.Windows.Forms.Timer { Interval = 500 }; t.Tick += (s, e) => { if (Volatile.Read(ref live) > 0) { lastLive = Environment.TickCount; return; } bool gone = noEdge || edge == null || edge.HasExited; long idle = unchecked((int)(Environment.TickCount - (int)Interlocked.Read(ref lastLive))); if (gone && idle > (everLive ? 4000 : 90000)) Application.ExitThread(); }; t.Start();
         Application.Run(); quit = true; l.Stop(); return 0;
       } catch (Exception e) { Say("Falha ao iniciar: " + e.Message, dry); return 1; } finally { quit = true; mx.ReleaseMutex(); }
     }
