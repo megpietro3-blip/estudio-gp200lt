@@ -67,6 +67,8 @@ async function identifica(nome,u,o){ o=o||{}; nome=String(nome||''); const r=(ti
   if(j&&typeof j==='object'){
     if(j.format==='vfx') return r('efeito','Efeito .vfx (ToneFX)',{destino:'efeito',blocos:['delay','reverb','dist','mod'],resumo:'Formato aberto do ToneFX VFX.'});
     if(typeof j.architecture==='string'){ const n=namInfo(j), bl=sugereNam(n.gear); const res=[n.nome,n.autor?'por '+n.autor:'',n.gear?'tipo '+n.gear:'',n.loud!==null?'volume '+n.loud.toFixed(1).replace('.',',')+' dB':''].filter(Boolean).join(' · ');
+      // o importador do programa tem a palavra final (confere camadas e canais, e acha a Lite dentro de um arquivo A2): o que ele recusa nao aparece como pronto
+      if(o.namPick){ let msg=null; try{ o.namPick(dec.decode(u),nome); }catch(e){ msg=String(e&&e.message||e); } n.lite=!msg; if(msg) return r('nam','Captura NAM',{blocos:bl,nam:n,resumo:res,erro:msg}); }
       if(!n.lite) return r('nam','Captura NAM',{blocos:bl,nam:n,resumo:res,erro:n.sr&&n.sr!==48000?'esta captura foi feita em '+n.sr+' Hz; a pedaleira só roda capturas de 48 kHz':'esta captura não é A2 Lite (a pedaleira só roda A2 Lite de 48 kHz). Procure a versão A2 dela, que traz a Lite junto'});
       return r('nam','Captura NAM A2 Lite',{destino:'nam',blocos:bl,nam:n,resumo:res,avisos:n.comCab?['Esta captura já inclui a caixa. Desligue o bloco CAB, ou o som fica com duas caixas.']:[]}); }
     if(ehHlx(j)){ const h=hlxResumo(j); return r('hlx','Preset do Helix (.hlx)',{hlx:h,resumo:(h.nome?'“'+h.nome+'” · ':'')+h.blocos.length+' blocos'+(h.snaps?' · '+h.snaps+' snapshots':''),avisos:['O programa lê a cadeia do Helix e monta o preset mais próximo com os blocos da pedaleira. O IR do Helix não vem no arquivo.']}); }

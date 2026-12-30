@@ -66,7 +66,7 @@ function tela(){ if(!el||M.fim) return; const h=M.ocup?'<p>'+esc(M.ocup)+'</p><d
 const reabre=()=>M.fim?abrir(true):tela();
 const vai=f=>Promise.resolve().then(f).catch(e=>{ M.ocup=''; x.toast('Erro: '+e.message,true); reabre(); });
 async function ocupado(t,f){ M.ocup=t; tela(); try{ return await f(); } finally{ M.ocup=''; } }
-async function abreBytes(nome,u,meta){ const i=await K.identifica(nome,u,{unzip:window.PACOTE&&window.PACOTE.unzip}); Object.assign(i,meta||{}); i.dados=u;
+async function abreBytes(nome,u,meta){ const i=await K.identifica(nome,u,{unzip:window.PACOTE&&window.PACOTE.unzip,namPick:window.IMP&&window.IMP.namPick}); Object.assign(i,meta||{}); i.dados=u;
   if(i.tipo==='zip'&&i.itens&&!i.erro){ M.zip=i; M.passo='zip'; return tela(); } M.item=i; M.slot=null; if(!M.bl) M.bl=i.blocos[0]||'amp'; M.passo='conferir'; if((i.destino==='nam'||i.destino==='ir')&&x.ligada()) await x.lerLista(i.destino); reabre(); }
 const abreArquivo=async f=>{ if(f) await abreBytes(f.name,new Uint8Array(await f.arrayBuffer())); };
 async function escolheTom(t){ const a=await acesso(); if(!a) return entra(); M.tom=t; M.mods=await ocupado('Lendo as capturas de “'+t.titulo+'”…',()=>T.modelos(fx,a,t.id,B().formato)); tela(); }

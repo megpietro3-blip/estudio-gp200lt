@@ -35,6 +35,9 @@ const lite={architecture:'WaveNet',config:{},weights:new Array(1871).fill(0.01),
  const z=PAC.zip([['cabs/v30.wav',wav(44100,800)],['leia.txt',new TextEncoder().encode('oi')],['amps/twin.nam',J(lite)]]);r=await K.identifica('pack.zip',z,{unzip:PAC.unzip});
  t('zip lista',r.tipo==='zip'&&r.itens.length===3&&r.itens.filter(i=>i.destino).length===2&&/: 2\./.test(r.resumo)&&/: 1\./.test(r.resumo),r.resumo);
  const pz=PAC.monta({aparelho:'lt',nome:'X',prst:pr,arquivos:[],proprios:[],cenas:null});r=await K.identifica('p.zip',pz,{unzip:PAC.unzip});t('preset completo',r.destino==='pacote',r);
+ // o importador do programa decide: o que ele recusa nao fica pronto, e um A2 com a Lite dentro entra
+ r=await K.identifica('x.nam',J(lite),{namPick:()=>{throw Error('recusado');}});t('importador recusa',r.destino===null&&r.erro==='recusado',r);
+ r=await K.identifica('a2.nam',J({...lite,weights:[1,2,3]}),{namPick:()=>({})});t('importador aceita A2 com Lite dentro',r.destino==='nam',r);
  // conferencia
  const nam=await K.identifica('twin.nam',J(lite)),S={nam:['A','',...new Array(30).fill('X')],ir:new Array(20).fill('')};
  let c=K.confere(nam,{bloco:'amp',slots:S});t('nam vai para o primeiro livre',c.ok&&c.kind==='nam'&&c.slot===1&&!c.substitui&&c.onde==='NAM 2',c);
