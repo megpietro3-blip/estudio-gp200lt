@@ -4,7 +4,7 @@
    Todo numero que vira byte passa por contas que dao o mesmo resultado no Windows e no Mac (circuito.js), e e arredondado antes de ir para a receita.
    API: confere(net) -> {erros, duvidas, ok}; familia(net); gera(net,{nome,aproximar}) -> Promise<{receita, relatorio, medidas, knobs, ...}>; ler({chave,mime,b64}) (IA);
         compara(lido, referencia) -> acerto em %; projeto(p), exporta(projeto), importa(texto). */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./circuito.js'),require('./efeito.js'),require('./volume.js')); else root.ESQUEMA=f(root.CIRCUITO,root.EFEITO,root.VOLUME); })(typeof self!=='undefined'?self:this,function(K,E,VOL){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./circuito.js'),require('./efeito.js'),require('./volume.js'),require('./provedores.js')); else root.ESQUEMA=f(root.CIRCUITO,root.EFEITO,root.VOLUME,root.PROVEDORES); })(typeof self!=='undefined'?self:this,function(K,E,VOL,PV){
 'use strict';
 const {MAT}=K, {ex,ln,db,dbDe,raiz,sc,PI}=MAT, VERSAO=1, FS=44100, CP=E.C.pedal;
 /** Texto com lugares marcados: fmt('Corte em {f}.', {f:'720 Hz'}). A frase inteira fica num lugar so, para a traducao. */
@@ -296,7 +296,9 @@ function deIA(j){ if(typeof j==='string'){ try{ j=JSON.parse(j.replace(/^```(?:j
   const lg=Number(j.legibilidade), net=K.normaliza({nome:String(j.nome||'').slice(0,60),alimentacao:j.alimentacao,componentes:j.componentes.map(c=>{ const o=Object.assign({},c); if(!Number.isFinite(+o.conf)) o.conf=.5; if(o.tipo==='P'&&!o.curva){ const q=K.pote(o.valor); if(q.curva) o.curva=q.curva; } return o; })});
   return {net,legibilidade:Number.isFinite(lg)?Math.min(1,Math.max(0,lg)):0,observacoes:String(j.observacoes||'').slice(0,600)}; }
 /** o: {chave, mime, b64 (foto ou PDF), buscar (fetch, para teste), sinal, ms}. */
-async function ler(o){ if(!o||!o.chave) throw erro('chave','falta a sua chave do Google para ler a foto'); if(!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(o.mime||'')) throw erro('formato','use uma foto (PNG, JPG ou WEBP) ou um PDF');
+async function ler(o){ if(o&&o.prov&&o.prov!=='google'){ if(!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(o.mime||'')) throw erro('formato','use uma foto (PNG, JPG ou WEBP) ou um PDF'); if(!o.b64||o.b64.length>27e6) throw erro('grande','o arquivo passa de 20 MB. Recorte a foto ou diminua o PDF');
+    const x=await PV.chamar({prov:o.prov,chave:o.chave,modelo:o.modelo,endereco:o.endereco,sistema:PEDIDO,texto:'Read this schematic and return the netlist JSON.',esquema:ESQ_IA,arquivo:{mime:o.mime,b64:o.b64},buscar:o.buscar,ms:o.ms||120000,sinal:o.sinal}); return deIA(x); }
+  if(!o||!o.chave) throw erro('chave','falta a sua chave do Google para ler a foto'); if(!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(o.mime||'')) throw erro('formato','use uma foto (PNG, JPG ou WEBP) ou um PDF');
   if(!o.b64||o.b64.length>27e6) throw erro('grande','o arquivo passa de 20 MB. Recorte a foto ou diminua o PDF');
   const F=o.buscar||((u,x)=>fetch(u,x)); let r; const ctl=typeof AbortController!=='undefined'?new AbortController():null, t=ctl?setTimeout(()=>ctl.abort(),o.ms||120000):null, pare=()=>ctl&&ctl.abort(); if(o.sinal) o.sinal.addEventListener('abort',pare);
   try{ r=await F(URL_IA,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':o.chave},signal:ctl?ctl.signal:undefined,body:JSON.stringify({contents:[{role:'user',parts:[{inline_data:{mime_type:o.mime,data:o.b64}},{text:PEDIDO}]}],generationConfig:{responseMimeType:'application/json',responseSchema:ESQ_IA,temperature:0}})}); }

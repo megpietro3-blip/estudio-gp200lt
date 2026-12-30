@@ -87,7 +87,7 @@ function leituraRuim(net,n){ const L=copia(net.componentes).map(c=>Object.assign
    const net=fix('dist_diodos'); net.componentes.find(c=>c.ref==='R4').conf=.5; W.M.net=net; const h=W.passoConferir(); T('tela conferir',/<tr class="warn">/.test(h)&&/id="esg" class="pri" disabled/.test(h)&&(h.match(/<tr/g)||[]).length===net.componentes.length+1);
    W.muda(net.componentes.findIndex(c=>c.ref==='R4'),'conferido',true); T('tela libera',/id="esg" class="pri">/.test(W.passoConferir())); }
  // ---- os dois programas: arquivos iguais e nas listas de montagem
- for(const f of ['circuito.js','esquema.js','esquematela.js']) T('igual nos dois '+f,fs.readFileSync(R+'/src/engine/'+f,'utf8')===fs.readFileSync(R+'/gp200/src/engine/'+f,'utf8'));
+ for(const f of ['circuito.js','esquema.js','esquematela.js','provedores.js']) T('igual nos dois '+f,fs.readFileSync(R+'/src/engine/'+f,'utf8')===fs.readFileSync(R+'/gp200/src/engine/'+f,'utf8'));
  const ps=fs.readFileSync(R+'/build.ps1','utf8'); for(const f of ['circuito.js','esquema.js','esquematela.js']){ T('build.ps1 '+f,ps.includes("'engine\\"+f+"'")); for(const d of ['src','gp200/src']) T(d+' index '+f,fs.readFileSync(R+'/'+d+'/index.html','utf8').includes('<script src="/'+f+'">')); }
  for(const n of Object.keys(acerto)) console.log('acerto '+n+': pecas '+acerto[n].pecas+'%, valores '+acerto[n].valores+'%, ligacoes '+acerto[n].ligacoes+'% (de '+acerto[n].total+')');
  for(const n of Object.keys(rel)) log(n,JSON.stringify(rel[n]));

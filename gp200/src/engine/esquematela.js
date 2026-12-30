@@ -7,7 +7,7 @@ const BL=[['drive','Drive / overdrive'],['dist','Distorção'],['fuzz','Fuzz'],[
 const TIPOS=['R','C','L','D','Q','J','U','P','S'], FUNC=[['drive','Drive'],['tone','Tom'],['level','Volume'],['outro','Outro']];
 const M={passo:'foto',bloco:'drive',foto:null,img:null,rot:0,ang:0,con:1,corte:null,sel:null,leitura:null,net:null,g:null,nome:'',json:false,lib:null,ocup:''};
 let el=null, fecha=null, fim=true;
-const chave=()=>x.ls.get('iaChave','');
+const ia=()=>x.ia&&x.ia.escolha?x.ia.escolha():{prov:'google',chave:x.ls.get('iaChave',''),nome:'Google Gemini',pronta:!!x.ls.get('iaChave','')}, chave=()=>ia().pronta;
 const q=s=>el&&el.querySelector(s);
 // ---- foto: girar, endireitar, contraste e recorte, tudo num canvas, para mandar à IA só o que interessa
 const carrega=src=>new Promise((r,j)=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>j(Error('não consegui abrir esta imagem')); i.src=src; });
@@ -31,7 +31,7 @@ function passoFoto(){ const ft=M.foto;
    +'<div class="row"><button id="esk" disabled title="Arraste na foto para marcar a parte">Recortar a parte marcada</button>'+(M.corte?'<button id="esk0">Foto inteira</button>':'')+'</div><p class="mut">Arraste na foto para marcar só o circuito; recortar também amplia a parte marcada para a leitura.</p><div id="esf" class="es-foto"></div>';
   else if(ft) h+='<p class="mut">PDF: vai inteiro para a leitura. Para girar ou recortar, abra o PDF, tire um print só do circuito e mande a imagem.</p>';
   h+='<div class="row">'+(ft?'<button id="esl" class="pri">Ler o esquema</button>':'')+'<button id="esm">Digitar a lista de peças</button><button id="esp">Abrir projeto</button><button id="esbib">Biblioteca</button></div>';
-  if(ft&&!chave()) h+='<div class="warn"><p>Para ler a foto, o programa usa a sua chave do Google (grátis). Sem chave, você pode digitar a lista de peças.</p></div>'+x.ia.cfg();
+  if(ft&&!chave()) h+='<div class="warn"><p>Para ler a foto, o programa usa a sua IA (Google, OpenAI, Claude, Grok, Perplexity ou uma IA no seu computador), com a sua chave. Sem IA, você pode digitar a lista de peças.</p></div>'+x.ia.cfg();
   return h; }
 function passoIlegivel(){ const L=M.leitura; return '<h3>Não deu para ler direito</h3><p>'+esc(fmt('A leitura ficou com {p}% de legibilidade.',{p:Math.round(100*(L?L.legibilidade:0))}))+(L&&L.observacoes?' '+esc(fmt('A IA disse: “{t}”',{t:L.observacoes})):'')+'</p><ul>'+S.DICAS.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>'
    +'<div class="row"><button id="esv" class="pri">Ajustar a foto e tentar de novo</button><button id="esc0">Conferir assim mesmo</button><button id="esm">Digitar a lista de peças</button></div>'; }
@@ -77,8 +77,8 @@ async function abreArquivo(f){ if(!f) return; const u=new Uint8Array(await f.arr
   if(!pdf) M.img=await carrega('data:'+mime+';base64,'+M.foto.b64); tela(); }
 /** O que vai para a IA: a foto com os ajustes (JPEG, até 3000 px) ou o PDF inteiro. */
 function paraLer(){ if(!M.img) return {mime:M.foto.mime,b64:M.foto.b64}; const d=desenha(3000).toDataURL('image/jpeg',.92); return {mime:'image/jpeg',b64:d.slice(d.indexOf(',')+1)}; }
-async function le(){ if(!chave()) return x.toast('Cole a sua chave do Google e clique em Guardar, ou digite a lista de peças.',true); const ctl=new AbortController();
-  const L=await ocupado('Lendo o esquema com a IA do Google (sua chave)…',()=>S.ler(Object.assign({chave:chave(),sinal:ctl.signal},paraLer()))); M.leitura=L; M.net=L.net;
+async function le(){ if(!chave()) return x.toast('Escolha a sua IA, cole a chave e clique em Guardar, ou digite a lista de peças.',true); const ctl=new AbortController();
+  const L=await ocupado(fmt('Lendo o esquema com {n} (sua chave)…',{n:ia().nome}),()=>S.ler(Object.assign({prov:ia().prov,chave:ia().chave,modelo:ia().modelo,endereco:ia().endereco,sinal:ctl.signal},paraLer()))); M.leitura=L; M.net=L.net;
   if(L.legibilidade<.6||!L.net.componentes.length){ M.passo='ilegivel'; return tela(); } M.passo='conferir'; tela(); }
 // ---- conferencia: edicao da lista
 function muda(i,k,v){ const c=M.net.componentes[i]; if(!c) return; if(k==='nos') c.nos=String(v).split(/[,;\s]+/).filter(Boolean); else if(k==='conferido') c.conferido=!!v; else if(k==='tipo'){ c.tipo=v; } else c[k]=v; if(k!=='conferido') c.conferido=true; }
@@ -108,7 +108,7 @@ function liga(){ const on=(s,f)=>{ const e=q(s); if(e) e.onclick=()=>vai(f); };
   on('#esr1',()=>{ M.rot=(M.rot+270)%360; M.corte=null; tela(); }); on('#esr2',()=>{ M.rot=(M.rot+90)%360; M.corte=null; tela(); });
   const ang=q('#esa'); if(ang) ang.onchange=()=>{ M.ang=+ang.value; M.corte=null; tela(); }; const ct=q('#esc2'); if(ct) ct.onchange=()=>{ M.con=+ct.value; tela(); };
   on('#esk',()=>{ if(!M.sel) return; const c=M.corte||{x:0,y:0,w:1,h:1}, [sx,sy,sw,sh]=M.sel; M.corte={x:c.x+sx*c.w,y:c.y+sy*c.h,w:sw*c.w,h:sh*c.h}; M.sel=null; tela(); }); on('#esk0',()=>{ M.corte=null; tela(); });
-  if(q('#iak')) x.ia.ligaCfg(el,tela);
+  if(q('#iapv')) x.ia.ligaCfg(el,tela);
   on('#esl',le); on('#esv',()=>{ M.passo='foto'; tela(); }); on('#esc0',()=>{ M.passo='conferir'; tela(); });
   on('#esm',()=>{ if(!M.net) M.net={alimentacao:9,componentes:[]}; M.leitura=M.leitura||null; M.passo='conferir'; tela(); });
   on('#esp',async()=>{ const [f]=await x.pick('.json,application/json'); if(!f) return; await abreProjeto(JSON.parse(await f.text())); M.passo='conferir'; tela(); });
@@ -122,7 +122,7 @@ function liga(){ const on=(s,f)=>{ const e=q(s); if(e) e.onclick=()=>vai(f); };
   const nm=q('#esn'); if(nm) nm.onchange=()=>{ M.nome=E.ascii(nm.value,16); M.g.receita.nome=M.nome||M.g.receita.nome; };
   el.querySelectorAll('[data-kn]').forEach(e=>e.oninput=()=>{ const k=M.g.receita.knobs[e.dataset.kn]; k.valor=+e.value; e.parentNode.querySelector('output').textContent=String(k.valor).replace('.',','); clearTimeout(A.w); A.w=setTimeout(()=>{ if(A.on) toca(); },120); });
   on('#eso',async()=>{ if(A.on) para(); else{ A.on=true; A.com=true; await toca(); } tela(); }); on('#esab',()=>{ A.com=!A.com; troca(); q('#esab').textContent=A.com?'Ouvindo o pedal':'Ouvindo sem o pedal, no mesmo volume'; });
-  on('#ess',async()=>{ await salva(); x.toast('Projeto salvo na biblioteca deste computador.'); });
+  on('#ess',async()=>{ await salva(); if(x.guarda&&M.g) x.guarda(M.g.receita); x.toast(M.g?'Pedal guardado em “Guardados por você”, na tela de efeitos. Nada mudou na pedaleira.':'Projeto salvo na biblioteca deste computador.'); });
   on('#ese',()=>{ x.saveFile(arq(M.g.receita.nome)+'.pedal.json',new TextEncoder().encode(S.exporta(projetoAtual()))); x.toast('Projeto guardado em Downloads. Ele abre igual no Windows e no Mac.'); });
   on('#esx',()=>{ x.saveFile(arq(M.g.receita.nome)+'.fxlab',E.montar(M.g.receita)); x.toast('Efeito guardado em Downloads.'); });
   on('#esw',()=>{ para(); M.passo='gravar'; tela(); }); on('#esvp',()=>{ M.passo='pedal'; tela(); });
