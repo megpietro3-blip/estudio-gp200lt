@@ -20,6 +20,7 @@ static class Program {
 
   [STAThread] static int Main(string[] a) {
     if (a.Length >= 3 && (a[0] == "--vst" || (a[0] == "--vst-teste" && a.Length >= 4))) return Vst.Roda(a);
+    args = a; int esp = Array.IndexOf(a, "--espera"), pid; if (esp >= 0 && esp + 1 < a.Length && int.TryParse(a[esp + 1], out pid)) try { using (var v = Process.GetProcessById(pid)) v.WaitForExit(15000); } catch { }   // o programa antigo, que acabou de ser trocado, ainda esta fechando
     data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Key); string force = null; bool dry = false;
     for (int i = 0; i < a.Length; i++) { if (a[i] == "--data" && i + 1 < a.Length) data = Path.GetFullPath(a[++i]); else if (a[i] == "--valeton" && i + 1 < a.Length) force = a[++i]; else if (a[i] == "--atualizacoes" && i + 1 < a.Length) { string u = a[++i]; if (u.StartsWith("http://127.0.0.1:", StringComparison.Ordinal)) Base = u; /* so para os testes */ } else if (a[i] == "--no-window") noEdge = true; else if (a[i] == "--som-teste" && i + 1 < a.Length) Som.Teste = Path.GetFullPath(a[++i]); else if (a[i] == "--quiet") dry = true; }
     string id; using (var m5 = SHA256.Create()) id = BitConverter.ToString(m5.ComputeHash(Encoding.UTF8.GetBytes(data.ToLowerInvariant())), 0, 6).Replace("-", "");
@@ -42,9 +43,9 @@ static class Program {
       } catch (Exception e) { Say("Falha ao iniciar: " + e.Message, dry); return 1; } finally { quit = true; mx.ReleaseMutex(); }
     }
   }
-  static volatile bool everLive;
+  static volatile bool everLive; static string[] args;
   static void Say(string t, bool dry) { if (dry) Console.Error.WriteLine(t); else MessageBox.Show(t, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
-  // ---- atualizacao: so o conteudo (telas e logica), nunca o .exe. Vem do nosso GitHub quando a pessoa clica, conferido por SHA-256.
+  // ---- atualizacao: o .exe inteiro (Programa) ou, se a pasta nao deixar, so o conteudo (Update). Vem do nosso GitHub quando a pessoa clica, conferido por SHA-256.
   const int Level = 2; const string Site = "https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest"; static string Base = "https://raw.githubusercontent.com/megpietro3-blip/estudio-gp200lt/atualizacoes/";
   static readonly string BuiltIn = Assembly.GetExecutingAssembly().GetName().Version.ToString(2); static volatile string ver = BuiltIn; static readonly object upLock = new object();
   static string PackDir { get { return Path.Combine(data, "versao"); } }
@@ -63,9 +64,25 @@ static class Program {
       int tries = File.Exists(y) ? File.ReadAllText(y).Length : 0; if (p == null || int.Parse(p[1]) > Level || !Newer(p[0], BuiltIn) || Sha(z) != p[3] || tries >= 2) { DropPack(); return; } var f = Finish(Unpack(z)); File.WriteAllText(y, new string('x', tries + 1)); Files = f; conn = Conn(f); ver = p[0]; } catch { DropPack(); } }
   /** Enderecos de internet que a tela pode usar: vem no index.html de cada versao, para uma versao nova nao precisar de outro .exe. So https://nome, e no maximo 6. */
   static string Conn(Dictionary<string, byte[]> f) { var o = new StringBuilder(); var m = System.Text.RegularExpressions.Regex.Match(Encoding.UTF8.GetString(f["/index.html"]), "<meta name=\"conexoes\" content=\"([^\"]*)\">"); if (m.Success) { int k = 0; foreach (string u in m.Groups[1].Value.Split(' ')) if (k < 6 && System.Text.RegularExpressions.Regex.IsMatch(u, @"\Ahttps://[a-z0-9-]+(\.[a-z0-9-]+)+\z")) { o.Append(' ').Append(u); k++; } } return o.ToString(); }
-  static byte[] Look() { string e; try { var p = Line(Encoding.ASCII.GetString(Fetch(Feed, 1000, 8000))); if (p == null) e = "resposta estranha"; else { bool n = Newer(p[0], ver); return Encoding.UTF8.GetBytes("{\"atual\":" + Js(ver) + ",\"nova\":" + (n ? Js(p[0]) : "null") + ",\"pode\":" + (int.Parse(p[1]) <= Level ? "true" : "false") + "}"); } } catch { e = "sem internet"; } return Encoding.UTF8.GetBytes("{\"atual\":" + Js(ver) + ",\"nova\":null,\"err\":" + Js(e) + "}"); }
+  static byte[] Look() { string e; try { var p = Line(Encoding.ASCII.GetString(Fetch(Feed, 1000, 8000))); if (p == null) e = "resposta estranha"; else { bool n = Newer(p[0], ver); return Encoding.UTF8.GetBytes("{\"exe\":" + Js(BuiltIn) + ",\"atual\":" + Js(ver) + ",\"nova\":" + (n ? Js(p[0]) : "null") + ",\"pode\":" + (int.Parse(p[1]) <= Level ? "true" : "false") + "}"); } } catch { e = "sem internet"; } return Encoding.UTF8.GetBytes("{\"exe\":" + Js(BuiltIn) + ",\"atual\":" + Js(ver) + ",\"nova\":null,\"err\":" + Js(e) + "}"); }
   static byte[] Update() { lock (upLock) try { string t = Encoding.ASCII.GetString(Fetch(Feed, 1000, 8000)).Trim(); var p = Line(t); if (p == null || int.Parse(p[1]) > Level || !Newer(p[0], ver)) throw new InvalidDataException("não há versão nova para este programa"); byte[] z = Fetch(p[2], 30000000, 30000); if (Sha(z) != p[3]) throw new InvalidDataException("o arquivo chegou diferente do esperado"); var f = Finish(Unpack(z));
       Directory.CreateDirectory(PackDir); DropPack(); File.WriteAllBytes(Path.Combine(PackDir, "pacote.zip"), z); File.WriteAllText(Path.Combine(PackDir, "tentando.txt"), "x"); File.WriteAllText(Path.Combine(PackDir, "pacote.txt"), t); Files = f; conn = Conn(f); ver = p[0]; return Encoding.UTF8.GetBytes("{\"ok\":true}"); } catch (Exception e) { return Encoding.UTF8.GetBytes("{\"ok\":false,\"err\":" + Js(e is WebException ? "a internet falhou" : e.Message) + "}"); } }
+  // o Windows deixa mudar o nome de um .exe aberto, so nao deixa apagar: o antigo vira ".antigo" e sai quando o novo abrir
+  static string Eu { get { return Assembly.GetExecutingAssembly().Location; } }
+  static byte[] Programa() { lock (upLock) { string novo = null; try {
+      var p = Line(Encoding.ASCII.GetString(Fetch(Feed.Replace(".txt", "-exe.txt"), 1000, 8000))); if (p == null || !Newer(p[0], BuiltIn)) throw new InvalidDataException("não há programa novo");
+      byte[] z = Fetch(p[2], 30000000, 60000), x; if (Sha(z) != p[3]) throw new InvalidDataException("o arquivo chegou diferente do esperado");
+      using (var a = new ZipArchive(new MemoryStream(z), ZipArchiveMode.Read)) { if (a.Entries.Count != 1 || a.Entries[0].FullName != Key + ".exe" || a.Entries[0].Length > 30000000) throw new InvalidDataException("conteúdo inesperado"); using (var s = a.Entries[0].Open()) using (var m = new MemoryStream()) { s.CopyTo(m); x = m.ToArray(); } }
+      string eu = Eu, pasta = Path.GetDirectoryName(eu), fim = Path.Combine(pasta, System.Text.RegularExpressions.Regex.Replace(Path.GetFileName(eu), @"^(GP-200(LT)?-Windows)-\d+(\.\d+)+( ?\(\d+\))?\.exe$", "$1.exe")); if (fim != eu && File.Exists(fim)) fim = eu;   // nome sem versao: nao fica dizendo 2.11 para sempre
+      novo = eu + ".novo"; File.WriteAllBytes(novo, x); var n = AssemblyName.GetAssemblyName(novo); if (n.Name != Key || n.Version.ToString(2) != p[0]) throw new InvalidDataException("conteúdo inesperado");
+      string velho = eu + ".antigo"; File.Delete(velho); File.Move(eu, velho); try { File.Move(novo, fim); } catch { File.Move(velho, eu); throw; }
+      var l = new StringBuilder("--espera " + Process.GetCurrentProcess().Id + " --antigo \"" + velho + "\""); for (int i = 0; i < args.Length; i++) if (args[i] == "--espera" || args[i] == "--antigo") i++; else l.Append(" \"").Append(args[i]).Append('"');
+      try { Process.Start(new ProcessStartInfo(fim, l.ToString()) { UseShellExecute = false }).Dispose(); } catch { File.Delete(fim); File.Move(velho, eu); throw; }
+      new Thread(() => { Thread.Sleep(700); try { if (edge != null && !edge.HasExited) { edge.CloseMainWindow(); if (!edge.WaitForExit(4000)) edge.Kill(); } } catch { } ui.BeginInvoke((MethodInvoker)Application.ExitThread); }) { IsBackground = true }.Start();
+      return Encoding.UTF8.GetBytes("{\"ok\":true}"); }
+    catch (Exception e) { try { if (novo != null) File.Delete(novo); } catch { } return Encoding.UTF8.GetBytes("{\"ok\":false,\"err\":" + Js(e is WebException ? "a internet falhou" : e is UnauthorizedAccessException || e.GetType() == typeof(IOException) ? "o Windows não deixou trocar o arquivo nesta pasta" : e.Message) + "}"); } } }
+  /** Depois que a tela nova abriu: tira o .exe que foi trocado. So o arquivo que nos mesmos renomeamos, na nossa pasta. */
+  static void Limpa() { int i = Array.IndexOf(args, "--antigo"); if (i < 0 || i + 1 >= args.Length) return; string v = args[i + 1]; if (!v.EndsWith(".exe.antigo", StringComparison.OrdinalIgnoreCase) || !string.Equals(Path.GetDirectoryName(v), Path.GetDirectoryName(Eu), StringComparison.OrdinalIgnoreCase)) return; try { File.Delete(v); } catch { } }
   static void LoadFiles() { var f = new Dictionary<string, byte[]>(); var asm = Assembly.GetExecutingAssembly(); foreach (string n in asm.GetManifestResourceNames()) { if (!Mime.ContainsKey(Path.GetExtension(n))) continue; using (var s = asm.GetManifestResourceStream(n)) using (var m = new MemoryStream()) { s.CopyTo(m); f["/" + n] = m.ToArray(); } } Files = Finish(f); conn = Conn(f); }
   static Dictionary<string, byte[]> Finish(Dictionary<string, byte[]> f) {
 #if GP200
@@ -132,7 +149,8 @@ static class Program {
   }
   static void Post(Stream s, string p) {
     if (p == "/api/update") { Send(s, 200, Mime[".json"], Update()); return; }
-    if (p == "/api/ok") { try { File.Delete(Path.Combine(PackDir, "tentando.txt")); } catch { } Send(s, 200, Mime[".json"], Encoding.UTF8.GetBytes("{\"ok\":true}")); return; }
+    if (p == "/api/programa") { Send(s, 200, Mime[".json"], Programa()); return; }
+    if (p == "/api/ok") { Limpa(); try { File.Delete(Path.Combine(PackDir, "tentando.txt")); } catch { } Send(s, 200, Mime[".json"], Encoding.UTF8.GetBytes("{\"ok\":true}")); return; }
     if (p == "/api/site") { try { Process.Start(new ProcessStartInfo(Site) { UseShellExecute = true }); } catch { } Send(s, 200, Mime[".json"], Encoding.UTF8.GetBytes("{\"ok\":true}")); return; }
     if (p == "/api/pick") { string r = "{\"ok\":false}"; ui.Invoke((MethodInvoker)delegate { using (var d = new FolderBrowserDialog { Description = "Escolha a pasta do programa GP-200 da Valeton", ShowNewFolderButton = false }) { ui.Activate(); if (d.ShowDialog(ui) == DialogResult.OK) { if (IsValeton(d.SelectedPath)) { File.WriteAllText(Path.Combine(data, "valeton.txt"), d.SelectedPath); valeton = d.SelectedPath; ScanArt(); r = "{\"ok\":true}"; } else r = "{\"ok\":false,\"msg\":\"Esta pasta não tem as figuras da GP-200.\"}"; } } }); Send(s, 200, Mime[".json"], Encoding.UTF8.GetBytes(r)); return; }
     if (p == "/api/open-valeton") { bool ok = false; string e = Exe(); if (e != null) try { Process.Start(new ProcessStartInfo(e) { WorkingDirectory = valeton, UseShellExecute = true }); ok = true; } catch { } Send(s, 200, Mime[".json"], Encoding.UTF8.GetBytes("{\"ok\":" + (ok ? "true" : "false") + "}")); return; }

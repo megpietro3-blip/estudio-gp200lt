@@ -12,4 +12,8 @@ for feed,S,files,name in (('lt-win.txt','src/',base+more,'lt-win-%s.zip'),('gp20
         for f in files+['icon.png']:
             b=open('host/icon.png' if f=='icon.png' else S+f.replace('\\','/'),'rb').read(); z.writestr(zipfile.ZipInfo(f.split('\\')[-1],(2026,1,1,0,0,0)),b,zipfile.ZIP_DEFLATED)
     b=open(p,'rb').read(); os.remove(p); put(feed,name%VER,b)
+for feed,exe,name in (('lt-win-exe.txt','EstudioLT.exe','lt-win-exe-%s.zip'),('gp200-win-exe.txt','EstudioGP200.exe','gp200-win-exe-%s.zip')):   # o programa inteiro, para quem ja tem a 2.17 ou mais nova
+    p=O+'/tmp'
+    with zipfile.ZipFile(p,'w',zipfile.ZIP_DEFLATED) as z: z.writestr(zipfile.ZipInfo(exe,(2026,1,1,0,0,0)),open('dist/'+exe,'rb').read(),zipfile.ZIP_DEFLATED)
+    b=open(p,'rb').read(); os.remove(p); put(feed,name%VER,b)
 for feed,f,name in (('lt-mac.txt','Estudio-LT.html','lt-mac-%s.html'),('gp200-mac.txt','Estudio-GP200.html','gp200-mac-%s.html')): put(feed,name%VER,open('dist/'+f,'rb').read(),'1')   # no Mac a pagina inteira e trocada: o nivel do .exe nao vale la

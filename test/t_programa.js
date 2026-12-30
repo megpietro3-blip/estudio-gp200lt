@@ -1,0 +1,23 @@
+// o programa troca o proprio .exe, com dois .exe de verdade e um GitHub de mentira em 127.0.0.1.  uso: node t_programa.js lt|gp200   (so Windows; monta antes com build.ps1)
+const {spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto');const W=process.argv[2]||'lt',R=path.join(__dirname,'..'),K=W==='lt'?'EstudioLT':'EstudioGP200',TMP=fs.mkdtempSync(path.join(R,'test','tmpp_'+W+'_')),N=W==='lt'?'GP-200LT-Windows':'GP-200-Windows';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),sha=b=>crypto.createHash('sha256').update(b).digest('hex');let ok=0,bad=0;const t=(n,c,x)=>{if(c)ok++;else{bad++;console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,300));}};
+const VER=/VER='([\d.]+)'/.exec(fs.readFileSync(R+'/mac/build.py','utf8'))[1],atual=fs.readFileSync(R+'/dist/'+K+'.exe');
+// o "novo" e o mesmo codigo com a versao 9.9
+const T=path.join(TMP,'arvore');for(const d of ['src','host','gp200/src'])fs.cpSync(path.join(R,d),path.join(T,d),{recursive:true});fs.copyFileSync(R+'/build.ps1',T+'/build.ps1');{const f=T+'/host/Program.cs',s=fs.readFileSync(f,'utf8');fs.writeFileSync(f,s.replace(/AssemblyVersion\("[^"]+"\)/,'AssemblyVersion("9.9.0.0")'));}
+execFileSync('powershell',['-NoProfile','-ExecutionPolicy','Bypass','-File',T+'/build.ps1'],{stdio:'ignore'});const novo=fs.readFileSync(T+'/dist/'+K+'.exe');
+const zip=(n,b)=>{const a=path.join(TMP,'x.bin'),z=path.join(TMP,'x.zip');fs.writeFileSync(a,b);execFileSync('python',['-c','import sys,zipfile\nz=zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED);z.write(sys.argv[2],sys.argv[3]);z.close()',z,a,n]);return fs.readFileSync(z);};
+let feed='',arq=null;const srv=http.createServer((q,r)=>{const n=q.url.slice(1);if(n===W+'-win-exe.txt')return r.end(feed);if(n==='p.zip'&&arq)return r.end(arq);r.statusCode=404;r.end();});const set=(v,z,s)=>{arq=z;feed=v+' 2 p.zip '+(s||sha(z))+'\n';};
+const DATA=path.join(TMP,'dados'),PASTA=path.join(TMP,'pasta com espaço');fs.mkdirSync(PASTA);const EU=path.join(PASTA,N+'-2.11 (1).exe');let pr,port,fimPid=0;
+const porta=async()=>{port=0;for(let i=0;i<150&&!port;i++){await sleep(100);try{port=+fs.readFileSync(DATA+'/port.txt','utf8');}catch(e){}}await sleep(250);};
+const up=async()=>{fs.rmSync(DATA+'/port.txt',{force:true});pr=spawn(EU,['--data',DATA,'--no-window','--quiet','--atualizacoes','http://127.0.0.1:'+srv.address().port+'/']);await porta();};
+const req=(m,u,h={})=>new Promise((res,rej)=>{const q=http.request({host:'127.0.0.1',port,path:u,method:m,headers:h},r=>{let b='';r.setEncoding('utf8');r.on('data',x=>b+=x);r.on('end',()=>{let j=null;try{j=JSON.parse(b);}catch(e){}res({s:r.statusCode,j});});});q.on('error',rej);q.end();});
+const st=async()=>(await req('GET','/api/status')).j,post=async u=>{const s=await st();return (await req('POST',u,{'X-Token':s.token,Origin:'http://127.0.0.1:'+port,'Content-Length':0})).j;},lista=()=>fs.readdirSync(PASTA).sort().join('|');
+(async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));fs.writeFileSync(EU,atual);const Z=zip(K+'.exe',novo),nome=path.basename(EU);await up();
+ t('sem senha recusa',(await req('POST','/api/programa',{Origin:'http://127.0.0.1:'+port,'Content-Length':0})).s===403);
+ for(const [n,v,z,s] of [['soma errada','9.9',Z,'0'.repeat(64)],['mesma versao',VER,Z],['versao trocada','9.8',Z],['outro programa','9.9',zip('outro.exe',novo)],['nao e programa','9.9',zip(K+'.exe',Buffer.from('oi'))]]){set(v,z,s);const r=await post('/api/programa');t('recusa: '+n,r&&r.ok===false&&!!r.err&&lista()===nome&&fs.readFileSync(EU).equals(atual)&&(await st()).ver===VER,[r,lista()]);}
+ set('9.9',Z);const fim=new Promise(r=>pr.on('exit',r));fs.rmSync(DATA+'/port.txt');const r=await post('/api/programa');t('troca',r.ok===true,r);await Promise.race([fim,sleep(9000)]);t('o antigo fechou',pr.exitCode!==null);await porta();const s=await st().catch(()=>null);t('o novo abriu sozinho',s&&s.ver==='9.9',s&&s.ver);
+ const F=path.join(PASTA,N+'.exe');t('nome sem a versao velha',fs.existsSync(F)&&!fs.existsSync(EU)&&fs.readFileSync(F).equals(novo),lista());await post('/api/ok');await sleep(300);t('sobrou so o novo',lista()===N+'.exe',lista());
+ const u=(await req('GET','/api/update')).j;t('informa a versao do programa',u.exe==='9.9',u);
+ // fecha so o programa que este teste abriu
+ fimPid=+execFileSync('powershell',['-NoProfile','-Command',"(Get-Process | Where-Object { $_.Path -eq '"+F.replace(/'/g,"''")+"' }).Id"]).toString().trim();if(fimPid)process.kill(fimPid);
+ console.log(W+' passou '+ok+', falhou '+bad);process.exit(bad?1:0);})().catch(e=>{console.log('ERRO',e.stack);try{pr.kill();}catch(_){}process.exit(2);});

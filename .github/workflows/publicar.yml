@@ -28,6 +28,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'mac/build.py falhou' }
           python mac/pacotes.py
           if ($LASTEXITCODE) { throw 'mac/pacotes.py falhou' }
+          foreach ($w in 'lt', 'gp200') { node test/t_programa.js $w; if ($LASTEXITCODE) { throw 'a troca do programa falhou' } }
           $v = $env:GITHUB_REF_NAME.TrimStart('v'); New-Item -ItemType Directory saida | Out-Null
           Copy-Item dist/EstudioGP200.exe "saida/GP-200-Windows-$v.exe"
           Copy-Item dist/EstudioLT.exe "saida/GP-200LT-Windows-$v.exe"
