@@ -252,6 +252,16 @@ const lerLista=async t=>S.read[t]||!!(await lib('Lendo '+KIND[t].t,async p=>{ aw
 const PAC=PACOTE.tela({abreP:(p,t)=>openP(p,t),dlg,ask,tell,esc,toast,pick,saveFile,ped,cat,C,FAMNAM:NAM,KIND,aparelho:'lt',slot:i=>U.pcToSlotName(i),slotSel,livre:free,sair:leave,mostra:pc=>{ if(ped.p) S.names[pc]=ped.p.name; drawList(); showCur(); },lerLista,paraPrst:p=>C.toPrst(C.buildData(p,cat),TPL),emUso:()=>false,namDaPedaleira:null,proprios:{guardados:()=>FX.guardados(),guarda:o=>FX.junta(o),curto:n=>EFEITO.ascii(n,23)}});
 on('t-pac','click',async()=>{ if(!live()) return; const v=await dlg({small:true,title:'Preset completo',html:'<p>Junta em um arquivo o preset aberto, os NAM, IR e SnapTone que ele usa e as cenas.</p>',buttons:[['Fechar',null],['Abrir um arquivo','abre'],['Salvar este preset','salva','pri']]}); try{ if(v==='salva') await PAC.exporta(); else if(v==='abre'){ const [f]=await pick('.zip'); if(f) await PAC.abre(f); } }catch(e){ fail(e); } });
 const SHO=SHOW.tela({dlg,esc,toast,ls,pick,ped,db:PACOTE.DB,nome:i=>S.names[i]||'',slot:i=>U.pcToSlotName(i),livre:free,sair:leave,mostra:()=>{ drawList(); showCur(); },espera:SLEEP||(ms=>new Promise(r=>setTimeout(r,ms)))}); on('t-show','click',()=>SHO.abrir());
+/* Criar/Importar: escolher o bloco, pedir o som (nome, descricao, arquivo, link) e gravar pelo mesmo caminho dos botoes NAM e IR. */
+const posNam=()=>ped.p?ped.p.blocks.findIndex((b,k)=>{ const d=cat.dec(k,b.id); return d&&d.f===NAM&&!d.none; }):-1;
+const CRI=CRIARTELA({dlg,ask,tell,esc,toast,pick,ls,modelo:'lt',KIND,lerLista,cofre:PACOTE.cofre,reload,ligada:()=>!!ped.link,
+  cadeia:()=>ped.p?ped.p.chain.map(k=>({f:k,nome:(ped.info(k).m||{}).n||MODS[k]})):[], slots:k=>S.read[k]?KIND[k].ids.map(i=>KIND[k].get(i)||''):null, temNam:()=>posNam()>=0,
+  usa:async(k,i,f)=>{ await reload(k,i); if(k==='ir') return KIND.ir.use(i); const at=posNam(); return change(at>=0?at:f,NAM,i); },
+  apaga:async(k,i)=>{ if(await good(await lib('Apagando',()=>KIND[k].del(i)),'Apagado.')){ KIND[k].set(i,''); await reload(k,i); return true; } return false; },
+  abrePrst:f=>openPrst(f), efeito:{abrir:t=>FX.abrir(t),instala:(n,b,m)=>FX.instala(n,b,m)}, timbre:{abrir:t=>IA.abrir(t)},
+  site:async u=>{ if(!ST.token) return false; const r=await fetch('/api/abre',{method:'POST',headers:{'X-Token':ST.token,'Content-Type':'text/plain'},body:u}).catch(()=>null); return !!(r&&r.ok&&(await r.json().catch(()=>({}))).ok); },
+  volta:()=>fetch('/api/t3k',{cache:'no-store'}).then(r=>r.ok?r.json():null)});
+on('b-cri','click',()=>CRI.abrir());
 on('b-ir','click',()=>showLib('ir')); on('b-nam','click',()=>showLib('nam')); on('b-snap','click',()=>showLib('snap'));
 
 // ---------------------------------------------------------------- copia de seguranca
@@ -346,7 +356,7 @@ setInterval(()=>{ if(!held&&!S.lib&&(!ovClose||SCUI.aberta())&&document.visibili
 addEventListener('beforeunload',e=>{ if(ped.isLive&&ped.dirty){ e.preventDefault(); e.returnValue=''; } });
 // sinal de vida: o programa .exe se encerra quando esta conexao cai
 if(!DATA) (async function alive(){ for(;;){ try{ const r=(await fetch('/api/alive')).body.getReader(); while(!(await r.read()).done); }catch(e){} await new Promise(r=>setTimeout(r,1000)); } })();
-window.APP={EST,LOOP,HIST,ABER,SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,SOM,PAC,SHO,showFw,makeFw,showLib,cloOk,restore,backup,KIND,move,checkFw};
+window.APP={CRI,EST,LOOP,HIST,ABER,SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,SOM,PAC,SHO,showFw,makeFw,showLib,cloOk,restore,backup,KIND,move,checkFw};
 if(DATA) await artLoad().catch(()=>null); draw(); window.__ready=true; if(!DATA) window.APP.UP=GPUP.start({token:ST.token,dlg,toast,leave,disconnect,post,esc,box:$('b-glob').parentNode}); connect(true);
 /* no Mac, o abridor procura esta marca para saber que a versao baixada abriu direito */ if(DATA) try{ localStorage.setItem('estudio-ok','EstudioOK:'+DATA.ver+';'); }catch(e){}
 ped.on('antes',a=>PACOTE.copias.poe(a.pc,a.data));
