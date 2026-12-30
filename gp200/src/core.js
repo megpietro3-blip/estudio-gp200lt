@@ -126,9 +126,9 @@ class Pedal{
   log(t){ this.emit('log',t); }
 
   /** Prepara a conversa: porteiro, leitura do estado e recursos do firmware. So leituras. */
-  async attach(link){ this.link=link; this.guard=link.guard=new G.Guard(this.cat); this.abOk=false; this.mx=null; this.glob=null; this.orig=null; this.gen++; this.asm=U.recAssembler(); this.wait=[]; this.waitM=[]; link.onrx=m=>this._rx(m); link.onnotify=null;
+  async attach(link){ this.link=link; this.guard=link.guard=new G.Guard(this.cat); this.abOk=false; this.mx=null; this.dsp=null; this.glob=null; this.orig=null; this.gen++; this.asm=U.recAssembler(); this.wait=[]; this.waitM=[]; link.onrx=m=>this._rx(m); link.onnotify=null;
     await this.job(null,()=>this._setup()); this.emit('state'); }
-  detach(){ this.gen++; this.link=null; this.abOk=false; this.mx=null; this.glob=null; this.live=false; this.pend={}; for(const j of this.q.splice(0)) j.rej(new PedalError('gone','a pedaleira foi desconectada')); for(const w of this.wait.splice(0)) w.res(null); for(const w of this.waitM.splice(0)) w.res(null); this.busy=''; this.emit('state'); }
+  detach(){ this.gen++; this.link=null; this.abOk=false; this.mx=null; this.dsp=null; this.glob=null; this.live=false; this.pend={}; for(const j of this.q.splice(0)) j.rej(new PedalError('gone','a pedaleira foi desconectada')); for(const w of this.wait.splice(0)) w.res(null); for(const w of this.waitM.splice(0)) w.res(null); this.busy=''; this.emit('state'); }
   _need(){ if(!this.link) throw new PedalError('gone','conecte a pedaleira primeiro'); }
   _send(bytes){ this._need(); this.link._send(bytes); }
   _recs(recs,cmd=0x12){ for(const f of U.encodeRecords(cmd,recs)) this._send(f); }
@@ -284,6 +284,13 @@ class Pedal{
   get temMedidor(){ return !!this.mx&&!!(this.mx.flags>>>27&1); }
   /** Pergunta o volume de entrada e saida, se nada mais estiver na fila. med = as outras buscas esperam a vez dela em vez de desistir. */
   medPoll(){ if(!this.isLive||!this.temMedidor||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('med',async()=>{ if(!this.isLive) return; this.med=true; try{ const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.pico(y,tag):undefined,this.o.abMs||400); this._recs([{type:PN.TIPO,value:PN.medir(tag)}],0x11); const m=await w; if(m) this.emit('pico',m); }finally{ this.med=false; } })); }
+  // ----- protecao contra sobrecarga (firmware 2.18, mensagem 0x1003 versao 3): carga real do processador e pedais que a pedaleira pausou para nao travar
+  get temProtecao(){ return !!this.mx&&!!(this.mx.flags>>>28&1); }
+  async _dspAsk(){ const w=this.expect((t,y)=>t===0x1003&&y.length===64&&y[0]===3?Uint8Array.from(y):undefined,this.o.abMs||600); this._recs([{type:0x1003,value:Uint8Array.from([3,0,0,0])}],0x11); const x=await w; if(!x) return null;
+    const v=new DataView(x.buffer), total=v.getUint32(16,true)||1, off=v.getUint32(4,true), on=k=>!!(this.p&&this.p.blocks[k]&&this.p.blocks[k].on);
+    const d={last:v.getUint32(8,true)/total,peak:v.getUint32(12,true)/total,block:[...Array(NB)].map((_,k)=>v.getUint32(20+4*k,true)/total),off,paused:[...Array(NB).keys()].filter(k=>off>>>k&1&&on(k))}; this.dsp=d; this.emit('dsp',d); return d; }
+  /** Pergunta a carga, se nada mais estiver na fila. */
+  dspPoll(){ if(!this.isLive||!this.temProtecao||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('dsp',async()=>{ if(this.isLive) await this._dspAsk(); })); }
   lerLuz(){ return this._painel(0); }
   trocarLuz(cor){ return this._painel(1,cor); }
   async trocarPalco(liga){ return await this._painel(2,!!liga)?this.palco:null; }

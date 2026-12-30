@@ -47,8 +47,10 @@ __attribute__((used)) u32 pn_grava(u32 id, const void *b, u32 n) {
 }
 /* mensagem 0x1003 versao 5: [5, operacao, numero, 0, cor x8, 0 x4]; 0 = ler, 1 = trocar as cores, 2 = ligar (1) ou desligar (0) a tela de palco, no 13o byte; 3 = pico do som desde a ultima pergunta (entrada, saida E, saida D, em float, nos 12 ultimos bytes) */
 #include "vfx_gp.h"
+#include "protecao.h"
 
 __attribute__((used)) void pn_usb(const u8 *p, u32 resta, u32 cmd) {
+    if (pr_usb(p, resta, cmd)) return;
     u32 st = 0; if (resta < 20 || (p[2] | p[3] << 8) != 16 || p[4] != 5 || cmd != 0x11) return;
     if (p[5] == 1) {
         for (u32 i = 0; i < 8; i++) if (p[8 + i] > 8) st = 5;

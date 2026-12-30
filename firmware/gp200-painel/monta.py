@@ -15,7 +15,7 @@ def compila():
         with open(t / 'p.elf', 'rb') as f:
             e = ELFFile(f); x = e.get_section_by_name('.text'); b = e.get_section_by_name('.bss'); d = e.get_section_by_name('.data')
             assert x['sh_addr'] == CODE and not (d and d['sh_size']) and b['sh_addr'] >= RAM and b['sh_addr'] + b['sh_size'] <= FIM and CODE + x['sh_size'] <= RAM
-            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith(('pn_', 'vx_'))}, b['sh_size']
+            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith(('pn_', 'vx_', 'pr_'))}, b['sh_size']
 def mov(alvo, rd=12):      # movw/movt rd, #alvo
     r = b''
     for v, op in ((alvo & 0xFFFF, 0xF240), (alvo >> 16, 0xF2C0)): r += struct.pack('<HH', op | (v >> 11 & 1) << 10 | v >> 12, (v >> 8 & 7) << 12 | rd << 8 | v & 255)
@@ -27,7 +27,10 @@ def aplica(img):
     d = bytearray(img); assert hashlib.sha256(img).hexdigest().startswith(BASE), 'nao e a imagem 2.8'
     def troca(va, novo, velho): o = v2f(va); assert len(novo) == len(velho) and d[o:o + len(velho)] == velho, (hex(va), d[o:o + len(velho)].hex()); d[o:o + len(novo)] = novo
     c, sy, bss = compila(); o = v2f(CODE); d[o:o + FIM - CODE] = c + bytes(FIM - CODE - len(c))
-    troca(0x800D1DC4, bytes.fromhex('c0f60271'), bytes.fromhex('c0f20231'))         # aviso aos programas: bits 26 (luzes e palco) e 27 (medidor) das capacidades (HELLO)
+    troca(0x800D1DC4, bytes.fromhex('c1f60271'), bytes.fromhex('c0f20231'))         # aviso aos programas: bits 26 (luzes e palco), 27 (medidor) e 28 (protecao contra sobrecarga, 2.18) das capacidades (HELLO)
+    troca(0x42FC, struct.pack('<I', sy['pr_proc_t'] | 1), struct.pack('<I', 0x8015565D))        # protecao: o processador de cada bloco passa por pr_proc (A/B e montagem do preset)
+    troca(0x80156232, bl(0x80156232, sy['pr_proc']), bl(0x80156232, 0x8015565C))     # e o laco principal da cadeia, que chama direto
+    troca(0x2A30, bytes.fromhex('dff800f0') + struct.pack('<I', sy['pr_fin'] | 1), bytes.fromhex('46f2790cc8f2010c'))   # e o fim da interrupcao de audio por pr_fin
     troca(0x80033A34, struct.pack('<I', sy['pn_usb'] | 1), bytes(4))                 # mensagem 0x1003, vaga na tabela
     troca(0x16208, struct.pack('<I', sy['vx_le'] | 1), struct.pack('<I', 0x162B1))                # comandos VFX: leitura do USB
     for o in (0x8006EDB4, 0x8006F12C): troca(o, struct.pack('<I', sy['vx_manda'] | 1), struct.pack('<I', 0x16111))   # e a resposta do FX Lab
@@ -39,4 +42,4 @@ def aplica(img):
     for o in (0x8001EB0E, 0x8001ED78, 0x8001F392): troca(o, bl(o, sy['pn_nome']), bl(o, 0x80026C58))
     d[0x0E] = sum(d[0x30:]) & 0xFF; return bytes(d), len(c), bss, sy
 if __name__ == '__main__':
-    n, c, b, sy = aplica(open(sys.argv[1], 'rb').read()); open(sys.argv[2], 'wb').write(n); print('codigo', c, 'ram', b, {k: hex(v) for k, v in sy.items()}, hashlib.sha256(n).hexdigest())
+    n, c, b, sy = aplica(open(sys.argv[1], 'rb').read()); open(sys.argv[2], 'wb').write(n); open(sys.argv[2] + '.simbolos.json', 'w').write(__import__('json').dumps(sy)); print('codigo', c, 'ram', b, {k: hex(v) for k, v in sy.items()}, hashlib.sha256(n).hexdigest())

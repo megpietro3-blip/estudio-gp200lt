@@ -63,7 +63,7 @@ class Guard{
     if(cmd===0x11){ switch(t){
       case 1: return need(pre&&n===4&&!v[3]&&(d[4]===1?v[0]===v[2]&&!v[1]&&d[6]===v[2]:v[0]===0xFF&&v[1]===0xFF&&!v[2]&&!d[6]),'leitura');
       case 0x1006: return need(!pre&&n===0);
-      case 0x1003: return need(!pre&&PN.pode('gp',v),'cor da luz');
+      case 0x1003: if(n===4) return need(!pre&&v[0]===3&&z(1,4),'carga do processador'); return need(!pre&&PN.pode('gp',v),'cor da luz');
       case 0x1009: if(n===32&&u16le(v,0)===0x5346) return need(!pre&&sfuOk(v,x),'chave de cena'); if(n>=32) return need(!pre&&this._mx(x,v,n),'extensão'); return need(!pre&&n===24&&v[0]<20&&!v[1]&&v[2]===1&&z(3,24));
       case 0x1012: return need(!pre&&n===24&&v[0]<10&&!v[1]&&v[2]===1&&z(3,24));
       default: return need(false,'leitura fora da lista'); } }
