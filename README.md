@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.15.exe` | `GP-200-Mac-2.15.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.15.exe` | `GP-200LT-Mac-2.15.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.16.exe` | `GP-200-Mac-2.16.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.16.exe` | `GP-200LT-Mac-2.16.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -27,6 +27,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 
 - **IA de timbres**: descreva o som, uma música ou um guitarrista, e ela monta o preset. [Como usar](#ia).
 - **Efeitos próprios**: peça um delay, um reverb, um compressor ou o que imaginar. A IA cria um efeito novo, você ouve no computador e coloca na pedaleira. [Como usar](#efeitos-próprios).
+- **Copiar um som**: copia um plugin, um pedal ou um aparelho para dentro da pedaleira e mostra a nota de semelhança. [Como usar](#copiar-um-som).
 - **Equipamentos em 3D**: cada pedal, amp e caixa aparece como um equipamento de verdade, com animação ao trocar. Os knobs do desenho também giram. Em computador fraco, desligue no botão **?**.
 - **Cores do seu jeito**: roxo, azul-marinho, preto, branco, vinho, rosa, dourado, o original ou qualquer cor que você escolher. [Como trocar](#cores).
 - **Pedais novos**: dez pedais nossos guardados no programa, entre eles um oitavador e um delay analógico escuro. Você instala só os que quiser. [Como usar](#pedais-novos).
@@ -167,6 +168,16 @@ Ficam na janela **Efeitos**, na aba **Pedais novos**. Os pedais de fábrica não
 - **Modulação:** Coro Dimensão e Caixa Giratória.
 
 Clique em **Ouvir e ajustar** para testar no computador antes. Precisam do mesmo firmware dos efeitos próprios.
+
+## Copiar um som
+
+Em **Efeitos > Copiar um som**:
+
+- **Plugin** (Windows, VST ou VST3 de 64 bits): clique em **Escolher plugin**, ajuste o som na janela dele e clique em **Copiar**. Precisa do `.exe` 2.16 ou mais novo.
+- **Pedal ou aparelho**: guarde o áudio de teste, toque ele inteiro pelo aparelho, grave a volta e abra a gravação. No Mac, use este caminho para os plugins também.
+- **Só o nome**: a IA cria um efeito no estilo do que você escreveu.
+
+O programa mostra uma nota de 0 a 100 e deixa comparar com o original. Copie um efeito por vez. VST é marca da Steinberg.
 
 ## Looper
 

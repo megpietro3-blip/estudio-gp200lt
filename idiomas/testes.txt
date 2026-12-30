@@ -116,3 +116,8 @@ Reimporte este NAM para os knobs funcionarem direito|Import this NAM again so th
 não guarda a calibração|does not store the|no guarda la calibración
 Volumes gravados|Volumes written|Volúmenes grabados
 Tela de palco|Stage screen|Pantalla de escenario
+Semelhança|Similarity|Parecido
+cópia|copy|copia
+não tem versão|has no version|no tiene versión
+não é um .vfx|is not a .vfx|no es un .vfx
+versão|version|versión

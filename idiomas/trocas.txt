@@ -57,3 +57,27 @@ host/Program.cs¦Escolha a pasta do programa GP-200 da Valeton¦Choose the folde
 .github/workflows/publicar.yml¦"Estúdio GP-200 e GP-200LT $($v.TrimStart('v')) (Windows e Mac)"¦"GP-200 and GP-200LT Studio $($v.TrimStart('v')) (Windows and Mac)"¦"Estudio GP-200 y GP-200LT $($v.TrimStart('v')) (Windows y Mac)"
 host/Program.cs¦Esta pasta não tem as figuras da GP-200.¦This folder does not have the GP-200 pictures.¦Esta carpeta no tiene las figuras de la GP-200.
 *¦INSTALAR-GP-200¦INSTALL-GP-200¦INSTALAR-GP-200
+host/Vst.cs¦Deixe o plugin com o som que você quer e clique em Copiar.¦Dial in the sound you want in the plugin and click Copy.¦Deja el plugin con el sonido que quieres y haz clic en Copiar.
+host/Vst.cs¦Este plugin não tem janela. Clique em Copiar para usar o som inicial dele.¦This plugin has no window. Click Copy to use its initial sound.¦Este plugin no tiene ventana. Haz clic en Copiar para usar su sonido inicial.
+host/Vst.cs¦Mudou algum botão? Clique em Parar e em Ouvir de novo.¦Changed a knob? Click Stop and then Listen again.¦¿Cambiaste algún botón? Haz clic en Parar y otra vez en Oír.
+host/Vst.cs¦Passando o som pelo plugin… ¦Running the sound through the plugin… ¦Pasando el sonido por el plugin… 
+host/Vst.cs¦este arquivo não é um plugin VST¦this file is not a VST plugin¦este archivo no es un plugin VST
+host/Vst.cs¦este plugin não processa som¦this plugin does not process sound¦este plugin no procesa sonido
+host/Vst.cs¦este plugin não tem versão de 64 bits para Windows¦this plugin has no 64-bit Windows version¦este plugin no tiene versión de 64 bits para Windows
+host/Vst.cs¦este plugin é antigo demais¦this plugin is too old¦este plugin es demasiado antiguo
+host/Vst.cs¦este plugin é de 32 bits. Só abro os de 64 bits¦this is a 32-bit plugin. Only 64-bit ones can be opened¦este plugin es de 32 bits. Solo se abren los de 64 bits
+host/Vst.cs¦este plugin é um instrumento, não um efeito¦this plugin is an instrument, not an effect¦este plugin es un instrumento, no un efecto
+host/Vst.cs¦não há efeito neste arquivo¦there is no effect in this file¦no hay efecto en este archivo
+host/Vst.cs¦o Windows não conseguiu abrir este plugin (erro ¦Windows could not open this plugin (error ¦Windows no pudo abrir este plugin (error 
+host/Vst.cs¦o plugin não quis abrir. Confira se ele funciona no seu gravador¦the plugin would not open. Check that it works in your recording software¦el plugin no quiso abrir. Revisa si funciona en tu programa de grabación
+host/Vst.cs¦o plugin não quis abrir¦the plugin would not open¦el plugin no quiso abrir
+host/Vst.cs¦o plugin recusou: ¦the plugin refused: ¦el plugin rechazó: 
+host/Vst.cs¦Text = "Ouvir"¦Text = "Listen"¦Text = "Oír"
+host/Vst.cs¦Text = "Parar"¦Text = "Stop"¦Text = "Parar"
+host/Program.cs¦já há um plugin aberto. Feche a janela dele primeiro¦a plugin is already open. Close its window first¦ya hay un plugin abierto. Cierra su ventana primero
+host/Program.cs¦este plugin travou e foi fechado. O programa continua normal. Use o caminho da gravação para copiar ele¦this plugin crashed and was closed. The program is fine. Use the recording option to copy it¦este plugin se bloqueó y se cerró. El programa sigue normal. Usa la opción de la grabación para copiarlo
+host/Vst.cs¦Escolha o plugin (VST3 ou VST de 64 bits)¦Choose the plugin (64-bit VST3 or VST)¦Elige el plugin (VST3 o VST de 64 bits)
+host/Vst.cs¦"Copiar"¦"Copy"¦"Copiar"
+host/Vst.cs¦"iniciar"¦"start"¦"iniciar"
+host/Vst.cs¦"ligar"¦"switch on"¦"encender"
+host/Vst.cs¦"processar"¦"process"¦"procesar"

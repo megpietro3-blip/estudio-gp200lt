@@ -13,7 +13,7 @@ Only for the **GP-200LT**, on Windows or Mac. Do not use it on the regular GP-20
 | Valeton's official firmware for the GP-200LT, **version 1.8.0** (only that one works) | [Valeton website](https://valeton.net/firmware/) |
 | Valeton program for the GP-200LT | [Valeton website](https://valeton.net/software/) |
 | `GP200LT-full-firmware.html` | [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases) |
-| `GP-200LT-Windows-2.15.exe` or `GP-200LT-Mac-2.15.zip` | [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases) |
+| `GP-200LT-Windows-2.16.exe` or `GP-200LT-Mac-2.16.zip` | [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases) |
 
 If the official firmware comes in a `.zip`, extract the `.bin`.
 
@@ -58,7 +58,7 @@ Already use ANLX v0.4.7? You can use [`GP200LT-if-you-already-have-ANLX.html`](.
 ## 5. Use LT Studio
 
 1. Close the Valeton program.
-2. **Windows:** open `GP-200LT-Windows-2.15.exe`. If "Windows protected your PC" appears, click **More info** and then **Run anyway**.
+2. **Windows:** open `GP-200LT-Windows-2.16.exe`. If "Windows protected your PC" appears, click **More info** and then **Run anyway**.
    **Mac:** install Chrome, Edge or Brave, open the `.zip` and drag the app to Applications. If the Mac blocks it, click **OK** or **Done** (do not move it to the Trash), go to **System Settings > Privacy & Security** and click **Open Anyway**. [More details](../README.md#it-may-contain-malware-what-to-do).
 3. Click **Connect** (on the Mac, allow MIDI when the browser asks) and make a **Backup**. It keeps presets and global settings, not captures, IRs or NAMs.
 4. **NAM:** import an A2 Lite `.nam` file (48 kHz) into one of the 32 slots. Each preset uses one NAM. The six knobs at 50 give the capture's sound.

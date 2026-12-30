@@ -12,8 +12,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | `GP-200-Windows-2.15.exe` | `GP-200-Mac-2.15.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.15.exe` | `GP-200LT-Mac-2.15.zip` |
+| **GP-200** (regular) | `GP-200-Windows-2.16.exe` | `GP-200-Mac-2.16.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.16.exe` | `GP-200LT-Mac-2.16.zip` |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -27,6 +27,7 @@ Each app works only with its own pedal and refuses the other one. None of them w
 
 - **AI tones**: describe a sound, a song or a guitarist, and it builds the preset. [How to use](#ai).
 - **Your own effects**: ask for a delay, a reverb, a compressor or anything you can think of. The AI creates a new effect, you listen on the computer and put it on the pedal. [How to use](#your-own-effects).
+- **Copy a sound**: copies a plugin, a pedal or a unit into your pedal and shows a similarity score. [How to use](#copy-a-sound).
 - **Gear in 3D**: every pedal, amp and cabinet looks like real gear, with an animation when you switch. The knobs in the drawing turn too. On a slow computer, turn it off with the **?** button.
 - **Colors your way**: purple, navy blue, black, white, wine, pink, gold, the original look or any color you pick. [How to use](#colors).
 - **New pedals**: ten pedals of ours stored in the app, including an octaver and a dark analog delay. You install only the ones you want. [How to use](#new-pedals).
@@ -163,6 +164,16 @@ They are in the **Effects** window, on the **New pedals** tab. The factory pedal
 - **Modulation:** Dim Chorus and Rotary Cabinet.
 
 Click **Listen and adjust** to try them on the computer first. They need the same firmware as the custom effects.
+
+## Copy a sound
+
+In **Effects > Copy a sound**:
+
+- **Plugin** (Windows, 64-bit VST or VST3): click **Choose plugin**, dial in the sound in its window and click **Copy**. Needs the 2.16 `.exe` or newer.
+- **Pedal or unit**: save the test audio, play all of it through the unit, record the return and open the recording. On a Mac, use this for plugins too.
+- **Name only**: the AI creates an effect in the style of what you typed.
+
+The program shows a score from 0 to 100 and lets you compare with the original. Copy one effect at a time. VST is a trademark of Steinberg.
 
 ## Looper
 
