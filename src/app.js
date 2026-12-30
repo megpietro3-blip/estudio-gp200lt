@@ -334,6 +334,7 @@ on('h-des','click',()=>volta(HIST.desfaz)); on('h-ref','click',()=>volta(HIST.re
 on('h-gra','click',async()=>{ if(!ped.p) return; if(ped.isLive&&ped.scn&&ped.scn.have&&!await ask('Como estava','<p>O preset volta ao que está gravado na pedaleira, com as cenas dele. Aqui não dá para desfazer depois.</p>','Voltar')) return; const r=await volta(HIST.gravado); if(r&&r.ok) toast('O preset voltou ao que estava gravado.'+(HIST.pode?' Ctrl+Z traz as mudanças de volta.':'')); });
 document.addEventListener('keydown',e=>{ if(!(e.ctrlKey||e.metaKey)||e.altKey||!$('ov').classList.contains('hidden')) return; const a=document.activeElement; if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='range'))) return; const t=e.key.toLowerCase(), r=t==='y'||(t==='z'&&e.shiftKey); if(r?HIST.podeRefazer||vN:t==='z'&&(HIST.pode||vN)){ e.preventDefault(); volta(r?HIST.refaz:HIST.desfaz); } });
 const LOOP=LOOPER.ui({ped,$,ask,toast,ls});
+const EST=ESTUDIO.ui({ped,$,esc,ask,toast,ls,save:saveFile,som:!!ST.som,token:()=>ST.token||''});
 /** Poe o bloco j logo depois do k, no mesmo trecho da A/B e do mesmo lado do FX loop. */
 function perto(j,k){ const st=abOn(), p=ped.p; if(st){ const g=group(k); return abGo(j,g,C.abLanes(p,st)[g].filter(x=>x!==j).indexOf(k)+1); } const o=p.chain, n=o.filter(x=>x!==j); n.splice(n.indexOf(k)+1,0,j); const b=v=>v-(o.indexOf(j)<v?1:0)+(o.indexOf(k)<v?1:0); const y=b(p.fx.p1), z=b(p.fx.p2); return n.join()===o.join()&&y===p.fx.p1&&z===p.fx.p2||ped.setChain(n,y,z)!==false; }
 const SCUI=GPCENAS.ui({ped,cat,C,MODS,TL,ls,change,modelsOf,perto,$,esc,dlg,ask,toast,fail,free,label,vals,save,slot:pc=>U.pcToSlotName(pc),sel:k=>{ if(k!=null&&k!==S.sel) pick1(k); return S.sel; }});
@@ -345,7 +346,7 @@ setInterval(()=>{ if(!held&&!S.lib&&(!ovClose||SCUI.aberta())&&document.visibili
 addEventListener('beforeunload',e=>{ if(ped.isLive&&ped.dirty){ e.preventDefault(); e.returnValue=''; } });
 // sinal de vida: o programa .exe se encerra quando esta conexao cai
 if(!DATA) (async function alive(){ for(;;){ try{ const r=(await fetch('/api/alive')).body.getReader(); while(!(await r.read()).done); }catch(e){} await new Promise(r=>setTimeout(r,1000)); } })();
-window.APP={LOOP,HIST,ABER,SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,SOM,PAC,SHO,showFw,makeFw,showLib,cloOk,restore,backup,KIND,move,checkFw};
+window.APP={EST,LOOP,HIST,ABER,SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,SOM,PAC,SHO,showFw,makeFw,showLib,cloOk,restore,backup,KIND,move,checkFw};
 if(DATA) await artLoad().catch(()=>null); draw(); window.__ready=true; if(!DATA) window.APP.UP=GPUP.start({token:ST.token,dlg,toast,leave,disconnect,post,esc,box:$('b-glob').parentNode}); connect(true);
 /* no Mac, o abridor procura esta marca para saber que a versao baixada abriu direito */ if(DATA) try{ localStorage.setItem('estudio-ok','EstudioOK:'+DATA.ver+';'); }catch(e){}
 ped.on('antes',a=>PACOTE.copias.poe(a.pc,a.data));
