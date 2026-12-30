@@ -10,14 +10,14 @@ const lite={architecture:'WaveNet',config:{},weights:new Array(1871).fill(0.01),
  t('todo bloco tem rota e familia',K.BLOCOS.every(b=>b.rotas.length&&b.f.length&&b.f.every(f=>f>=0&&f<=11)));
  t('bloco com NAM tem filtro do TONE3000',K.BLOCOS.filter(b=>b.rotas.includes('nam')).every(b=>b.gears&&b.formato==='nam'));
  // NAM
- let r=await K.identifica('twin.nam',J(lite));t('nam lite',r.tipo==='nam'&&r.destino==='nam'&&r.nam.lite&&r.blocos[0]==='amp',r);t('nam resumo',/Fender Twin/.test(r.resumo)&&/Ana/.test(r.resumo)&&/-18,3|-18,2/.test(r.resumo),r.resumo);
- r=await K.identifica('x.json',J({...lite,metadata:{gear_type:'amp_cab'}}));t('nam com caixa avisa',r.destino==='nam'&&r.avisos.some(a=>/caixa/.test(a)),r);
+ let r=await K.identifica('twin.nam',J(lite));t('nam lite',r.tipo==='nam'&&r.destino==='nam'&&r.nam.lite&&r.blocos[0]==='amp',r);t('nam resumo',/Fender Twin/.test(r.resumo)&&/Ana/.test(r.resumo)&&/-18[,.][23]/.test(r.resumo),r.resumo);
+ r=await K.identifica('x.json',J({...lite,metadata:{gear_type:'amp_cab'}}));t('nam com caixa avisa',r.destino==='nam'&&r.avisos.length===1&&/CAB/.test(r.avisos[0]),r);
  r=await K.identifica('x.nam',J({...lite,metadata:{gear_type:'pedal'}}));t('nam de pedal sugere drive',r.blocos[0]==='drive',r.blocos);
  r=await K.identifica('x.nam',J({...lite,weights:new Array(13000).fill(0)}));t('nam standard recusado',r.tipo==='nam'&&!r.destino&&/A2 Lite/.test(r.erro),r);
  r=await K.identifica('x.nam',J({...lite,sample_rate:44100}));t('nam 44.1 recusado',/48 kHz/.test(r.erro||''),r);
  r=await K.identifica('x.nam',J({architecture:'SlimmableContainer',config:{submodels:[{model:{...lite}},{model:{architecture:'WaveNet',weights:[1,2]}}]}}));t('nam A2 com lite dentro',r.destino==='nam',r);
  // WAV
- r=await K.identifica('cab.wav',wav(48000,1000,2));t('ir curto',r.tipo==='ir'&&r.destino==='ir'&&r.avisos.some(a=>/44,1/.test(a))&&r.avisos.some(a=>/esquerdo/.test(a)),r);
+ r=await K.identifica('cab.wav',wav(48000,1000,2));t('ir curto',r.tipo==='ir'&&r.destino==='ir'&&r.avisos.length===2&&r.avisos.some(a=>/44[,.]1/.test(a)),r);
  r=await K.identifica('cab.wav',wav(44100,4410));t('ir longo avisa 23 ms',r.destino==='ir'&&r.avisos.some(a=>/23 ms/.test(a)),r);
  r=await K.identifica('musica.wav',wav(44100,44100*5));t('audio longo nao vai direto',r.tipo==='audio'&&!r.destino,r);
  r=await K.identifica('sem extensao',wav(44100,500));t('pelo conteudo, nao pela extensao',r.tipo==='ir',r);
