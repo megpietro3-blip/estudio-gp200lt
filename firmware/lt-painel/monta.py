@@ -15,7 +15,7 @@ def compila(usb0):
         with open(t / 'p.elf', 'rb') as f:
             e = ELFFile(f); x = e.get_section_by_name('.text'); b = e.get_section_by_name('.bss'); d = e.get_section_by_name('.data')
             assert x['sh_addr'] == CODE and not (d and d['sh_size']) and b['sh_addr'] >= RAM and b['sh_addr'] + b['sh_size'] <= FIM and CODE + x['sh_size'] <= RAM
-            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith(('pn_', 'cn_', 'p_'))}, b['sh_size']
+            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith(('pn_', 'cn_', 'p_', 'vx_'))}, b['sh_size']
 def mov(alvo, rd=12):      # movw/movt rd, #alvo
     r = b''
     for v, op in ((alvo & 0xFFFF, 0xF240), (alvo >> 16, 0xF2C0)): r += struct.pack('<HH', op | (v >> 11 & 1) << 10 | v >> 12, (v >> 8 & 7) << 12 | rd << 8 | v & 255)
@@ -60,7 +60,7 @@ def aplica(img):
     def troca(va, novo, velho): o = v2f(va); assert len(novo) == len(velho) and d[o:o + len(velho)] == velho, (hex(va), d[o:o + len(velho)].hex()); d[o:o + len(novo)] = novo
     usb0 = struct.unpack_from('<I', d, v2f(0x80034588))[0]; c, sy, bss = compila(usb0)
     o = v2f(CODE); d[o:o + FIM - CODE] = c + bytes(FIM - CODE - len(c))
-    troca(0x801765A4, bytes.fromhex('4ff0d40b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 212
+    troca(0x801765A4, bytes.fromhex('4ff0d50b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 213
     troca(0x110C8, mov(sy['pn_nivel'] | 1) + bytes.fromhex('6047'), bytes.fromhex('2de9f047334d8046d700')[:10])      # medidor (bx ip)
     troca(0x80034588, struct.pack('<I', sy['pn_usb'] | 1), struct.pack('<I', usb0))
     troca(0xAC78, mov(sy['pn_led'] | 1) + bytes.fromhex('6047'), bytes.fromhex('132828bf704730b40446'))        # bx ip
@@ -69,6 +69,8 @@ def aplica(img):
     troca(0x80021656, bl(0x80021656, sy['pn_afina']), bl(0x80021656, 0x800288A4))
     for o, n, v in ((0x1278C, 'pn_muda', 0x8001EF85), (0x12794, 'pn_cria', 0x8001EC79)): troca(o, struct.pack('<I', sy[n] | 1), struct.pack('<I', v))
     for o in (0x8001EEA0, 0x8001F0F6, 0x8001F792): troca(o, bl(o, sy['pn_nome']), bl(o, 0x800275F8))
+    troca(0x16118, struct.pack('<I', sy['vx_le'] | 1), struct.pack('<I', 0x161C1))                # comandos VFX: leitura do USB
+    troca(0x801768E8, struct.pack('<I', sy['vx_manda'] | 1), struct.pack('<I', 0x16021))        # e a resposta do receptor de efeitos
     cenas(d, troca, sy)
     d[0x0E] = sum(d[0x30:]) & 0xFF; return bytes(d), len(c), bss, sy
 if __name__ == '__main__':

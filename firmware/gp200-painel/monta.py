@@ -15,7 +15,7 @@ def compila():
         with open(t / 'p.elf', 'rb') as f:
             e = ELFFile(f); x = e.get_section_by_name('.text'); b = e.get_section_by_name('.bss'); d = e.get_section_by_name('.data')
             assert x['sh_addr'] == CODE and not (d and d['sh_size']) and b['sh_addr'] >= RAM and b['sh_addr'] + b['sh_size'] <= FIM and CODE + x['sh_size'] <= RAM
-            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith('pn_')}, b['sh_size']
+            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith(('pn_', 'vx_'))}, b['sh_size']
 def mov(alvo, rd=12):      # movw/movt rd, #alvo
     r = b''
     for v, op in ((alvo & 0xFFFF, 0xF240), (alvo >> 16, 0xF2C0)): r += struct.pack('<HH', op | (v >> 11 & 1) << 10 | v >> 12, (v >> 8 & 7) << 12 | rd << 8 | v & 255)
@@ -29,6 +29,8 @@ def aplica(img):
     c, sy, bss = compila(); o = v2f(CODE); d[o:o + FIM - CODE] = c + bytes(FIM - CODE - len(c))
     troca(0x800D1DC4, bytes.fromhex('c0f60271'), bytes.fromhex('c0f20231'))         # aviso aos programas: bits 26 (luzes e palco) e 27 (medidor) das capacidades (HELLO)
     troca(0x80033A34, struct.pack('<I', sy['pn_usb'] | 1), bytes(4))                 # mensagem 0x1003, vaga na tabela
+    troca(0x16208, struct.pack('<I', sy['vx_le'] | 1), struct.pack('<I', 0x162B1))                # comandos VFX: leitura do USB
+    for o in (0x8006EDB4, 0x8006F12C): troca(o, struct.pack('<I', sy['vx_manda'] | 1), struct.pack('<I', 0x16111))   # e a resposta do FX Lab
     troca(0x113D0, mov(sy['pn_nivel'] | 1) + bytes.fromhex('6047'), bytes.fromhex('2de9f047334d8046d700')[:10])      # medidor (bx ip)
     troca(0x28A0, mov(sy['pn_grava'] | 1), mov(0x80022E85))
     troca(0x80021206, bl(0x80021206, sy['pn_afina']), bl(0x80021206, 0x80027ED8))

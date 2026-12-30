@@ -42,6 +42,7 @@ static Ajuste aj; static u8 sujo; static Led pedido[8]; static u32 resp[5];
 #include "../medidor.h"
 
 #include "cenas.h"
+#include "vfx_lt.h"
 
 static u32 soma(const Ajuste *a) { const u8 *p = (const u8 *)a; u32 h = 0x811C9DC5u; for (u32 i = 0; i < 12; i++) h = (h ^ p[i]) * 0x1000193u; return h; }
 static void acende(u32 i, u32 nivel, u32 vezes, u32 ritmo) {

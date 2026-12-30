@@ -1,6 +1,6 @@
 /* painel.c - o programa le e troca a cor do LED de cada footswitch da GP-200 comum. Codigo nosso (GPL-3.0, como a base).
    As cores, o registro 0x106 e a tela da pedaleira sao do Custom do Goaltoday: aqui so entra a conversa com o programa. */
-typedef unsigned char u8; typedef unsigned int u32;
+typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 #define ST 0x2025F370u
 #define PAG (*(volatile u32 *)0x8022EFA8u)            /* pagina inicial aberta, ou 0 */
 #define COR ((volatile u8 *)0x8022EFB4u)              /* 8 cores: 0 = de fabrica, 1 = apagado, 2 a 8 = vermelho, verde, amarelo, azul, magenta, ciano, branco */
@@ -46,6 +46,8 @@ __attribute__((used)) u32 pn_grava(u32 id, const void *b, u32 n) {
     return GRAVA(id, b, n);
 }
 /* mensagem 0x1003 versao 5: [5, operacao, numero, 0, cor x8, 0 x4]; 0 = ler, 1 = trocar as cores, 2 = ligar (1) ou desligar (0) a tela de palco, no 13o byte; 3 = pico do som desde a ultima pergunta (entrada, saida E, saida D, em float, nos 12 ultimos bytes) */
+#include "vfx_gp.h"
+
 __attribute__((used)) void pn_usb(const u8 *p, u32 resta, u32 cmd) {
     u32 st = 0; if (resta < 20 || (p[2] | p[3] << 8) != 16 || p[4] != 5 || cmd != 0x11) return;
     if (p[5] == 1) {
