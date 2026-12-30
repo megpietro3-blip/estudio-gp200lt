@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.25.exe` | `GP-200-Mac-2.25.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.25.exe` | `GP-200LT-Mac-2.25.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.26.exe` | `GP-200-Mac-2.26.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.26.exe` | `GP-200LT-Mac-2.26.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
