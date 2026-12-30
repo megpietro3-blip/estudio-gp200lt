@@ -30,3 +30,9 @@ Junto do painel o código passava do espaço livre (14241 de 14080 bytes). Por i
 Na primeira 2.14 (`4e142a7e…`) o painel inteiro foi compilado sem `-mlong-calls`, e a tela do A/B mexia na página das outras opções de Patch Settings. As duas coisas foram corrigidas na 2.14b.
 
 Mesmos dois passos da 2.13. Resultado da 2.14b: SHA-256 `3b4ae60ec60dc7b5cc7f9a63a24bbf97c83713c62a9946685325c5f1fcba308f`. Só testado em emulador (provas do VFX, ligar e afinador iguais à 2.13, e 21 provas novas do A/B).
+
+## 2.15: Global > Footswitch nao trava mais
+
+A lista de funcoes das chaves na tela Footswitch (codigo das chaves da LT, em `0x80187800`) escrevia o nome de cada linha com a rotina de texto de etiqueta, mas essas linhas sao botoes. A rotina lia o campo errado do botao, tentava liberar um ponteiro de lixo e, conforme o que havia na memoria, a pedaleira congelava ao abrir a tela. O erro ja existia na 2.10. O `monta.py` agora troca essa chamada pela rotina do botao, a mesma que o firmware original usa. Tudo o mais e igual a 2.14b; a versao que o programa le passa a 215.
+
+Mesmos dois passos. Resultado: SHA-256 `3c325ed869d18f09741395b05cc3d09cc011fc7a14890664065cfabf15ecab4d`. So testado em emulador.

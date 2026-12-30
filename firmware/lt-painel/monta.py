@@ -63,7 +63,7 @@ def aplica(img):
     def troca(va, novo, velho): o = v2f(va); assert len(novo) == len(velho) and d[o:o + len(velho)] == velho, (hex(va), d[o:o + len(velho)].hex()); d[o:o + len(novo)] = novo
     usb0 = struct.unpack_from('<I', d, v2f(0x80034588))[0]; c, sy, bss = compila(usb0)
     o = v2f(CODE); d[o:o + FIM - CODE] = c + bytes(FIM - CODE - len(c))
-    troca(0x801765A4, bytes.fromhex('4ff0d60b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 214
+    troca(0x801765A4, bytes.fromhex('4ff0d70b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 215
     troca(0x110C8, mov(sy['pn_nivel'] | 1) + bytes.fromhex('6047'), bytes.fromhex('2de9f047334d8046d700')[:10])      # medidor (bx ip)
     troca(0x80034588, struct.pack('<I', sy['pn_usb'] | 1), struct.pack('<I', usb0))
     troca(0xAC78, mov(sy['pn_led'] | 1) + bytes.fromhex('6047'), bytes.fromhex('132828bf704730b40446'))        # bx ip
@@ -84,6 +84,9 @@ def aplica(img):
     troca(0x80018E70, bl(0x80018E70, sy['pn_ab_modo']), bl(0x80018E70, 0x80028DF6)); troca(0x80018E96, bl(0x80018E96, sy['pn_ab_texto']), bl(0x80018E96, 0x800150CA))
     o = next(o for o in range(0x12700, 0x12900, 4) if struct.unpack_from('<I', d, v2f(o))[0] == 0x801D1401); troca(o, struct.pack('<I', sy['pn_ab_tela'] | 1), struct.pack('<I', 0x801D1401))
     cenas(d, troca, sy)
+    # 2.15: a lista de funcoes da tela Footswitch (0x80187800) escrevia o nome de cada linha com a rotina de texto de etiqueta (0x80000728), mas as linhas
+    # 0x842-0x846 sao botoes: a rotina lia o campo errado, liberava um ponteiro de lixo e a pedaleira travava ao abrir a tela. O original usa a do botao (0x8000BBC6).
+    troca(0x80187878, bl(0x80187878, 0x8000BBC6), bl(0x80187878, 0x80000728))
     d[0x0E] = sum(d[0x30:]) & 0xFF; return bytes(d), len(c), bss, sy
 if __name__ == '__main__':
     n, c, b, sy = aplica(open(sys.argv[1], 'rb').read()); open(sys.argv[2], 'wb').write(n); print('codigo', c, 'ram', b, {k: hex(v) for k, v in sy.items()}, hashlib.sha256(n).hexdigest())
