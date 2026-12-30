@@ -25,6 +25,8 @@ Resultado: SHA-256 `7b62dbf289f0f899d320aa5700ff509a145bca23cce26c5e04aa99c369a4
 
 `ab.h`: em Patch Settings > FX Loop, o botão do meio da página 2 passa por Parallel, Series e A/B. Com o A/B ligado, o PARA abre uma página 3 com início, divisão e fim (os três botões) e o desenho dos blocos em A e em B. Quem aplica é a mesma mensagem `0x1003` (versão 1, comando SET) que o programa usa, então o som, a marca de preset mudado e o programa ficam iguais.
 
-O código passou do espaço livre (14241 de 14080 bytes). A montagem agora compila sem `-mlong-calls`: as chamadas internas viram `bl` curto e o linker faz a ponte longa só para o `USB0`. Resultado: 13929 bytes. `tamanho.py` mede o código antes de montar.
+Junto do painel o código passava do espaço livre (14241 de 14080 bytes). Por isso o A/B fica em `ab.c`, compilado à parte com chamadas curtas e `-Oz`. O `painel.c` sai com as mesmas instruções da 2.13: só mudam os endereços de alguns textos, porque o linker junta os textos dos dois arquivos. Resultado: 13889 bytes. `tamanho.py` mede o código antes de montar.
 
-Mesmos dois passos da 2.13. Resultado: SHA-256 `4e142a7efb5bcee40516ce55d6a76b8f5e17e6decfcccda586cd68ddfee62a98`. Só testado em emulador (provas do VFX, ligar e afinador iguais à 2.13, e 21 provas novas do A/B).
+Na primeira 2.14 (`4e142a7e…`) o painel inteiro foi compilado sem `-mlong-calls`, e a tela do A/B mexia na página das outras opções de Patch Settings. As duas coisas foram corrigidas na 2.14b.
+
+Mesmos dois passos da 2.13. Resultado da 2.14b: SHA-256 `3b4ae60ec60dc7b5cc7f9a63a24bbf97c83713c62a9946685325c5f1fcba308f`. Só testado em emulador (provas do VFX, ligar e afinador iguais à 2.13, e 21 provas novas do A/B).

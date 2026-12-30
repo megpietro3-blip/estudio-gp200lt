@@ -7,11 +7,14 @@ BASE = '0388c15ac0d8bf62'
 def compila(usb0):
     import ziglang; from elftools.elf.elffile import ELFFile
     zig = str(Path(ziglang.__file__).parent / ('zig.exe' if os.name == 'nt' else 'zig'))
-    ld = 'USB0 = 0x%X; SECTIONS { . = 0x%X; .text : { *(.text*) *(.rodata*) } .data : { *(.data*) } . = 0x%X; .bss : { *(.bss*) *(COMMON) } /DISCARD/ : { *(.ARM.*) *(.comment*) } }' % (usb0 | 1, CODE, RAM)
+    # painel.c primeiro e inteiro (codigo e textos), como na 2.13: o que ja existia fica igual byte a byte. O A/B (ab.c) vem depois, com chamadas curtas e -Oz.
+    ld = 'USB0 = 0x%X; SECTIONS { . = 0x%X; .text : { *p.o(.text*) *p.o(.rodata*) *(.text*) *(.rodata*) } .data : { *(.data*) } . = 0x%X; .bss : { *(EXCLUDE_FILE(*a.o) .bss*) *(EXCLUDE_FILE(*a.o) COMMON) *(.bss*) *(COMMON) } /DISCARD/ : { *(.ARM.*) *(.comment*) } }' % (usb0 | 1, CODE, RAM)
+    cc = [zig, 'clang', '-Wall', '-Werror', '-Wno-unused-command-line-argument', '-target', 'thumbv7em-none-eabi', '-mcpu=cortex-m7', '-mfloat-abi=soft', '-ffreestanding', '-fno-builtin', '-c']
     with tempfile.TemporaryDirectory() as t:
         t = Path(t); (t / 'l.ld').write_text(ld)
-        subprocess.run([zig, 'clang', '-Wall', '-Werror', '-Wno-unused-command-line-argument', '-target', 'thumbv7em-none-eabi', '-mcpu=cortex-m7', '-mfloat-abi=soft', '-Os', '-ffreestanding', '-fno-builtin', '-c', AQ / 'painel.c', '-o', t / 'p.o'], check=True)
-        subprocess.run([zig, 'ld.lld', '--no-undefined', '-e', 'pn_led', '-T', t / 'l.ld', t / 'p.o', '-o', t / 'p.elf'], check=True)
+        subprocess.run(cc + ['-Os', '-mlong-calls', AQ / 'painel.c', '-o', t / 'p.o'], check=True)
+        subprocess.run(cc + ['-Oz', AQ / 'ab.c', '-o', t / 'a.o'], check=True)
+        subprocess.run([zig, 'ld.lld', '--no-undefined', '-e', 'pn_led', '-T', t / 'l.ld', t / 'p.o', t / 'a.o', '-o', t / 'p.elf'], check=True)
         with open(t / 'p.elf', 'rb') as f:
             e = ELFFile(f); x = e.get_section_by_name('.text'); b = e.get_section_by_name('.bss'); d = e.get_section_by_name('.data')
             assert x['sh_addr'] == CODE and not (d and d['sh_size']) and b['sh_addr'] >= RAM and b['sh_addr'] + b['sh_size'] <= FIM and CODE + x['sh_size'] <= RAM

@@ -66,9 +66,10 @@ static void ab_desenha(void) {
 static void ab_janela(void *msg) { u32 id = *(u32 *)msg; if (id == 15) { ab_desenha(); return; } if (id == 11) ab.janela = 0; W_PADRAO(msg); }
 /* no lugar da rotina que atualiza a tela da cadeia */
 __attribute__((used)) u32 pn_ab_tela(u32 u) {
-    u32 r = AB_TELA(u), tela = *(volatile u32 *)(u + 0x58), p = AB_PAG(u); u8 v[12]; u32 lig = ab_le(v);
-    if (p == 2 && !lig) { AB_PAG(u) = 1; AB_PINTA(tela, 1); p = 1; }
-    if (p != 2 || *(volatile u16 *)(u + 0x74) != 3 || *(volatile u8 *)(u + 0x69)) { if (ab.janela) { W_APAGA(ab.janela); ab.janela = 0; } return r; }
+    /* a mesma tela serve os outros itens do menu (Footswitch, ...), e neles o campo 0x72 e outra coisa (a aba). So mexe com o FX Loop aberto */
+    u32 r = AB_TELA(u), tela = *(volatile u32 *)(u + 0x58), p = AB_PAG(u), fx = *(volatile u16 *)(u + 0x74) == 3; u8 v[12];
+    if (fx && p == 2 && !ab_le(v)) { AB_PAG(u) = 1; AB_PINTA(tela, 1); p = 1; }
+    if (!fx || p != 2 || *(volatile u8 *)(u + 0x69)) { if (ab.janela) { W_APAGA(ab.janela); ab.janela = 0; } return r; }
     u32 h = AB_P1; for (u32 i = 0; i < 11; i++) h = h * 33 + AB_ORDEM[i];
     if (!ab.janela || ab.dono != tela) { ab.dono = tela; ab.visto = h; ab.janela = W_FILHA(0, 0, 480, 272, tela, 2, (void *)((u32)ab_janela | 1), 0); }
     else if (h != ab.visto) { ab.visto = h; W_REDESENHA(ab.janela); }
