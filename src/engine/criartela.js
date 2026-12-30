@@ -88,14 +88,14 @@ async function baixaMod(m){ const a=await acesso(); if(!a) return entra(); const
 async function coloca(){ const i=M.item, p=plano(); if(!p.ok) return; const b=K.bloco(p.bloco), arq=new File([i.dados],i.nome);
   if(p.kind==='nam'||p.kind==='ir'){ const KD=x.KIND[p.kind], s=p.slot, ant=p.substitui; let velho=null;
     if(ant){ velho=x.cofre?await x.cofre.le(p.kind,s,ant):null; if(!await x.ask('Substituir '+KD.lab(s),'<p>“'+esc(ant)+'” será substituído. Outros presets que usam este slot também mudam.</p><p>'+(velho?'O programa guarda uma cópia dele: o <b>Desfazer</b> volta com ele.':'O programa não tem uma cópia dele. Para voltar, será preciso o arquivo original.')+'</p>','Substituir','bad')) return; }
-    const nm=await KD.put(s,arq); if(!nm) return reabre(); const fam=b?b.f[0]:p.kind==='ir'?5:3; await x.usa(p.kind,s,fam).catch(()=>{});
+    const nm=await KD.put(s,arq,undefined,{criadoPor:'importado',fonte:i.fonte||'',autor:i.autor||'',licenca:i.licenca||'',licencaTexto:i.licencaTexto||''}); if(!nm) return reabre(); const fam=b?b.f[0]:p.kind==='ir'?5:3; await x.usa(p.kind,s,fam).catch(()=>{});
     M.feito={k:p.kind,texto:'“'+esc(nm)+'” está em '+esc(KD.lab(s))+' e no preset aberto, no bloco '+esc(FAMN[p.kind==='ir'?5:fam])+'.',desfaz:{k:p.kind,s,nm,velho,ant}}; M.passo='feito'; return reabre(); }
   if(p.kind==='hlx'){ fecha(null); return x.abrePrst(new File([i.conv.prst],(i.conv.nome||'Helix').replace(/[^\w -]/g,'_')+'.prst')); }
   if(p.kind==='prst'||p.kind==='pacote'){ const f=p.kind==='pacote'&&!/\.zip$/i.test(arq.name)?new File([i.dados],arq.name+'.zip'):arq; fecha(null); return x.abrePrst(f); }
   if(p.kind==='efeito'){ let u=i.dados, mt=b&&b.motor||'livre'; if(u[0]!==0x46||u[1]!==0x58||u[2]!==0x4c){ const v=window.VFX.abre(new TextDecoder().decode(u),x.modelo==='lt'?'gp200lt':'gp200'); u=v.bytes; mt=({delay:'eco',reverb:'sala',drive:'pedal'})[v.bloco]||mt; }
     fecha(null); return x.efeito.instala(window.EFEITO.ler(u).nome,u,mt); } }
 async function desfaz(){ const d=M.feito&&M.feito.desfaz; if(!d) return; const KD=x.KIND[d.k];
-  if(d.velho){ const nm=await KD.put(d.s,new File([d.velho.dados],d.velho.arq||d.ant),d.ant); if(nm){ M.feito={texto:'“'+esc(d.ant)+'” voltou para '+esc(KD.lab(d.s))+'.'}; if(x.reload) await x.reload(d.k,d.s); } }
+  if(d.velho){ const nm=await KD.put(d.s,new File([d.velho.dados],d.velho.arq||d.ant),d.ant,{criadoPor:'programa',fonte:'cópia guardada neste computador'}); if(nm){ M.feito={texto:'“'+esc(d.ant)+'” voltou para '+esc(KD.lab(d.s))+'.'}; if(x.reload) await x.reload(d.k,d.s); } }
   else if(!d.ant){ if(await x.ask('Desfazer','<p>“'+esc(d.nm)+'” será apagado de '+esc(KD.lab(d.s))+', que estava vazio.</p>','Apagar','bad')&&await x.apaga(d.k,d.s)) M.feito={texto:esc(KD.lab(d.s))+' ficou vazio de novo.'}; }
   else{ await x.tell('Desfazer','<p>O programa não tem uma cópia de “'+esc(d.ant)+'”. Para voltar, importe o arquivo original no slot '+esc(KD.lab(d.s))+'.</p>'); } reabre(); }
 function liga(){ const on=(s,f)=>{ const e=q(s); if(e) e.onclick=()=>vai(f); };
