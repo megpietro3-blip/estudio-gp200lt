@@ -10,6 +10,10 @@ const sessao=()=>{ const s=x.ls.get('t3k',null); return s&&typeof s.access==='st
 async function acesso(){ const s=sessao(); if(!s) return null; if(s.vence-60000>Date.now()) return s.access; if(!s.refresh){ x.ls.set('t3k',null); return null; }
   try{ const n=await T.token(fx,{chave:chave(),refresh:s.refresh}); x.ls.set('t3k',n); return n.access; }catch(e){ x.ls.set('t3k',null); return null; } }
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
+/* Abre um endereco do TONE3000 no navegador. No programa do Windows quem abre e o proprio programa; no Mac (sem o programa por tras), uma aba nova. */
+const abreSite=async u=>{ if(await x.site(u)) return true; try{ window.open(u,'_blank','noopener'); }catch(e){} return true; };
+/** Login so onde o programa pode receber a volta do TONE3000 (no Mac nao pode: fica o caminho de baixar e arrastar). */
+const podeEntrar=()=>!!chave()&&x.podeEntrar!==false;
 /** Login no navegador do sistema. O programa abre a pagina do TONE3000 e espera a volta em /t3k/volta. */
 async function entra(){ const k=chave(); if(!k){ await x.tell('TONE3000','<p>Este programa ainda não tem a chave do TONE3000. Enquanto isso, use <b>Procurar no site</b>: baixe o arquivo lá e arraste aqui.</p>'); return false; }
   const pk=await T.pkce(window.crypto), volta=location.origin+'/t3k/volta', url=T.autoriza({chave:k,volta,challenge:pk.challenge,state:pk.state});
@@ -29,7 +33,7 @@ function passoPedir(){ const b=B(), s=sessao(), nam=b.rotas.includes('nam')||b.i
   let h='<div class="row"><button id="cvb">← '+esc(b.nome)+'</button></div>'+chips()+'<div class="abas" role="tablist">'+ABAS.map(([a,t])=>'<button role="tab" data-modo="'+a+'" aria-selected="'+(M.modo===a)+'" class="'+(M.modo===a?'on':'')+'">'+t+'</button>').join('')+'</div>';
   if(M.modo==='nome'){
     if(nam){ h+='<p>Escreva o nome do '+(b.id==='cab'?'IR ou da caixa':'equipamento')+'. Ex.: '+esc(b.id==='cab'?'“4x12 V30”':b.id==='amp'?'“Twin limpo”':'“Klon transparente”')+'.</p><div class="row"><input id="cbu" placeholder="Nome ou estilo" value="'+esc(M.txt)+'" maxlength="120">'+(s?'<button id="cbb" class="pri">Buscar no TONE3000</button>':'')+'<button id="cbs">Procurar no site</button></div>';
-      h+=s?'<p class="mut">Conectado ao TONE3000. <button id="cbx">Sair</button></p>':'<p class="mut">'+(chave()?'<button id="cbe">Entrar no TONE3000</button> para buscar e baixar aqui. ':'')+'Sem entrar, abra o site, baixe o arquivo e arraste ele aqui.</p>'+zona();
+      h+=s?'<p class="mut">Conectado ao TONE3000. <button id="cbx">Sair</button></p>':'<p class="mut">'+(podeEntrar()?'<button id="cbe">Entrar no TONE3000</button> para buscar e baixar aqui. ':'')+'Sem entrar, abra o site, baixe o arquivo e arraste ele aqui.</p>'+zona();
       if(M.res) h+=M.res.lista.length?'<div class="cri-res">'+M.res.lista.map((t,i)=>'<div class="pdc"><h4>'+esc(t.titulo)+'</h4><p>'+esc(t.autor?'por '+t.autor:'')+'</p><p class="mut">'+esc(t.licencaTexto)+'</p><div class="row"><button data-tom="'+i+'" class="pri">Escolher</button><button data-ver="'+i+'">Ver no site</button></div></div>').join('')+'</div>':'<p>Nada encontrado com esse nome. Tente outras palavras.</p>';
       if(M.mods) h+='<h4>'+esc(M.tom.titulo)+'</h4>'+(M.mods.some(m=>m.serve)?'<div class="iae">'+M.mods.map((m,i)=>m.serve?'<button data-mod="'+i+'">'+esc(m.nome||'captura '+(i+1))+'</button>':'').join('')+'</div>':'<p class="warn">Este tom não tem '+(b.id==='cab'?'IR':'captura A2 Lite')+', que é o que a pedaleira roda. Escolha outro.</p>'); }
     else h+='<p>Escreva o nome do pedal. A IA pesquisa como ele funciona e cria um efeito parecido, com nome genérico.</p><div class="row"><input id="cbu" placeholder="Ex.: compressor estilo Dyna Comp" value="'+esc(M.txt)+'" maxlength="120"><button id="cbi" class="pri">Criar com a IA</button></div>'; }
@@ -87,15 +91,15 @@ function liga(){ const on=(s,f)=>{ const e=q(s); if(e) e.onclick=()=>vai(f); };
   const il=q('#cbl'); if(il) il.oninput=()=>{ M.link=il.value; };
   on('#cvb',()=>{ M.passo='bloco'; tela(); }); on('#cvp',()=>{ M.passo=M.zip&&M.passo==='conferir'?'zip':'pedir'; if(M.passo==='pedir') M.zip=null; tela(); });
   on('#cbe',async()=>{ await entra(); reabre(); }); on('#cbx',()=>{ x.ls.set('t3k',null); M.res=null; tela(); });
-  on('#cbs',()=>x.site(T.buscaSite(M.txt,M.bl)).then(ok=>{ if(!ok) window.open(T.buscaSite(M.txt,M.bl),'_blank','noopener'); x.toast('Baixe o arquivo no site e arraste ele aqui.'); }));
+  on('#cbs',()=>abreSite(T.buscaSite(M.txt,M.bl)).then(()=>x.toast('Baixe o arquivo no site e arraste ele aqui.')));
   on('#cbb',async()=>{ if(!M.txt.trim()) return x.toast('Escreva o que procurar.',true); const a=await acesso(); if(!a) return entra(); M.mods=M.tom=null; M.res=await ocupado('Procurando no TONE3000…',()=>T.busca(fx,a,{texto:M.txt,bl:M.bl})); tela(); });
-  el.querySelectorAll('[data-tom]').forEach(b=>b.onclick=()=>vai(()=>escolheTom(M.res.lista[b.dataset.tom]))); el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>vai(()=>x.site(M.res.lista[b.dataset.ver].url)));
+  el.querySelectorAll('[data-tom]').forEach(b=>b.onclick=()=>vai(()=>escolheTom(M.res.lista[b.dataset.tom]))); el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>vai(()=>abreSite(M.res.lista[b.dataset.ver].url)));
   el.querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>vai(()=>baixaMod(M.mods[b.dataset.mod])));
   el.querySelectorAll('[data-zi]').forEach(b=>b.onclick=()=>vai(async()=>{ const i=M.zip.itens[b.dataset.zi]; M.item=i; M.slot=null; if(!M.bl) M.bl=i.blocos[0]||'amp'; M.passo='conferir'; if((i.destino==='nam'||i.destino==='ir')&&x.ligada()) await x.lerLista(i.destino); reabre(); }));
   on('#cbi',()=>{ const b=B(), t=(M.txt||'').trim(); if(!t) return x.toast('Escreva o que você quer.',true); fecha(null); return x.efeito.abrir((M.modo==='nome'?'Recrie com nome genérico o som deste pedal ('+b.nome+'): ':b.nome+': ')+t); });
   on('#cbt',()=>{ const t=(M.txt||'').trim(); if(!t) return x.toast('Escreva o que você quer.',true); fecha(null); return x.timbre.abrir(t); });
   on('#cpm',()=>{ fecha(null); return x.timbre.abrir(''); });
-  on('#cbk',async()=>{ const id=T.linkTom(M.link); if(!id) return x.toast('Esse link não é de um tom do TONE3000. De outro site, baixe o arquivo e arraste em Arquivo.',true); const a=await acesso(); if(!a){ if(!await x.site('https://www.tone3000.com/tones/'+id)) return; return x.toast('Baixe a captura A2 Lite no site e arraste ela em Arquivo.'); } const t=await ocupado('Lendo o tom…',()=>T.detalhe(fx,a,id)); M.modo='nome'; M.res={lista:[t]}; await escolheTom(t); });
+  on('#cbk',async()=>{ const id=T.linkTom(M.link); if(!id) return x.toast('Esse link não é de um tom do TONE3000. De outro site, baixe o arquivo e arraste em Arquivo.',true); const a=await acesso(); if(!a){ await abreSite('https://www.tone3000.com/tones/'+id); return x.toast('Baixe a captura A2 Lite no site e arraste ela em Arquivo.'); } const t=await ocupado('Lendo o tom…',()=>T.detalhe(fx,a,id)); M.modo='nome'; M.res={lista:[t]}; await escolheTom(t); });
   const z=q('#cbz'); if(z){ const pega=()=>vai(async()=>{ const [f]=await x.pick(''); await abreArquivo(f); }); z.onclick=pega; z.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pega(); } };
     z.ondragover=e=>{ e.preventDefault(); z.classList.add('on'); }; z.ondragleave=()=>z.classList.remove('on'); z.ondrop=e=>{ e.preventDefault(); z.classList.remove('on'); const f=e.dataTransfer.files[0]; vai(()=>abreArquivo(f)); }; }
   const sl=q('#csl'); if(sl) sl.onchange=()=>{ M.slot=+sl.value; tela(); };

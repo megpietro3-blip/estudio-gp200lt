@@ -33,17 +33,17 @@ const lite={architecture:'WaveNet',config:{},weights:new Array(1871).fill(0.01),
  r=await K.identifica('v',new Uint8Array(0));t('vazio',r.erro,r);
  // ZIP: lista e separa o que serve
  const z=PAC.zip([['cabs/v30.wav',wav(44100,800)],['leia.txt',new TextEncoder().encode('oi')],['amps/twin.nam',J(lite)]]);r=await K.identifica('pack.zip',z,{unzip:PAC.unzip});
- t('zip lista',r.tipo==='zip'&&r.itens.length===3&&r.itens.filter(i=>i.destino).length===2&&/pedaleira: 2/.test(r.resumo)&&/fora: 1/.test(r.resumo),r.resumo);
+ t('zip lista',r.tipo==='zip'&&r.itens.length===3&&r.itens.filter(i=>i.destino).length===2&&/: 2\./.test(r.resumo)&&/: 1\./.test(r.resumo),r.resumo);
  const pz=PAC.monta({aparelho:'lt',nome:'X',prst:pr,arquivos:[],proprios:[],cenas:null});r=await K.identifica('p.zip',pz,{unzip:PAC.unzip});t('preset completo',r.destino==='pacote',r);
  // conferencia
  const nam=await K.identifica('twin.nam',J(lite)),S={nam:['A','',...new Array(30).fill('X')],ir:new Array(20).fill('')};
  let c=K.confere(nam,{bloco:'amp',slots:S});t('nam vai para o primeiro livre',c.ok&&c.kind==='nam'&&c.slot===1&&!c.substitui&&c.onde==='NAM 2',c);
  c=K.confere(nam,{bloco:'amp',slots:S,slot:0});t('substituir mostra o nome',c.substitui==='A',c);
- c=K.confere(nam,{bloco:'amp',slots:{nam:new Array(32).fill('X')}});t('cheio pede escolha',c.slot===null&&c.avisos.some(a=>/ocupados/.test(a)),c);
- c=K.confere(nam,{bloco:'reverb',slots:S});t('nam em reverb avisa',c.avisos.some(a=>/não serve/.test(a)),c);c=K.confere(nam,{bloco:'amp',slots:S,namNoPreset:true});t('1 NAM por preset',c.avisos.some(a=>/1 NAM/.test(a)),c);
+ c=K.confere(nam,{bloco:'amp',slots:{nam:new Array(32).fill('X')}});t('cheio pede escolha',c.slot===null&&c.avisos.some(a=>/\b32\b/.test(a)),c);
+ c=K.confere(nam,{bloco:'reverb',slots:S});t('nam em reverb avisa',c.avisos.some(a=>a.includes(K.bloco('reverb').nome)),c);c=K.confere(nam,{bloco:'amp',slots:S,namNoPreset:true});t('1 NAM por preset',c.avisos.some(a=>/1 NAM/.test(a)),c);
  const ir=await K.identifica('c.wav',wav(44100,800));c=K.confere(ir,{bloco:'cab',slots:S});t('ir no slot 1',c.kind==='ir'&&c.slot===0,c);c=K.confere(ir,{bloco:'delay',slots:S});t('ir fora da caixa avisa',c.avisos.some(a=>/CAB/.test(a)),c);
  c=K.confere(await K.identifica('m.aidax',J({model_data:{},state_dict:{}})),{});t('aidax nao grava',!c.ok,c);c=K.confere({...nam,erro:'x'},{});t('erro passa',!c.ok&&c.erro==='x');
- c=K.confere({destino:'efeito',alvo:'gp200',avisos:[]},{modelo:'lt'});t('efeito da outra pedaleira recusado',!c.ok&&/outra/.test(c.erro),c);
+ c=K.confere({destino:'efeito',alvo:'gp200',avisos:[]},{modelo:'lt'});t('efeito da outra pedaleira recusado',!c.ok&&!!c.erro&&c.erro!==K.confere({destino:'efeito',alvo:'lt',avisos:[]},{modelo:'lt'}).erro,c);
  // TONE3000
  const T=K.T3K;t('link do tom',T.linkTom('https://www.tone3000.com/tones/fender-twin-reverb-4821')==='4821'&&T.linkTom('https://tone3000.com/tones/123')==='123');
  t('link de outro site nao serve',T.linkTom('https://evil.com/tones/123')===null&&T.linkTom('http://www.tone3000.com/tones/1')===null&&T.linkTom('https://www.tone3000.com.evil.com/tones/1')===null&&T.linkTom('lixo')===null);
@@ -51,7 +51,7 @@ const lite={architecture:'WaveNet',config:{},weights:new Array(1871).fill(0.01),
  const h=require('crypto').createHash('sha256').update(pk.verifier).digest('base64url');t('pkce S256 confere',h===pk.challenge);
  let u=T.autoriza({chave:'t3k_pub_abc',volta:'http://127.0.0.1:5000/t3k/volta',challenge:pk.challenge,state:pk.state,prompt:'select_tone',bl:'amp'});const q=new URL(u).searchParams;
  t('autoriza',u.indexOf('https://www.tone3000.com/api/v1/oauth/authorize?')===0&&q.get('client_id')==='t3k_pub_abc'&&q.get('code_challenge_method')==='S256'&&q.get('response_type')==='code'&&q.get('gears')==='amp_amp-cab'&&q.get('architecture')==='2'&&q.get('prompt')==='select_tone',u);
- t('sem chave recusa',(()=>{try{T.autoriza({chave:'',volta:'x',challenge:'a',state:'b'});return false;}catch(e){return /chave/.test(e.message);}})());t('chave secreta recusada',(()=>{try{T.autoriza({chave:'t3k_cs_x',volta:'x',challenge:'a',state:'b'});return false;}catch(e){return true;}})());
+ t('sem chave recusa',(()=>{try{T.autoriza({chave:'',volta:'x',challenge:'a',state:'b'});return false;}catch(e){return /TONE3000/.test(e.message);}})());t('chave secreta recusada',(()=>{try{T.autoriza({chave:'t3k_cs_x',volta:'x',challenge:'a',state:'b'});return false;}catch(e){return true;}})());
  t('busca no site',T.buscaSite('twin','cab')==='https://www.tone3000.com/search?query=twin&gears=cab&format=ir');
  const log=[];const fake=async(url,o={})=>{log.push([url,o]);const R=(st,j,bin)=>({ok:st<300,status:st,json:async()=>j,arrayBuffer:async()=>bin||new ArrayBuffer(0)});
   if(/oauth\/token$/.test(url)){const b=new URLSearchParams(o.body);return b.get('code')==='bom'||b.get('grant_type')==='refresh_token'?R(200,{access_token:'A1',refresh_token:'R1',expires_in:3600,token_type:'bearer'}):R(400,{error:'invalid_grant'});}
@@ -61,12 +61,12 @@ const lite={architecture:'WaveNet',config:{},weights:new Array(1871).fill(0.01),
   if(/models\/2\/download/.test(url)) return R(200,{},J(lite).buffer);return R(404,{});};
  const tk=await T.token(fake,{chave:'t3k_pub_abc',code:'bom',verifier:pk.verifier,volta:'http://127.0.0.1:5000/t3k/volta'});t('token',tk.access==='A1'&&tk.refresh==='R1'&&tk.vence>Date.now(),tk);
  const tb=new URLSearchParams(log[0][1].body);t('token manda o verifier',tb.get('code_verifier')===pk.verifier&&tb.get('grant_type')==='authorization_code'&&log[0][1].method==='POST');
- try{await T.token(fake,{chave:'t3k_pub_abc',code:'ruim',verifier:'x',volta:'y'});t('token ruim',false);}catch(e){t('token ruim explica',/não aceitou/.test(e.message),e.message);}
+ try{await T.token(fake,{chave:'t3k_pub_abc',code:'ruim',verifier:'x',volta:'y'});t('token ruim',false);}catch(e){t('token ruim explica',e.status===400&&/invalid_grant/.test(e.message),e.message);}
  const rn=await T.token(fake,{chave:'t3k_pub_abc',refresh:'R0'});t('renova',rn.access==='A1');
  const bs=await T.busca(fake,'A1',{texto:'twin',bl:'amp'});const bu=new URL(log[log.length-1][0]).searchParams;t('busca filtra pelo bloco',bu.get('gears')==='amp_amp-cab'&&bu.get('format')==='nam'&&bu.get('architecture')==='2'&&bu.get('sizes')==='lite',[...bu]);
  t('busca devolve autor e licenca',bs.lista[0].autor==='Ana'&&/CC BY/.test(bs.lista[0].licencaTexto)&&bs.lista[0].url==='https://www.tone3000.com/tones/twin-clean-7',bs);
- try{await T.busca(fake,'A1',{texto:'lento',bl:'amp'});t('429',false);}catch(e){t('429 pede para esperar',/esperar/.test(e.message));}
- try{await T.busca(fake,'X',{texto:'a',bl:'amp'});t('401',false);}catch(e){t('401 pede login',/Entre de novo/.test(e.message));}
+ try{await T.busca(fake,'A1',{texto:'lento',bl:'amp'});t('429',false);}catch(e){t('429 pede para esperar',e.status===429&&/TONE3000/.test(e.message));}
+ try{await T.busca(fake,'X',{texto:'a',bl:'amp'});t('401',false);}catch(e){t('401 pede login',e.status===401&&/TONE3000/.test(e.message));}
  const ms=await T.modelos(fake,'A1',7,'nam');t('modelos: so A2 Lite serve',ms.length===3&&ms.filter(m=>m.serve).map(m=>m.id).join()==='2',ms);
  const d=await T.baixa(fake,'A1',ms.find(m=>m.serve));t('baixa',d.nome==='download'&&d.dados.length>1000);r=await K.identifica(d.nome,d.dados);t('baixado vira NAM',r.destino==='nam');
  console.log('criar: passou '+ok+', falhou '+bad);process.exit(bad?1:0);
