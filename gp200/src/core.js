@@ -290,7 +290,7 @@ class Pedal{
     const v=new DataView(x.buffer), total=v.getUint32(16,true)||1, off=v.getUint32(4,true), on=k=>!!(this.p&&this.p.blocks[k]&&this.p.blocks[k].on);
     const d={last:v.getUint32(8,true)/total,peak:v.getUint32(12,true)/total,block:[...Array(NB)].map((_,k)=>v.getUint32(20+4*k,true)/total),off,paused:[...Array(NB).keys()].filter(k=>off>>>k&1&&on(k))}; this.dsp=d; this.emit('dsp',d); return d; }
   /** Pergunta a carga, se nada mais estiver na fila. */
-  dspPoll(){ if(!this.isLive||!this.temProtecao||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('dsp',async()=>{ if(this.isLive) await this._dspAsk(); })); }
+  dspPoll(){ if(!this.isLive||!this.temProtecao||this.busy||this.sel||this.own||(this.run&&!this.med)||this.q.length||Date.now()<(this._dspPara||0)) return; this._soft(this.job('dsp',async()=>{ if(!this.isLive) return; this.med=true; try{ if(await this._dspAsk()) this._dspErr=0; else if((this._dspErr=(this._dspErr||0)+1)>=2){ this._dspErr=0; this._dspPara=Date.now()+15000; } }finally{ this.med=false; } })); }   // run&&!med: espera o medidor (100 ms) em vez de desistir sempre; med: a releitura espera em vez de desistir; sem resposta duas vezes, para 15 s (cada espera segura a fila 600 ms)
   lerLuz(){ return this._painel(0); }
   trocarLuz(cor){ return this._painel(1,cor); }
   async trocarPalco(liga){ return await this._painel(2,!!liga)?this.palco:null; }

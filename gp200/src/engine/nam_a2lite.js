@@ -17,20 +17,20 @@
     return ka.length===kb.length && ka.every((k,i)=>k===kb[i] && equal(a[k],b[k]));
   }
   function f32(v,label) {
-    ensure(typeof v==='number' && Number.isFinite(v),`${label}: se requiere un nÃºmero finito.`);
+    ensure(typeof v==='number' && Number.isFinite(v),`${label}: se requiere un número finito.`);
     const n=Math.fround(v); ensure(Number.isFinite(n),`${label}: fuera de rango float32.`); return n;
   }
   function validateLite(model) {
     ensure(model && typeof model==='object' && !Array.isArray(model),'El archivo no contiene un modelo NAM.');
     ensure(model.architecture==='WaveNet','Se requiere un NAM WaveNet A2 Lite.');
     ensure(model.sample_rate===48000,'Este motor admite modelos NAM de 48.000 Hz.');
-    ensure(model.config && typeof model.config==='object' && !Array.isArray(model.config),'Falta la configuraciÃ³n NAM.');
+    ensure(model.config && typeof model.config==='object' && !Array.isArray(model.config),'Falta la configuración NAM.');
     const cfg={...model.config}, scale=f32(cfg.head_scale,'head_scale'); delete cfg.head_scale;
     ensure(equal(cfg,CONFIG),'La arquitectura no coincide con A2 Lite: capas, canales, activaciones o conexiones.');
     ensure(scale>0,'head_scale debe ser positivo.');
     ensure(Array.isArray(model.weights) && model.weights.length===WEIGHTS,'A2 Lite requiere exactamente 1.871 pesos.');
     const weights=model.weights.map((v,i)=>f32(v,`Peso ${i}`));
-    ensure(weights[1870]>0 && Math.abs(scale-weights[1870])<=1e-6*Math.max(Math.abs(scale),Math.abs(weights[1870])),'head_scale no coincide con el Ãºltimo peso.');
+    ensure(weights[1870]>0 && Math.abs(scale-weights[1870])<=1e-6*Math.max(Math.abs(scale),Math.abs(weights[1870])),'head_scale no coincide con el último peso.');
     return {weights, scale, model, submodelIndex:null};
   }
   function validate(model) {
@@ -39,7 +39,7 @@
     ensure(Array.isArray(model.config?.submodels),'El contenedor no contiene submodelos.');
     const matches=[];
     model.config.submodels.forEach((s,i)=>{ try { matches.push({...validateLite(s.model),submodelIndex:i}); } catch (_) {} });
-    ensure(matches.length===1,matches.length?'El contenedor tiene mÃ¡s de un A2 Lite compatible.':'El contenedor no tiene un A2 Lite compatible a 48 kHz.');
+    ensure(matches.length===1,matches.length?'El contenedor tiene más de un A2 Lite compatible.':'El contenedor no tiene un A2 Lite compatible a 48 kHz.');
     return matches[0];
   }
   function ordered(weights,variant=1) {
@@ -70,9 +70,9 @@
     if(value instanceof ArrayBuffer) return new Uint8Array(value);
     ensure(false,'Se requiere un ArrayBuffer o Uint8Array.');
   }
-  function slotIndex(slot) { ensure(Number.isInteger(slot) && slot>=0 && slot<SLOTS,'La posiciÃ³n NAM debe estar entre 0 y 31.'); }
+  function slotIndex(slot) { ensure(Number.isInteger(slot) && slot>=0 && slot<SLOTS,'La posición NAM debe estar entre 0 y 31.'); }
   function validName(name) {
-    ensure(typeof name==='string' && name.length>=1 && name.length<=16 && !/[^A-Za-z0-9 _-]/.test(name) && name.trim(),'El nombre debe tener entre 1 y 16 letras ASCII, nÃºmeros, espacios, guiones o guiones bajos.'); return name;
+    ensure(typeof name==='string' && name.length>=1 && name.length<=16 && !/[^A-Za-z0-9 _-]/.test(name) && name.trim(),'El nombre debe tener entre 1 y 16 letras ASCII, números, espacios, guiones o guiones bajos.'); return name;
   }
   function crc32(value) {
     const bytes=bytesView(value); let c=0xffffffff;
@@ -80,14 +80,14 @@
   }
   function blank() { return new Uint8Array(RECORD_BYTES); }
   function parseRecord(value,slot) {
-    slotIndex(slot); const bytes=bytesView(value); ensure(bytes.length===RECORD_BYTES,'TamaÃ±o incorrecto de registro NAM.');
+    slotIndex(slot); const bytes=bytesView(value); ensure(bytes.length===RECORD_BYTES,'Tamaño incorrecto de registro NAM.');
     if(bytes.every(v=>v===0)) return null;
     const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-    ensure(v.getUint32(0,true)===0x314d414e && v.getUint32(4,true)===slot && v.getUint32(12,true)===0x41324c31,'Registro NAM1 incompatible o posiciÃ³n incorrecta.');
+    ensure(v.getUint32(0,true)===0x314d414e && v.getUint32(4,true)===slot && v.getUint32(12,true)===0x41324c31,'Registro NAM1 incompatible o posición incorrecta.');
     const raw=bytes.subarray(16,48), end=raw.indexOf(0);
     ensure(end>=1 && end<=16 && raw.subarray(end).every(v=>v===0),'Nombre NAM incorrecto.');
     const name=validName(String.fromCharCode(...raw.subarray(0,end)));
-    ensure(bytes.subarray(48,64).every(v=>v===0) && bytes.subarray(DATA_END).every(v=>v===0),'VersiÃ³n de registro NAM desconocida.');
+    ensure(bytes.subarray(48,64).every(v=>v===0) && bytes.subarray(DATA_END).every(v=>v===0),'Versión de registro NAM desconocida.');
     const crc=crc32(bytes.subarray(64,DATA_END)); ensure(crc===v.getUint32(8,true),'CRC de los pesos NAM incorrecto.');
     for(let i=0;i<WEIGHTS;i++) ensure(Number.isFinite(v.getFloat32(64+4*i,true)),`Peso ${i} no finito.`);
     ensure(v.getFloat32(7544,true)>0,'head_scale debe ser positivo.');
@@ -101,7 +101,7 @@
     parseRecord(bytes,slot); return bytes;
   }
   function rename(record,slot,name) {
-    ensure(parseRecord(record,slot),'Esta posiciÃ³n NAM estÃ¡ vacÃ­a.'); validName(name); const out=Uint8Array.from(bytesView(record)); out.fill(0,16,48);
+    ensure(parseRecord(record,slot),'Esta posición NAM está vacía.'); validName(name); const out=Uint8Array.from(bytesView(record)); out.fill(0,16,48);
     for(let i=0;i<name.length;i++) out[16+i]=name.charCodeAt(i); parseRecord(out,slot); return out;
   }
   function buildBank(records) {
@@ -109,7 +109,7 @@
     records.forEach((record,slot)=>{parseRecord(record,slot);bank.set(bytesView(record),slot*RECORD_BYTES);}); return bank;
   }
   function splitBank(value) {
-    const bytes=bytesView(value); ensure(bytes.length===SLOTS*RECORD_BYTES,'TamaÃ±o incorrecto de banco NAM.');
+    const bytes=bytesView(value); ensure(bytes.length===SLOTS*RECORD_BYTES,'Tamaño incorrecto de banco NAM.');
     return Array.from({length:SLOTS},(_,i)=>{const r=bytes.slice(i*RECORD_BYTES,(i+1)*RECORD_BYTES);parseRecord(r,i);return r;});
   }
   function unpackRecord(record,slot) {

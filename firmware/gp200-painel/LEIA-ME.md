@@ -22,3 +22,12 @@ Resultado: SHA-256 `2f0c48d50b724147604d855d0e488d6c7b7d59e518543b48ee9ce957e746
 Mesmos dois passos, com os comandos do ToneFX VFX (`../vfx.h`).
 
 Resultado: SHA-256 `e02179f36034c0ffedfae9ced8f2922525face5b6605bfab872db276ad508d98`. Só testado em emulador.
+
+## 2.18: proteção contra sobrecarga
+
+`protecao.h`: a mesma ideia da GP-200LT 2.3. Quando o processador passa de 95 % por 3 blocos de áudio seguidos, a pedaleira pausa pedais em vez de travar: primeiro os desligados, depois os mais caros de MOD/DLY/RVB, depois NAM, AMP e CAB por último. O VOL nunca. Corta de uma vez o que falta para ficar abaixo de 90 %. Depois de cerca de 1 s com folga, o último pedal pausado volta sozinho se couber abaixo de 85 %. Trocar de preset, de efeito ou ligar/desligar um pedal também solta os pausados.
+
+- Mensagem `0x1003` versão 3 (4 bytes, só leitura): responde a carga do último bloco, o pico, o orçamento, os pedais pausados e o custo de cada bloco. O bit 28 das capacidades (`HELLO`) avisa os programas.
+- Endereços da comum: processador dos blocos `0x8015565C` (trampolim `0x42F8` e laço principal `0x80156232`), fim da interrupção `0x2A30`, preset aberto `0x2025F37C`, efeito carregado por bloco `0x2025FBAB`, família por bloco `0x8021D7DC`.
+
+Mesmos dois passos da 2.13. Resultado: SHA-256 `daef26c2ec4a5804f2544cf6a7be020ce4e7d3015a343a2246cc48305e3e7bed`. Só testado em emulador: som idêntico ao da 2.13 bit a bit quando nada está pausado, custo extra de cerca de 530 instruções por bloco de áudio (0,06 % do processador).
