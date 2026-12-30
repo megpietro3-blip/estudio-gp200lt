@@ -71,7 +71,7 @@ El de la **GP-200 común** está hecho sobre el [Custom 0.8.4 R1 de Goaltoday](h
 
 El de la **GP-200LT** tiene lugar para 8 efectos propios, hasta 8 escenas, la cadena A/B, 32 slots NAM con seis knobs calibrados con la captura, 12 SnapTones de AMP y 5 de DST, cualquier efecto en cualquier bloque, cambio de preset con el pulsador, y las luces de los pulsadores apagadas hasta que elijas un color.
 
-**¿Ya tienes nuestro firmware?** El actual es el **2.13**, y el **2.15** en la GP-200LT (lo crea la página del firmware), que corrige un bloqueo al abrir la pantalla Footswitch. Si el tuyo es anterior, crea e instala el 2.13. En la GP-200LT corrige el color de cada pulsador y el afinador del pulsador al encender, y las dos pedaleras aceptan efectos `.vfx`. También tendrás un SnapTone mucho más ligero y el medidor de volumen, además de hasta 8 escenas, la luz de los pulsadores, el afinador nuevo y la pantalla de escenario, que llegaron con el 2.11.
+**¿Ya tienes nuestro firmware?** El actual es el **2.13**, y el **2.17** en la GP-200LT (lo crea la página del firmware), que permite armar la cadena A/B en la propia pedalera y corrige un bloqueo al abrir la pantalla Footswitch. Si el tuyo es anterior, crea e instala el 2.13. En la GP-200LT corrige el color de cada pulsador y el afinador del pulsador al encender, y las dos pedaleras aceptan efectos `.vfx`. También tendrás un SnapTone mucho más ligero y el medidor de volumen, además de hasta 8 escenas, la luz de los pulsadores, el afinador nuevo y la pantalla de escenario, que llegaron con el 2.11.
 
 ### Luz de los pulsadores, afinador y pantalla de escenario
 

@@ -27,13 +27,13 @@ Si el firmware oficial viene en un `.zip`, extrae el `.bin`.
 
 En Estudio LT: haz clic en **Firmware**, luego en **Crear el firmware 2.13**, y elige el `.bin` oficial 1.8.0. La pedalera no necesita estar conectada.
 
-La versión más nueva es la **2.15**, que corrige el bloqueo al abrir la pantalla **Footswitch**. Por ahora solo la crea la página (el programa todavía crea la 2.13):
+La versión más nueva es la **2.17**: permite armar la cadena A/B en la propia pedalera y corrige el bloqueo al abrir la pantalla **Footswitch**. Por ahora solo la crea la página (el programa todavía crea la 2.13):
 
 1. Abre `GP200LT-firmware-completo.html` en Chrome, Edge o Brave.
 2. Suelta el `.bin` oficial 1.8.0 en la página.
 3. Espera el mensaje **Listo** y haz clic en **Descargar el firmware completo**.
 
-El archivo descargado se llama `INSTALAR_GP-200LT_firmware-2.15.bin`. Todo pasa en tu computadora, no se envía nada.
+El archivo descargado se llama `INSTALAR_GP-200LT_firmware-2.17.bin`. Todo pasa en tu computadora, no se envía nada.
 
 ¿Quieres tu propia imagen en la pantalla al encender? Antes de crear, haz clic en **Poner mi imagen** en la ventana **Firmware** (o en **Elegir la imagen** en la página). El archivo sale con `-mi-imagen` en el nombre.
 
@@ -45,7 +45,7 @@ El archivo descargado se llama `INSTALAR_GP-200LT_firmware-2.15.bin`. Todo pasa 
 
 1. Cierra Estudio LT, si está abierto.
 2. Abre el programa de Valeton con la pedalera conectada por USB.
-3. Ve a **Firmware Update** y elige `INSTALAR_GP-200LT_firmware-2.15.bin` (o el 2.13, si lo creaste en el programa).
+3. Ve a **Firmware Update** y elige `INSTALAR_GP-200LT_firmware-2.17.bin` (o el 2.13, si lo creaste en el programa).
 4. Espera a que termine. **No apagues la pedalera ni desconectes el cable.**
 5. Cuando se reinicie, empieza con el **volumen bajo** y sin audífonos.
 
@@ -69,6 +69,21 @@ El archivo descargado se llama `INSTALAR_GP-200LT_firmware-2.15.bin`. Todo pasa 
 
 La cadena A/B no aparece en la pantalla de la pedalera. Se controla desde Estudio LT y queda guardada en el preset. No edites ese preset con el programa de Valeton, porque puede borrar la división. Lo mismo vale para un preset con escenas.
 
+## Cadena A/B en la pedalera (2.17)
+
+![Pantalla de la cadena A/B en la GP-200LT](prints/lt-ab-pedaleira.png)
+
+En **Patch Settings > FX Loop**, gira la perilla del medio hasta **A/B** para encenderla. Presiona **PARA** hasta que aparezca la cadena en tres filas: A arriba, la serie en el medio y B abajo.
+
+1. **Girar PARA**: elige el bloque.
+2. **Clic en PARA**: modo mover. Al girar PARA, el bloque avanza en su fila. Otro clic lo suelta.
+3. **Perilla del medio**: hacia abajo, el bloque va al final de B. Hacia arriba, va a A.
+4. **Perilla izquierda**: girando a la izquierda, trae a A/B el bloque de la izquierda. Girando a la derecha, lo devuelve.
+5. **Perilla derecha**: girando a la derecha, trae el bloque de la derecha. Girando a la izquierda, lo devuelve.
+6. **Back**: sale del editor.
+
+Guarda el preset como siempre para conservar la cadena.
+
 ## Si algo sale mal
 
 | Problema | Qué hacer |
@@ -79,10 +94,10 @@ La cadena A/B no aparece en la pantalla de la pedalera. Se controla desde Estudi
 | La pedalera se quedó en la pantalla de actualización | Intenta instalar el `.bin` oficial. Hay reportes de fallas del actualizador en Windows 11; en ese caso ayuda usar Windows 10 o una Mac |
 | Un pedal dejó de sonar | El preset pasó del límite y la pedalera pausó ese pedal para no trabarse. Estudio LT muestra cuál. Cambia un pedal pesado por uno más liviano o vacía un bloque |
 | El sonido se corta, chasquea o se traba | Quita pedales del preset. Si sigue, vuelve al original |
-| El CTRL 5, 6, 7 u 8 no hace nada en el pulsador | La pedalera tiene el firmware 2.7 o anterior, que solo acepta los CTRL 1 a 4 en los pulsadores. Crea e instala el 2.15 |
-| El programa dice que las escenas necesitan el firmware nuevo | La pedalera tiene otro firmware. Crea e instala el de la versión 2.15 |
-| No aparece el botón **+4** en las escenas | La pedalera tiene un firmware anterior al 2.11, con solo 4 escenas. Crea e instala el 2.15 |
-| El programa dice que la pedalera no acepta efectos propios | Tiene un firmware anterior al 2.5. Crea e instala el 2.15 |
+| El CTRL 5, 6, 7 u 8 no hace nada en el pulsador | La pedalera tiene el firmware 2.7 o anterior, que solo acepta los CTRL 1 a 4 en los pulsadores. Crea e instala el 2.17 |
+| El programa dice que las escenas necesitan el firmware nuevo | La pedalera tiene otro firmware. Crea e instala el de la versión 2.17 |
+| No aparece el botón **+4** en las escenas | La pedalera tiene un firmware anterior al 2.11, con solo 4 escenas. Crea e instala el 2.17 |
+| El programa dice que la pedalera no acepta efectos propios | Tiene un firmware anterior al 2.5. Crea e instala el 2.17 |
 | Estudio LT no conecta | Cierra el programa de Valeton y haz clic en **Conectar** de nuevo |
 
 **Para volver al original:** instala el `.bin` oficial V1.8.0 de la misma forma que en el paso 3. Los NAM, la cadena A/B, las escenas, los efectos propios y los SnapTones extra dejan de funcionar.
