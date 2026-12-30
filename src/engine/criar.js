@@ -56,7 +56,7 @@ async function identifica(nome,u,o){ o=o||{}; nome=String(nome||''); const r=(ti
     if(!Z) return r('zip','ZIP',{erro:'não consegui abrir o .zip aqui'});
     if(Z['pacote.json']&&Z['preset.prst']) return r('pacote','Preset completo',{destino:'pacote',resumo:'Preset com as cenas e os NAMs, IRs e efeitos que ele usa.'});
     const itens=[]; for(const [n,d] of Object.entries(Z).slice(0,40)){ if(/(^|\/)\.|__MACOSX/.test(n)) continue; const i=await identifica(n.split('/').pop(),d,{...o,unzip:null}); i.caminho=n; i.dados=d; itens.push(i); }
-    const ok=itens.filter(i=>i.destino), fora=itens.length-ok.length; return r('zip','ZIP com '+itens.length+' arquivo'+(itens.length===1?'':'s'),{itens,resumo:ok.length+' pode'+(ok.length===1?'':'m')+' ir para a pedaleira'+(fora?', '+fora+' fica'+(fora===1?'':'m')+' de fora':'')+'.',erro:itens.length?null:'o .zip está vazio'}); }
+    const ok=itens.filter(i=>i.destino), fora=itens.length-ok.length; return r('zip','Arquivo ZIP',{itens,resumo:'Arquivos: '+itens.length+'. Vão para a pedaleira: '+ok.length+(fora?'. Ficam de fora: '+fora:'')+'.',erro:itens.length?null:'o .zip está vazio'}); }
   const w=wavInfo(u); if(w){ const desc=w.rate+' Hz · '+(w.fmt===3?'float':w.bits+' bits')+' · '+(w.ch===1?'mono':w.ch===2?'estéreo':w.ch+' canais')+' · '+(w.ms>=1000?(w.ms/1000).toFixed(1).replace('.',',')+' s':ms(w.ms)+' ms');
     if(w.ms<=1500) return r('ir','IR (resposta de caixa)',{destino:'ir',blocos:['cab'],resumo:desc,wav:w,avisos:[w.ms>23.3?'A pedaleira usa só os primeiros 23 ms. O resto do arquivo fica de fora.':'',w.rate!==44100?'É convertido para 44,1 kHz ao gravar.':'',w.ch===2?'Estéreo: a pedaleira usa só o canal esquerdo.':''].filter(Boolean)});
     return r('audio','Áudio',{resumo:desc,wav:w,blocos:['amp','drive','dist'],avisos:['Um áudio não entra direto na pedaleira. Com um par seco e processado dá para treinar uma captura NAM; com uma música, a IA de timbres monta um preset parecido.']}); }
@@ -77,7 +77,7 @@ async function identifica(nome,u,o){ o=o||{}; nome=String(nome||''); const r=(ti
 // ---- TONE3000 (https://www.tone3000.com/api). O login acontece no navegador do sistema; o programa nunca ve a senha.
 const T3K_SITE='https://www.tone3000.com', T3K_API=T3K_SITE+'/api/v1';
 // Chave publica do projeto (t3k_pub_...), criada em Settings > API Keys no TONE3000. Vazia = so o caminho manual (abrir o site e arrastar o arquivo).
-const T3K_CHAVE='';
+const T3K_CHAVE='t3k_pub_9ESSIxofY35JAIXUV-SSVFyr2trlmCOz';
 const LICENCA={t3k:'Licença do TONE3000: uso pessoal, veja os termos no site','cc-by':'CC BY: pode usar, citando o autor','cc-by-sa':'CC BY-SA: pode usar, citando o autor e mantendo a licença','cc-by-nc':'CC BY-NC: pode usar, sem fins comerciais','cc-by-nc-sa':'CC BY-NC-SA: sem fins comerciais, mantendo a licença','cc-by-nd':'CC BY-ND: pode usar, sem modificar','cc-by-nc-nd':'CC BY-NC-ND: sem fins comerciais e sem modificar',cco:'CC0: domínio público'};
 const b64url=u=>{ let s=''; for(const c of u) s+=String.fromCharCode(c); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 /** Par do PKCE (S256). cr: crypto (window.crypto ou require('crypto').webcrypto). */

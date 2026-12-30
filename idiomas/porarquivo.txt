@@ -131,3 +131,7 @@ roda.js|com erro|failed|con error
 roda.js|todos os|all|los
 roda.js|de|of|de
 roda.js|passaram|passed|pasaron
+criar.js|por|by|por
+criar.js|tipo|type|tipo
+criartela.js|por|by|por
+criartela.js|tipo|type|tipo

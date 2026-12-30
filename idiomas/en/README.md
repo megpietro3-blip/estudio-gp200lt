@@ -12,8 +12,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | `GP-200-Windows-2.20.exe` | `GP-200-Mac-2.20.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.20.exe` | `GP-200LT-Mac-2.20.zip` |
+| **GP-200** (regular) | `GP-200-Windows-2.21.exe` | `GP-200-Mac-2.21.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.21.exe` | `GP-200LT-Mac-2.21.zip` |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -28,6 +28,7 @@ Each app works only with its own pedal and refuses the other one. None of them w
 - **AI tones**: describe a sound, a song or a guitarist, and it builds the preset. [How to use](#ai).
 - **Your own effects**: ask for a delay, a reverb, a compressor or anything you can think of. The AI creates a new effect, you listen on the computer and put it on the pedal. [How to use](#your-own-effects).
 - **Copy a sound**: copies a plugin, a pedal or a unit into your pedal and shows a similarity score. [How to use](#copy-a-sound).
+- **Create/Import** (GP-200LT): pick the block and ask for the sound by name, by describing it, from a file or from a link. It searches NAM captures and IRs on TONE3000, reads any file by its content and checks author, license and slot before saving.
 - **Gear in 3D**: every pedal, amp and cabinet looks like real gear, with an animation when you switch. The knobs in the drawing turn too. On a slow computer, turn it off with the **?** button.
 - **Colors your way**: purple, navy blue, black, white, wine, pink, gold, the original look or any color you pick. [How to use](#colors).
 - **New pedals**: ten pedals of ours stored in the app, including an octaver and a dark analog delay. You install only the ones you want. [How to use](#new-pedals).

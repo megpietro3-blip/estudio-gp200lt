@@ -13,3 +13,4 @@ gp200/test/shots/
 dist*/
 efeitos/saida/
 __pycache__/
+gp200/test/tmp*/

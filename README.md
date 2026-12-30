@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.20.exe` | `GP-200-Mac-2.20.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.20.exe` | `GP-200LT-Mac-2.20.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.21.exe` | `GP-200-Mac-2.21.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.21.exe` | `GP-200LT-Mac-2.21.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -28,6 +28,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - **IA de timbres**: descreva o som, uma música ou um guitarrista, e ela monta o preset. [Como usar](#ia).
 - **Efeitos próprios**: peça um delay, um reverb, um compressor ou o que imaginar. A IA cria um efeito novo, você ouve no computador e coloca na pedaleira. [Como usar](#efeitos-próprios).
 - **Copiar um som**: copia um plugin, um pedal ou um aparelho para dentro da pedaleira e mostra a nota de semelhança. [Como usar](#copiar-um-som).
+- **Criar/Importar** (GP-200LT): escolha o bloco e peça o som pelo nome, descrevendo, por arquivo ou por link. Busca capturas NAM e IRs no TONE3000, lê qualquer arquivo pelo conteúdo e confere autor, licença e slot antes de gravar.
 - **Equipamentos em 3D**: cada pedal, amp e caixa aparece como um equipamento de verdade, com animação ao trocar. Os knobs do desenho também giram. Em computador fraco, desligue no botão **?**.
 - **Cores do seu jeito**: roxo, azul-marinho, preto, branco, vinho, rosa, dourado, o original ou qualquer cor que você escolher. [Como trocar](#cores).
 - **Pedais novos**: dez pedais nossos guardados no programa, entre eles um oitavador e um delay analógico escuro. Você instala só os que quiser. [Como usar](#pedais-novos).
