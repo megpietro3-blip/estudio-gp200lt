@@ -20,6 +20,10 @@ Desde a 2.8, o NAM, o CAB, o IR e a parte fixa da cadeia fazem as mesmas contas 
 
 Desde a 2.11, dá para escolher a cor da luz de cada chave (ou sem luz), o afinador é maior e mais fácil de ler, e há uma tela de palco com o nome do preset bem grande, que só aparece se você ligar em **Ajustes**.
 
+Desde a 2.18, a pedaleira se protege quando há efeitos demais ligados: em vez de travar, ela pausa os pedais mais pesados (primeiro os desligados, depois modulação, delay e reverb, e o AMP e o CAB por último; o VOL nunca). Cerca de 1 segundo depois de a carga cair, o pedal volta sozinho. Trocar de preset ou de efeito também solta os pausados. Com o programa 2.20 ou mais novo, a barra **Processador** mostra a carga medida pela pedaleira e marca os pedais pausados.
+
+> **A 2.18 só foi testada em emulador.** Ninguém instalou ainda numa GP-200 comum de verdade. Se algo estranhar, volte para a 2.13 (veja no fim deste guia).
+
 ## 1. Guarde o que é seu
 
 1. Ligue a pedaleira no USB e exporte seus presets pelo programa da Valeton.
@@ -28,11 +32,11 @@ Desde a 2.11, dá para escolher a cor da luz de cada chave (ou sem luz), o afina
 
 ## 2. Monte o firmware
 
-Pelo Estúdio GP-200: clique em **Firmware**, depois em **Montar o firmware 2.13** e escolha o `.bin` oficial. Não precisa da pedaleira ligada.
+Pelo Estúdio GP-200: clique em **Firmware**, depois em **Montar o firmware 2.18** e escolha o `.bin` oficial. Não precisa da pedaleira ligada.
 
 Ou pela página `GP200-firmware-ganho-volume.html`, que está em [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases): abra no Chrome, no Edge ou no Brave, solte o `.bin` oficial, espere **Pronto** e baixe.
 
-O arquivo se chama `INSTALAR_GP-200_firmware-2.13.bin`. Tudo acontece no seu computador, sem enviar nada.
+O arquivo se chama `INSTALAR_GP-200_firmware-2.18.bin`. Tudo acontece no seu computador, sem enviar nada.
 
 Quer a sua imagem na tela quando a pedaleira liga? Antes de montar, clique em **Pôr a minha imagem** na janela **Firmware** (ou em **Escolher a imagem** na página). O arquivo sai com `-minha-imagem` no nome.
 
@@ -40,7 +44,7 @@ Quer a sua imagem na tela quando a pedaleira liga? Antes de montar, clique em **
 
 1. Feche o Estúdio GP-200.
 2. Abra o programa da Valeton com a pedaleira no USB.
-3. Vá em **Firmware Update** e escolha o `INSTALAR_GP-200_firmware-2.13.bin`.
+3. Vá em **Firmware Update** e escolha o `INSTALAR_GP-200_firmware-2.18.bin`.
 4. Espere terminar. **Não desligue a pedaleira nem tire o cabo.**
 5. Quando ela reiniciar, comece com o **volume baixo** e sem fone.
 
@@ -64,3 +68,12 @@ Quer a sua imagem na tela quando a pedaleira liga? Antes de montar, clique em **
 | O som falha, estala ou trava | Tire pedais do preset. Se continuar, volte ao original. |
 
 **Para voltar ao original:** instale o `.bin` oficial V1.8.0 pelo mesmo caminho do passo 3.
+
+## Voltar para a 2.13
+
+O programa 2.20 monta só a 2.18. Para voltar:
+
+1. Baixe o programa **2.19** em [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/tag/v2.19) e use o botão **Firmware** dele para montar a 2.13 com o mesmo `.bin` oficial 1.8.0.
+2. Instale o `INSTALAR_GP-200_firmware-2.13.bin` pelo programa da Valeton, como acima.
+
+Ou instale o firmware oficial 1.8.0 da Valeton para voltar ao original.

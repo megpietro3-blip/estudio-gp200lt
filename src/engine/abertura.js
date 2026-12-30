@@ -5,7 +5,7 @@ const W=480,H=272;
    tempos: iguais aos que ja estao no firmware. A pedaleira usa 1000/(15*tempo) como quadros por segundo: acima de 66 daria zero. */
 const M={
  'GP-200LT':{at:0x16f659,fim:0x182d15,ram:0x8014c944,par:[0x42679,0x42681],tempos:[66],versao:'2.17',limpo:'49b3b92cb1e2eb5ee9266330df2423c0d5ef4cca3a6a41acb7ce2fc5651906a6'},
- 'GP-200':{at:0x17ed29,fim:0x1a2d29,ram:0x8015ca20,par:[0x41855],tempos:[4,4,66,66,66,66,33,22,4],versao:'2.13',limpo:'5e2f5b382cb50a3c995c2d1d26a413ee4acd2bd3cae450f2f246dd41efaf8c62'}};
+ 'GP-200':{at:0x17ed29,fim:0x1a2d29,ram:0x8015ca20,par:[0x41855],tempos:[4,4,66,66,66,66,33,22,4],versao:'2.18',limpo:'303f46ff0d4631241708b56dae9ad40b2cc1a62ea03761dbbdb62db395f0d821'}};
 const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const soma=b=>{ let s=0; for(let i=0x30;i<b.length;i++) s=s+b[i]&255; return s; };
 

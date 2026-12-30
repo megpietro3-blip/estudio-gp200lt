@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.19.exe` | `GP-200-Mac-2.19.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.19.exe` | `GP-200LT-Mac-2.19.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.20.exe` | `GP-200-Mac-2.20.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.20.exe` | `GP-200LT-Mac-2.20.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -75,7 +75,7 @@ O da **GP-200LT** traz lugar para 8 efeitos próprios, até 8 cenas, cadeia A/B,
 
 **Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.17** pelo botão **Firmware** do programa (2.19 ou mais novo) ou pela [página](firmware/GP200LT-firmware-completo.html): ele traz a tela para montar a cadeia A/B na própria pedaleira ([como usar](docs/INSTALAR-GP-200LT.md#cadeia-ab-na-pedaleira-217)) e corrige o travamento ao abrir a tela Footswitch. Desde a 2.13: cada chave muda só a própria cor e o afinador na chave funciona logo ao ligar, além do SnapTone bem mais leve e medidor de volume, além das 8 cenas, das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. Os CTRL 5 a 8 nas chaves vêm desde a 2.10. O som é o mesmo do 2.7. O programa novo também funciona com o da 2.11, o da 2.10, o da 2.7, o da 2.5 e o da 2.3 (este sem efeitos próprios), sem as novidades. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
 
-**Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.13**: aceita pedais no formato `.vfx`, além do SnapTone bem mais leve e medidor de volume, além das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. O som é o mesmo do 2.8. O programa novo também funciona com o da 2.11, o da 2.8 e o da 2.4.
+**Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.18** pelo botão **Firmware** do programa (2.20 ou mais novo): com efeitos demais, a pedaleira pausa os mais pesados em vez de travar, e o programa mostra a carga real. Só foi testada em emulador ([como voltar para a 2.13](docs/INSTALAR-GP-200.md#voltar-para-a-213)). Desde a 2.13: aceita pedais no formato `.vfx`, além do SnapTone bem mais leve e medidor de volume, além das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. O som é o mesmo do 2.8. O programa novo também funciona com o da 2.11, o da 2.8 e o da 2.4.
 
 ### Luz das chaves, afinador e tela de palco
 

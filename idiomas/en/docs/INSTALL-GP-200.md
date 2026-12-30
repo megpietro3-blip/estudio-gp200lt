@@ -20,6 +20,10 @@ NAM, CAB, IR and the fixed part of the chain do the same math with less work aro
 
 You can choose the light color of each footswitch (or no light), the tuner is larger and easier to read, and there is a stage screen with the preset name in large letters, which only appears if you turn it on in **Settings**.
 
+Since 2.18, the pedal protects itself when too many effects are on: instead of freezing, it pauses the heaviest pedals (first the ones that are off, then modulation, delay and reverb, with AMP and CAB last; VOL never). About 1 second after the load drops, the pedal comes back by itself. Changing preset or effect also frees the paused ones. With app 2.20 or newer, the **Processor** bar shows the load measured by the pedal and marks the paused pedals.
+
+> **2.18 was only tested in an emulator.** Nobody has installed it on a real regular GP-200 yet. If anything seems wrong, go back to 2.13 (see the end of this guide).
+
 ## 1. Save what is yours
 
 1. Connect the pedal over USB and export your presets with the Valeton program.
@@ -28,11 +32,11 @@ You can choose the light color of each footswitch (or no light), the tuner is la
 
 ## 2. Build the firmware
 
-In GP-200 Studio: click **Firmware**, then **Build firmware 2.13**, and choose the official `.bin`. The pedal does not need to be connected.
+In GP-200 Studio: click **Firmware**, then **Build firmware 2.18**, and choose the official `.bin`. The pedal does not need to be connected.
 
 Or with the page `GP200-firmware-gain-volume.html`, which is in [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases): open it in Chrome, Edge or Brave, drop the official `.bin`, wait for **Done** and download.
 
-The file is called `INSTALL_GP-200_firmware-2.13.bin`. Everything happens on your computer, nothing is uploaded.
+The file is called `INSTALL_GP-200_firmware-2.18.bin`. Everything happens on your computer, nothing is uploaded.
 
 Want your own image on the screen when the pedal turns on? Before building, click **Use my own image** in the **Firmware** window (or **Choose the image** on the page). The file name will include `-my-image`.
 
@@ -40,7 +44,7 @@ Want your own image on the screen when the pedal turns on? Before building, clic
 
 1. Close GP-200 Studio.
 2. Open the Valeton program with the pedal connected over USB.
-3. Go to **Firmware Update** and choose `INSTALL_GP-200_firmware-2.13.bin`.
+3. Go to **Firmware Update** and choose `INSTALL_GP-200_firmware-2.18.bin`.
 4. Wait until it finishes. **Do not turn off the pedal or unplug the cable.**
 5. When it restarts, begin with the **volume low** and without headphones.
 
@@ -63,3 +67,12 @@ Want your own image on the screen when the pedal turns on? Before building, clic
 | The sound drops out, crackles or freezes | Remove pedals from the preset. If it continues, go back to the original |
 
 **To go back to the original:** install the official V1.8.0 `.bin` the same way as in step 3.
+
+## Going back to 2.13
+
+App 2.20 only builds 2.18. To go back:
+
+1. Download app **2.19** from [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/tag/v2.19) and use its **Firmware** button to build 2.13 from the same official 1.8.0 `.bin`.
+2. Install `INSTALL_GP-200_firmware-2.13.bin` with the Valeton program, as above.
+
+Or install the official Valeton firmware 1.8.0 to go back to stock.
