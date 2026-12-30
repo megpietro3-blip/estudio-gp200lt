@@ -107,7 +107,7 @@ static void cn_usb(const u8 *p, u32 cmd) {
 }
 /* no laco da tela: faz o pedido da fila, depois que a ultima troca de som terminou de entrar (ou de 250 voltas) */
 __attribute__((used)) void cn_roda(void) {
-    u32 q = CN_FILA[0]; if (!q) return; const volatile u8 *e = (const volatile u8 *)0x20260000u;
+    tg_vigia(); u32 q = CN_FILA[0]; if (!q) return; const volatile u8 *e = (const volatile u8 *)0x20260000u;
     if ((e[0x1D] || e[0x22] || e[0x23] != 100) && ++CN_FILA[1] < 250) return;
     CN_FILA[0] = CN_FILA[1] = 0; u32 op = q & 255, a = q >> 8 & 7; if (op == 1) { CN_F(void (*)(u32), 0x80187140)(3); return; }
     u8 *b = cn_banco(); if (!b || *(volatile u32 *)b) return; a = (a & 3) + (a & 4) * 4;

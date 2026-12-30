@@ -225,14 +225,17 @@ class Pedal{
   /** Le tudo: {g:{id:valor}, eq:{id:valor}, fs:[[20]x3], styles:[20]} */
   // ----- cor da luz de cada chave (mensagem 0x1003 versao 5). So pergunta a um firmware que diz ter isto.
   get temLuz(){ return (this.fx||0)>=211; }
-  /** op: 0 le, 1 troca as cores, 2 liga ou desliga a tela de palco. A resposta traz sempre tudo. */
-  _painel(op,x){ return this.job(null,async()=>{ if(!this.temLuz) return null; for(let n=0;n<2;n++){ const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.resposta('lt',y,op,tag):undefined,this.o.abMs||1000); this._recs([{type:PN.TIPO,value:op===1?PN.trocar('lt',tag,x):op===2?PN.palco(tag,x):PN.ler(tag)}],0x11); const r=await w; if(!r) continue; if(r.st||!r.cor||(op===1&&r.cor.join()!==x.join())||(op===2&&r.palco!==!!x)) throw new PedalError('luz','a pedaleira recusou o ajuste'); this.palco=r.palco; return this.luz=r.cor; } throw new PedalError('timeout','a pedaleira não respondeu a este ajuste'); }); }
+  /** op: 0 le, 1 troca as cores, 2 liga ou desliga a tela de palco, 4 liga ou desliga o tempo global (2.18). A resposta traz sempre tudo. */
+  _painel(op,x){ return this.job(null,async()=>{ if(!this.temLuz) return null; for(let n=0;n<2;n++){ const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.resposta('lt',y,op,tag):undefined,this.o.abMs||1000); this._recs([{type:PN.TIPO,value:op===1?PN.trocar('lt',tag,x):op===2?PN.palco(tag,x):op===4?PN.tempo(tag,x):PN.ler(tag)}],0x11); const r=await w; if(!r) continue; if(r.st||!r.cor||(op===1&&r.cor.join()!==x.join())||(op===2&&r.palco!==!!x)||(op===4&&r.tempo!==!!x)) throw new PedalError('luz','a pedaleira recusou o ajuste'); this.palco=r.palco; this.tempoGlobal=this.temTempo?r.tempo:null; return this.luz=r.cor; } throw new PedalError('timeout','a pedaleira não respondeu a este ajuste'); }); }
   get temMedidor(){ return (this.fx||0)>=212; }
   /** Pergunta o volume de entrada e saida, se nada mais estiver na fila. med = as outras buscas esperam a vez dela em vez de desistir. */
   medPoll(){ if(!this.isLive||!this.temMedidor||this.busy||this.sel||this.own||this.run||this.q.length) return; this._soft(this.job('med',async()=>{ if(!this.isLive) return; this.med=true; try{ const tag=this._lzt=((this._lzt||0)%255)+1, w=this.expect((t,y)=>t===PN.TIPO?PN.pico(y,tag):undefined,this.o.abMs||400); this._recs([{type:PN.TIPO,value:PN.medir(tag)}],0x11); const m=await w; if(m) this.emit('pico',m); }finally{ this.med=false; } })); }
   lerLuz(){ return this._painel(0); }
   trocarLuz(cor){ return this._painel(1,cor); }
   async trocarPalco(liga){ return await this._painel(2,!!liga)?this.palco:null; }
+  /** Firmware 2.18 da LT: tempo global (o BPM do tap vale em todos os presets). */
+  get temTempo(){ return (this.fx||0)>=218; }
+  async trocarTempo(liga){ if(!this.temTempo) return null; return await this._painel(4,!!liga)?this.tempoGlobal:null; }
   readGlobals(){ return this.job('glob',()=>this._globRead()); }
   async _globRead(){ this._need(); const o={g:{},eq:{},fs:[],styles:[]}, w=this.expect((t,x,dv)=>{ if(t===0x1007&&x.length===72){ for(const id in G.SET) o.g[id]=x[G.SET[id][2]]<<24>>24; }
         else if(t===0x1004&&x.length===124){ for(const id in G.EQ) o.eq[id]=fin(dv.getFloat32(4*id,true),0); } else if(t===0x0A&&x.length===20&&x[0]<20) o.styles[x[0]]=txt(x,4,16);

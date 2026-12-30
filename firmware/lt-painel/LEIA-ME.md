@@ -53,3 +53,14 @@ Pagina 3 do FX Loop com a cadeia em tres linhas (A em cima, serie no meio, B emb
 O giro do PARA e o Back chegam pela tabela de eventos da tela de Patch Settings (`0x800DE2E8`: pares funcao, codigo; `0x0003` = giro do PARA, `0x30A02` = Back). O `monta.py` troca as duas funcoes pelas nossas, que chamam as de fabrica fora da pagina 3. Parte da cadeia (separar, tirar e por bloco) mora na secao `.ab` para caber. A versao que o programa le passa a 217.
 
 Mesmos dois passos. Resultado: SHA-256 `2ef279720bd020eebe73c6c3a7a3d78ff9b30e1386f1bff9a67342cf4c13fef4`. So testado em emulador: 25 provas novas do A/B (`t_ab3.js`), provas do VFX e do afinador iguais a 2.15, Footswitch abre sem travar.
+
+
+## 2.18: tempo global
+
+- Com o tempo global ligado, o BPM que a pessoa deu no tap, no knob ou pelo programa continua valendo quando troca de preset, mesmo voltando ao mesmo preset. Desligado (como vem), cada preset usa o tempo gravado nele.
+- Como funciona: a rotina de carregar preset (`0xA2C0`, que ja seguia para `0x8018AF41`) passa antes pelo `pn_carrega`, que marca que um preset entrou. No laco da tela (`cn_roda`), o `tg_vigia` confere por 4 passadas e, se o BPM gravado (`ST+0x26C`) for outro, repoe o ultimo pela mesma rotina que o programa usa para o tempo (`0x9E80`), e o delay sincronizado acompanha.
+- A chave fica no `livre[1]` do registro de ajustes (o mesmo das cores e da tela de palco): mensagem `0x1003` versao 5, operacao 4, valor no 13o byte; a resposta traz o estado no 10o byte.
+- Para caber: os comandos de efeito proprio pelo USB (`vfx_lt.h`) passam a ser compilados para ocupar menos (`minsize`). Eles nao rodam junto com o som; sobraram 544 bytes. Nada do audio mudou.
+- A versao que o programa le passa a 218.
+
+Mesmos dois passos. Resultado: SHA-256 `8b855393d0ec5681fa5ebfc0848ffce50eb98cd0a57692db9c9fe7428694f715`. So testado em emulador: tempo global 13 de 13 (`t_tempo.js`), provas do VFX iguais a 2.17 (25, 28, 16, 16, 15), A/B 25 de 25, afinador ao ligar 9 de 9.

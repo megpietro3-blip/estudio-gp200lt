@@ -67,11 +67,12 @@ def aplica(img):
     usb0 = struct.unpack_from('<I', d, v2f(0x80034588))[0]; c, sy, bss, ab = compila(usb0)
     o = v2f(CODE); d[o:o + FIM - CODE] = c + bytes(FIM - CODE - len(c))
     o = v2f(AB); assert not any(d[o:v2f(AB_FIM)]), 'a area do A/B nao esta livre'; d[o:o + len(ab)] = ab
-    troca(0x801765A4, bytes.fromhex('4ff0d90b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 217
+    troca(0x801765A4, bytes.fromhex('4ff0da0b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 218
     troca(0x110C8, mov(sy['pn_nivel'] | 1) + bytes.fromhex('6047'), bytes.fromhex('2de9f047334d8046d700')[:10])      # medidor (bx ip)
     troca(0x80034588, struct.pack('<I', sy['pn_usb'] | 1), struct.pack('<I', usb0))
     troca(0xAC78, mov(sy['pn_led'] | 1) + bytes.fromhex('6047'), bytes.fromhex('132828bf704730b40446'))        # bx ip
     troca(0x294C, mov(sy['pn_le'] | 1), mov(0x80023051))
+    troca(0xA2C4, struct.pack('<I', sy['pn_carrega'] | 1), struct.pack('<I', 0x8018AF41))     # 2.18: carregar preset passa pelo tempo global
     troca(0x8002326C, struct.pack('<I', sy['pn_grava'] | 1), struct.pack('<I', 0x80188901))
     troca(0x80021656, bl(0x80021656, sy['pn_afina']), bl(0x80021656, 0x800288A4))
     for o, n, v in ((0x1278C, 'pn_muda', 0x8001EF85), (0x12794, 'pn_cria', 0x8001EC79)): troca(o, struct.pack('<I', sy[n] | 1), struct.pack('<I', v))

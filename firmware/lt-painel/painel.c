@@ -41,8 +41,28 @@ static Ajuste aj; static u8 sujo; static Led pedido[8]; static u32 resp[5];
 #define MD_ROTINA 0x110C8
 #include "../medidor.h"
 
+/* Tempo global (2.18): com a chave ligada (livre[1] = 1), o BPM que voce deu no tap, no knob ou pelo app vale em todos os presets.
+   Ao trocar de preset (ST+0x0C muda), o BPM gravado no preset entra e logo e trocado pelo ultimo, pela mesma rotina que o app usa
+   (o delay e o resto que segue o tempo acompanham). Fica de olho por 4 passadas, caso o preset chegue aos pedacos. */
+#define TG_LIGADO (aj.livre[1] == 1)
+#define TG_BPM (*(volatile u16 *)(ST + 0x26Cu))
+#define TG_PRESET (*(volatile u16 *)(ST + 0x0Cu))
+#define TG_POE ((void (*)(u32, u32))0x9E81u)
+static u16 tg_bpm, tg_pc; static u8 tg_conta;      /* tg_pc = preset + 1 (0 = ainda nao viu nenhum) */
+static void tg_vigia(void) {
+    u32 pc = TG_PRESET + 1u, b = TG_BPM;
+    if (pc != tg_pc) { tg_pc = pc; tg_conta = 4; }
+    if (tg_conta) { tg_conta--; if (TG_LIGADO && tg_bpm && b != tg_bpm) TG_POE(tg_bpm, 0); return; }
+    tg_bpm = b;
+}
+/* no lugar do endereco que a rotina de carregar preset (0xA2C0) segue: marca que um preset entrou, mesmo que seja o mesmo de antes */
+__attribute__((used)) u32 pn_carrega(u32 a, u32 b, u32 c, u32 d) { tg_pc = 0; return ((u32 (*)(u32, u32, u32, u32))0x8018AF41u)(a, b, c, d); }
+
 #include "cenas.h"
+/* 2.18: os comandos de efeito proprio pelo USB nao rodam junto com o som; compilados para ocupar menos, sobra lugar para o tempo global */
+#pragma clang attribute push (__attribute__((minsize)), apply_to = function)
 #include "vfx_lt.h"
+#pragma clang attribute pop
 
 static u32 soma(const Ajuste *a) { const u8 *p = (const u8 *)a; u32 h = 0x811C9DC5u; for (u32 i = 0; i < 12; i++) h = (h ^ p[i]) * 0x1000193u; return h; }
 /* LED 10 + n = chave n + 1: a rotina de fabrica acende o 10 + n pela funcao guardada em 2 x n, que e o toque da chave n + 1. Os 14 a 17 sao da GP-200 de 8 chaves. */
@@ -78,14 +98,14 @@ __attribute__((used)) u32 pn_grava(u32 id, const void *b, u32 n) {
     if (!id && sujo) { sujo = 0; aj.magia = MAGIA; aj.soma = soma(&aj); if (GRAVA(REG, &aj, sizeof aj) != sizeof aj) { sujo = 1; } }
     return GRAVA(id, b, n);
 }
-/* mensagem 0x1003 versao 5: [5, operacao, numero, 0, cor x4, livre x4, 0 x4]; 0 = ler, 1 = trocar as cores, 2 = ligar (1) ou desligar (0) a tela de palco, no 13o byte; 3 = pico do som desde a ultima pergunta (entrada, saida E, saida D, em float, nos 12 ultimos bytes). A resposta traz o que ficou e, no 4o byte, o estado */
+/* mensagem 0x1003 versao 5: [5, operacao, numero, 0, cor x4, livre x4, 0 x4]; 0 = ler, 1 = trocar as cores, 2 = ligar (1) ou desligar (0) a tela de palco, no 13o byte; 3 = pico do som desde a ultima pergunta (entrada, saida E, saida D, em float, nos 12 ultimos bytes); 4 = ligar (1) ou desligar (0) o tempo global, no 13o byte (2.18, volta no 10o). A resposta traz o que ficou e, no 4o byte, o estado */
 __attribute__((used)) void pn_usb(const u8 *p, u32 resta, u32 cmd) {
     u32 n = p[2] | p[3] << 8, st = 0; if (n == 4 && resta >= 8 && p[4] == 2) { cn_usb(p, cmd); return; } if (n < 1 || resta < 5 || p[4] != 5) { USB0(p, resta, cmd); return; }
     if (n != 16 || n + 4 > resta || cmd != 0x11) return;
     if (p[5] == 1) {
         for (u32 i = 0; i < 4; i++) if (p[8 + i] > FABRICA) st = 5;
         if (!st) { u32 k = TRAVA(); for (u32 i = 0; i < 4; i++) aj.cor[i] = p[8 + i]; for (u32 i = 0; i < 8; i++) acende(i + 10, pedido[i].nivel, pedido[i].vezes, pedido[i].ritmo); sujo = 1; *(volatile u8 *)(ST + 0xB00) = 1; SOLTA(k); }
-    } else if (p[5] == 2) { if (p[16] > 1) st = 5; else { aj.livre[0] = p[16]; sujo = 1; *(volatile u8 *)(ST + 0xB00) = 1; } } else if (p[5] && p[5] != 3) st = 5;
-    u8 *o = (u8 *)resp; o[0] = 3; o[1] = 0x10; o[2] = 16; o[3] = 0; o[4] = 5; o[5] = p[5]; o[6] = p[6]; o[7] = st; for (u32 i = 0; i < 4; i++) { o[8 + i] = aj.cor[i]; o[12 + i] = 0; } resp[4] = PC_LIGADO; if (p[5] == 3) md_responde(resp + 2);
+    } else if (p[5] == 2 || p[5] == 4) { if (p[16] > 1) st = 5; else { aj.livre[p[5] >> 2] = p[16]; sujo = 1; *(volatile u8 *)(ST + 0xB00) = 1; } } else if (p[5] && p[5] != 3) st = 5;
+    u8 *o = (u8 *)resp; o[0] = 3; o[1] = 0x10; o[2] = 16; o[3] = 0; o[4] = 5; o[5] = p[5]; o[6] = p[6]; o[7] = st; for (u32 i = 0; i < 4; i++) { o[8 + i] = aj.cor[i]; o[12 + i] = 0; } o[13] = TG_LIGADO; resp[4] = PC_LIGADO; if (p[5] == 3) md_responde(resp + 2);
     MANDA(resp, 20, 0x12);
 }
