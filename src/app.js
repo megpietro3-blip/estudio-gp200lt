@@ -344,7 +344,9 @@ on('h-des','click',()=>volta(HIST.desfaz)); on('h-ref','click',()=>volta(HIST.re
 on('h-gra','click',async()=>{ if(!ped.p) return; if(ped.isLive&&ped.scn&&ped.scn.have&&!await ask('Como estava','<p>O preset volta ao que está gravado na pedaleira, com as cenas dele. Aqui não dá para desfazer depois.</p>','Voltar')) return; const r=await volta(HIST.gravado); if(r&&r.ok) toast('O preset voltou ao que estava gravado.'+(HIST.pode?' Ctrl+Z traz as mudanças de volta.':'')); });
 document.addEventListener('keydown',e=>{ if(!(e.ctrlKey||e.metaKey)||e.altKey||!$('ov').classList.contains('hidden')) return; const a=document.activeElement; if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='range'))) return; const t=e.key.toLowerCase(), r=t==='y'||(t==='z'&&e.shiftKey); if(r?HIST.podeRefazer||vN:t==='z'&&(HIST.pode||vN)){ e.preventDefault(); volta(r?HIST.refaz:HIST.desfaz); } });
 const LOOP=LOOPER.ui({ped,$,ask,toast,ls});
-const EST=ESTUDIO.ui({ped,$,esc,ask,toast,ls,save:saveFile,som:!!ST.som,token:()=>ST.token||''});
+const BAND=BANDA.ui({esc,toast,ls,save:saveFile,wav:ESTUDIO.wav,est:()=>EST,ia:()=>({chave:IA.chave(),servidor:IA.sv()})});
+const EST=ESTUDIO.ui({ped,$,esc,ask,toast,ls,save:saveFile,som:!!ST.som,token:()=>ST.token||'',extra:BAND});
+if(ST.som) $('b-est').hidden=false;
 /** Poe o bloco j logo depois do k, no mesmo trecho da A/B e do mesmo lado do FX loop. */
 function perto(j,k){ const st=abOn(), p=ped.p; if(st){ const g=group(k); return abGo(j,g,C.abLanes(p,st)[g].filter(x=>x!==j).indexOf(k)+1); } const o=p.chain, n=o.filter(x=>x!==j); n.splice(n.indexOf(k)+1,0,j); const b=v=>v-(o.indexOf(j)<v?1:0)+(o.indexOf(k)<v?1:0); const y=b(p.fx.p1), z=b(p.fx.p2); return n.join()===o.join()&&y===p.fx.p1&&z===p.fx.p2||ped.setChain(n,y,z)!==false; }
 const SCUI=GPCENAS.ui({ped,cat,C,MODS,TL,ls,change,modelsOf,perto,$,esc,dlg,ask,toast,fail,free,label,vals,save,slot:pc=>U.pcToSlotName(pc),sel:k=>{ if(k!=null&&k!==S.sel) pick1(k); return S.sel; }});

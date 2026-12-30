@@ -135,3 +135,44 @@ criar.js|por|by|por
 criar.js|tipo|type|tipo
 criartela.js|por|by|por
 criartela.js|tipo|type|tipo
+banda.js|Baixo|Bass|Bajo
+banda.js|Teclado|Keys|Teclado
+banda.js|Compasso|Meter|Compás
+banda.js|Tom|Key|Tonalidad
+banda.js|Acordes|Chords|Acordes
+banda.js|Intensidade|Intensity|Intensidad
+banda.js|Andamento|Tempo|Tempo
+banda.js|maior|major|mayor
+banda.js|menor|minor|menor
+banda.js|compassos|bars|compases
+banda.js|Balada|Ballad|Balada
+banda.js|escala maior|major scale|escala mayor
+banda.js|escala menor|minor scale|escala menor
+banda.js|escala blues|blues scale|escala blues
+banda.js|resposta vazia|empty answer|respuesta vacía
+banda.js|estilo desconhecido|unknown style|estilo desconocido
+banda.js|Do estilo|Style default|Del estilo
+banda.js|Sem teclado|No keys|Sin teclado
+banda.js|Descreva a base|Describe the backing|Describe la base
+banda.js|Criar banda|Create band|Crear banda
+banda.js|Mesmo estilo, outra levada|Same style, another groove|Mismo estilo, otro ritmo
+banda.js|Responder meu riff|Answer my riff|Responder mi riff
+banda.js|Salvar MIDI|Save MIDI|Guardar MIDI
+banda.js|Nenhuma faixa ainda|No tracks yet|Todavía no hay pistas
+banda.js|Montando a banda…|Building the band…|Armando la banda…
+banda.js|Crie a banda primeiro.|Create the band first.|Crea la banda primero.
+estudio.js|Entrada|Input|Entrada
+estudio.js|Canais|Channels|Canales
+estudio.js|Ligar|Turn on|Encender
+estudio.js|Limpar|Clear|Limpiar
+estudio.js|Mudo|Mute|Silencio
+estudio.js|Só esta|Solo|Solo esta
+estudio.js|As|The|Las
+estudio.js|minutos|minutes|minutos
+estudio.js|Ouvindo|Listening to|Escuchando
+estudio.js|Metrônomo|Metronome|Metrónomo
+estudio.js|Escolha…|Choose…|Elige…
+estudio.js|(padrão)|(default)|(predeterminado)
+estudio.js|Apagar?|Delete?|¿Borrar?
+estudio.js|Ajuste fino|Fine tune|Ajuste fino
+estudio.js|Contar 4 antes|Count in 4|Contar 4 antes

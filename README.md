@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.22.exe` | `GP-200-Mac-2.22.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.22.exe` | `GP-200LT-Mac-2.22.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.23.exe` | `GP-200-Mac-2.23.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.23.exe` | `GP-200LT-Mac-2.23.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -33,6 +33,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - **Cores do seu jeito**: roxo, azul-marinho, preto, branco, vinho, rosa, dourado, o original ou qualquer cor que você escolher. [Como trocar](#cores).
 - **Pedais novos**: dez pedais nossos guardados no programa, entre eles um oitavador e um delay analógico escuro. Você instala só os que quiser. [Como usar](#pedais-novos).
 - **Looper**: um painel para gravar, sobrepor e tocar o looper da pedaleira. [Como usar](#looper).
+- **Estúdio com banda** (Windows): grave, toque por cima e misture faixas. O programa acha o andamento, o tom e os acordes do que você gravou e cria bateria, baixo, teclado e ideias de riff com tablatura, em 10 estilos.
 - **Copiar som de uma música**: escolha um trecho, e o programa monta um preset parecido e acerta o equalizador ouvindo você tocar.
 - **Volume igual**: mede cada preset enquanto você toca e deixa todos na mesma altura.
 - **Modo show**: toca a sua base e troca presets e cenas sozinho, na hora marcada. [Como usar](#modo-show).

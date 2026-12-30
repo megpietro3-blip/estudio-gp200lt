@@ -1,0 +1,22 @@
+// Banda do Estudio na tela, com o exe de verdade: abre uma gravacao, ouve, cria a banda e a ideia de riff.  uso: node t_ui_banda.js lt|gp8
+const V=process.argv[2]||'gp8',fs=require('fs'),path=require('path'),E=require('../src/engine/estudio.js'),N=44100*3,W=path.join(__dirname,'tmp_banda_'+V+'.wav');let x=7;const S=[0,1].map(()=>Float32Array.from({length:N},()=>((x=Math.imul(x,1103515245)+12345|0)>>10)/8388608));fs.writeFileSync(W,E.wav(S,44100));
+(async()=>{const K=await require('./uibase.js')(V,true,'banda',{exe:['--som-teste',W]}),{T,js,until,click,set,shot,fim,sleep}=K;const b=k=>click('#est [data-bd='+k+']'),st=()=>js("document.querySelector('#bd-s').textContent"),ban=()=>js("APP.EST.faixas().filter(f=>f.banda).map(f=>f.banda).sort().join(',')");
+ T('botao Estudio aparece no Windows',await js("!document.querySelector('#b-est').hidden"));T('cabecalho cabe na tela',await js("(()=>{const h=document.querySelector('header');return h.scrollWidth<=h.clientWidth+1;})()"),await js("document.querySelector('header').scrollWidth+' de '+document.querySelector('header').clientWidth"));await click('#b-est');T('abre o estudio',await until("!document.querySelector('#est').classList.contains('hidden')"));
+ // uma gravacao de 8 s a 120 BPM: colcheias com acento, um acorde por compasso (E E C D)
+ await js(`(()=>{const sr=44100,bt=.5,n=Math.round(sr*bt*16),L=new Float32Array(n),R=[82.41,82.41,65.41,73.42];for(let k=0;k<32;k++){const t0=Math.round(k*bt/2*sr),f=R[k>>3],a=k%2?.45:1;for(let i=0;i<sr*.22&&t0+i<n;i++){const t=i/sr,v=Math.exp(-t*11)*a;L[t0+i]+=v*(Math.sin(6.2832*f*t)+.55*Math.sin(6.2832*f*1.5*t)+.35*Math.sin(6.2832*f*2*t))*.3;}}const u=new Uint8Array(ESTUDIO.wav([L,L],sr)),d=new DataTransfer();d.items.add(new File([u],'take.wav'));const i=document.querySelector('#es-arq');i.files=d.files;i.dispatchEvent(new Event('change'));return 0;})()`);
+ T('a gravacao entra',await until('APP.EST.faixas().length===1'));
+ T('tem o botao Banda',await js("!!document.querySelector('#est [data-bd=abre]')"));await b('abre');T('abre o painel da banda',await until("!document.querySelector('#bd').classList.contains('hidden')"));
+ T('lista a gravacao',await js("document.querySelector('#bd-f').options.length===1&&!!document.querySelector('#bd-f').value"));
+ await b('ouve');T('ouve a gravacao',await until("/BPM/.test(document.querySelector('#bd-s').textContent)",20000),await st());
+ const bpm=+(await js("document.querySelector('#bd-bpm').value"));T('acha o andamento',[60,120,240].some(v=>Math.abs(bpm-v)<2),bpm);
+ T('acha os acordes',/E/.test(await js("document.querySelector('#bd-ac').value")),await js("document.querySelector('#bd-ac').value"));await shot('ouviu');
+ await set('#bd-est','rock');await b('cria');T('cria a banda',await until("APP.EST.faixas().filter(f=>f.banda).length>=2",30000),await st());
+ T('bateria e baixo entram',/bai.*bat/.test(await ban()),await ban());T('sem erro no painel',!(await js("document.querySelector('#bd-s').classList.contains('e')")),await st());
+ T('faixas com o mesmo comprimento da gravacao',await js("(()=>{const F=APP.EST.faixas(),g=F.find(f=>!f.banda),d=F.find(f=>f.banda==='bat');return d&&Math.abs(d.buf.duration-g.buf.duration)<1.5;})()"));
+ T('bateria tem som',await js("(()=>{const d=APP.EST.faixas().find(f=>f.banda==='bat').buf.getChannelData(0);let m=0;for(let i=0;i<d.length;i+=7)m=Math.max(m,Math.abs(d[i]));return m>.05&&m<=1;})()"));await shot('banda');
+ const n1=(await js("APP.EST.faixas().length"));await b('outra');await sleep(300);T('outra versao troca as faixas, sem duplicar',await until("APP.EST.faixas().length==="+n1,20000)&&!(await js("document.querySelector('#bd-s').classList.contains('e')")),await st());
+ await b('riff');T('ideia de riff entra',await until("APP.EST.faixas().some(f=>f.banda==='riff')",20000),await st());T('mostra a tablatura',await js("(()=>{const p=document.querySelector('#bd-tab');return !p.classList.contains('hidden')&&/[eBGDAE]\\|/.test(p.textContent);})()"),await js("document.querySelector('#bd-tab').textContent"));
+ await b('riff');await sleep(300);T('outra ideia troca a anterior',await until("APP.EST.faixas().filter(f=>f.banda==='riff').length===1",20000));await shot('riff');
+ await click('#est [data-e=toca]');T('toca tudo junto',await until('APP.EST.toca()'));await sleep(800);await click('#est [data-e=toca]');T('para',await until('!APP.EST.toca()'));
+ await click('#est [data-e=fecha]');await sleep(300);
+ try{fs.unlinkSync(W);}catch(e){}fim();})();

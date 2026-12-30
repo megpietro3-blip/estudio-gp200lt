@@ -12,8 +12,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | `GP-200-Windows-2.22.exe` | `GP-200-Mac-2.22.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.22.exe` | `GP-200LT-Mac-2.22.zip` |
+| **GP-200** (regular) | `GP-200-Windows-2.23.exe` | `GP-200-Mac-2.23.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.23.exe` | `GP-200LT-Mac-2.23.zip` |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -33,6 +33,7 @@ Each app works only with its own pedal and refuses the other one. None of them w
 - **Colors your way**: purple, navy blue, black, white, wine, pink, gold, the original look or any color you pick. [How to use](#colors).
 - **New pedals**: ten pedals of ours stored in the app, including an octaver and a dark analog delay. You install only the ones you want. [How to use](#new-pedals).
 - **Looper**: a panel to record, overdub and play the pedal's looper. [How to use](#looper).
+- **Studio with a band** (Windows): record, play over and mix tracks. The app finds the tempo, key and chords of what you recorded and creates drums, bass, keys and riff ideas with tab, in 10 styles.
 - **Copy the sound of a song**: choose a section, and the app builds a similar preset and adjusts the equalizer while listening to you play.
 - **Equal volume**: measures each preset while you play and makes them all equally loud.
 - **Show mode**: plays your backing track and changes presets and scenes by itself, at the set time. [How to use](#show-mode).
