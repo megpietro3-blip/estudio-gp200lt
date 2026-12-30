@@ -254,7 +254,7 @@ on('t-pac','click',async()=>{ if(!live()) return; const v=await dlg({small:true,
 const SHO=SHOW.tela({dlg,esc,toast,ls,pick,ped,db:PACOTE.DB,nome:i=>S.names[i]||'',slot:i=>U.pcToSlotName(i),livre:free,sair:leave,mostra:()=>{ drawList(); showCur(); },espera:SLEEP||(ms=>new Promise(r=>setTimeout(r,ms)))}); on('t-show','click',()=>SHO.abrir());
 /* Criar/Importar: escolher o bloco, pedir o som (nome, descricao, arquivo, link) e gravar pelo mesmo caminho dos botoes NAM e IR. */
 const posNam=()=>ped.p?ped.p.blocks.findIndex((b,k)=>{ const d=cat.dec(k,b.id); return d&&d.f===NAM&&!d.none; }):-1;
-const CRI=CRIARTELA({dlg,ask,tell,esc,toast,pick,ls,modelo:'lt',KIND,lerLista,cofre:PACOTE.cofre,reload,ligada:()=>!!ped.link,podeEntrar:!!ST.token,
+const CRI=CRIARTELA({dlg,cat,ask,tell,esc,toast,pick,ls,modelo:'lt',KIND,lerLista,cofre:PACOTE.cofre,reload,ligada:()=>!!ped.link,podeEntrar:!!ST.token,
   cadeia:()=>ped.p?ped.p.chain.map(k=>({f:k,nome:(ped.info(k).m||{}).n||MODS[k]})):[], slots:k=>S.read[k]?KIND[k].ids.map(i=>KIND[k].get(i)||''):null, temNam:()=>posNam()>=0,
   usa:async(k,i,f)=>{ await reload(k,i); if(k==='ir') return KIND.ir.use(i); const at=posNam(); return change(at>=0?at:f,NAM,i); },
   apaga:async(k,i)=>{ if(await good(await lib('Apagando',()=>KIND[k].del(i)),'Apagado.')){ KIND[k].set(i,''); await reload(k,i); return true; } return false; },

@@ -68,5 +68,5 @@ async function conversar(o){ const F=o.buscar||((u,x)=>fetch(u,x)), sv=o.servido
   for(let n=0;n<2;n++){ try{ return await o.conferir(o.chave?await peloGoogle(o.chave,o.base,o.pedido,o.antes,F):await peloServidor(sv,o.base,o.pedido,o.antes,F)); }catch(e){ if(e.code) throw e; ult=e; } } throw ult; }
 /** o: {cat, pedido, antes, chave, servidor, buscar}. */
 const pedir=o=>conversar({...o,base:base(o.cat),conferir:r=>conferir(o.cat,r)});
-return {FAM,SERVIDOR,MAXP,ESQ,lista,base,fala,conversar,ler,conferir,curto,montar,branco,pedir,limpa,visiveis,nomeCurto};
+return {FAM,SERVIDOR,MAXP,ESQ,PESADO,lista,base,fala,conversar,ler,conferir,curto,montar,branco,pedir,limpa,visiveis,nomeCurto};
 });

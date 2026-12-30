@@ -7,6 +7,6 @@ function New-App($exe,$src,$files,$def){
   foreach($x in $files){ $a+="/resource:$r\$src\$x,$(Split-Path $x -Leaf)" }
   & $csc $a "$r\host\Program.cs" "$r\host\Vst.cs" "$r\host\Som.cs"; if($LASTEXITCODE){ throw "csc falhou: $exe" }
 }
-New-App 'EstudioLT.exe' 'src' ($base+@('engine\criar.js','engine\criartela.js','template.txt','engine\kmodel.js','engine\record.js','engine\calworker.js','engine\montafw.js','firmware.json')) ''
+New-App 'EstudioLT.exe' 'src' ($base+@('engine\helix.js','engine\criar.js','engine\criartela.js','template.txt','engine\kmodel.js','engine\record.js','engine\calworker.js','engine\montafw.js','firmware.json')) ''
 New-App 'EstudioGP200.exe' 'gp200\src' ($base+@('engine\kmodel.js','engine\calworker.js','engine\nam_cal.js','engine\montafw.js','firmware.json')) 'GP200'
 Get-ChildItem "$r\$Saida\*.exe" | Select-Object Name,Length
