@@ -37,6 +37,9 @@ return function(ped,o={}){
   /** Reabre o preset como esta gravado na pedaleira. Tambem da para desfazer, menos quando ele tem cenas (elas voltam junto). */
   async function gravado(){ olha(); if(S.own) return null; if(!ped.p) return null; const antes=S.at, cenas=!!(ped.scn&&ped.scn.have); if(!ped.isLive){ if(!S.tras.length) return null; const x=S.base; S.own=true; avisa(); let ruim; try{ ruim=await leva(x); }finally{ S.own=false; } S.tras=[...S.tras,antes]; S.frente=[]; S.at=foto(); avisa(); return {ok:!ruim.length,ruim}; }
     S.own=true; avisa(); try{ await ped.select(antes.pc); if(ped.p.blocks.some((b,k)=>b.id>>>0!==antes.b[k].id)) await ped.select(antes.pc); /* a pedaleira liga EXP e knobs pelos modelos que estavam abertos: com os certos ja no lugar, a segunda vez sai exata */ }finally{ S.own=false; } const n=foto(); if(cenas||!n||n.pc!==antes.pc||n.cena!==antes.cena) zera(); else{ if(J(n)!==J(antes)) S.tras.push(antes); S.frente=[]; S.at=n; avisa(); } return {ok:true,ruim:[]}; }
+  /** Varias mudancas feitas por fn (limpar o patch inteiro) viram um passo so de desfazer. */
+  async function lote(fn){ olha(); if(S.own||!ped.p) return null; const antes=S.at; S.own=true; avisa();
+    try{ return await fn(); }finally{ S.own=false; const n=foto(); if(!n||!antes||n.pc!==antes.pc||n.cena!==antes.cena) zera(); else{ if(!igual(n,antes)){ S.tras.push(antes); if(S.tras.length>MAX) S.tras.shift(); S.frente=[]; } S.at=n; } avisa(); } }
   for(const e of ['change','param','set','ab','cena']) ped.on(e,viu);
-  return {desfaz:()=>passo(true),refaz:()=>passo(false),gravado,olha,zera,foto,get pode(){ return S.tras.length>0; },get podeRefazer(){ return S.frente.length>0; },get ocupado(){ return S.own; },S}; };
+  return {desfaz:()=>passo(true),refaz:()=>passo(false),gravado,olha,zera,foto,lote,get pode(){ return S.tras.length>0; },get podeRefazer(){ return S.frente.length>0; },get ocupado(){ return S.own; },S}; };
 });

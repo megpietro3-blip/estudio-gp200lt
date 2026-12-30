@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.27.exe` | `GP-200-Mac-2.27.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.27.exe` | `GP-200LT-Mac-2.27.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.28.exe` | `GP-200-Mac-2.28.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.28.exe` | `GP-200LT-Mac-2.28.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -286,8 +286,8 @@ Se o navegador segurar o download, abra a lista de downloads e escolha **Manter*
 
 Cada versão traz no fim do post a lista **SHA-256** e o arquivo `SHA256SUMS.txt`. É uma impressão digital de cada arquivo: se bater, o arquivo é exatamente o que publicamos.
 
-- **Windows:** abra o PowerShell na pasta de downloads e digite `Get-FileHash .\GP-200LT-Windows-2.27.exe` (com o nome do seu arquivo).
-- **Mac:** abra o Terminal e digite `shasum -a 256 ~/Downloads/GP-200LT-Mac-2.27.zip`.
+- **Windows:** abra o PowerShell na pasta de downloads e digite `Get-FileHash .\GP-200LT-Windows-2.28.exe` (com o nome do seu arquivo).
+- **Mac:** abra o Terminal e digite `shasum -a 256 ~/Downloads/GP-200LT-Mac-2.28.zip`.
 
 Compare o número com o do post. Se for diferente, apague o arquivo e baixe de novo desta página.
 
