@@ -12,8 +12,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | `GP-200-Windows-2.17.exe` | `GP-200-Mac-2.17.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.17.exe` | `GP-200LT-Mac-2.17.zip` |
+| **GP-200** (regular) | `GP-200-Windows-2.18.exe` | `GP-200-Mac-2.18.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.18.exe` | `GP-200LT-Mac-2.18.zip` |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 

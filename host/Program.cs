@@ -1,7 +1,7 @@
 // Estudio LT e Estudio GP-200 (nao oficiais): o mesmo programa, compilado com ou sem GP200. Serve a tela embutida so em 127.0.0.1 e abre o Edge em janela de aplicativo.
 using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets; using System.Reflection;
 using System.IO.Compression; using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Text; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyVersion("2.17.0.0")]
+[assembly: AssemblyVersion("2.18.0.0")]
 #if GP200
 [assembly: AssemblyTitle("Estudio GP-200 (nao oficial)")] [assembly: AssemblyProduct("Estudio GP-200")] [assembly: AssemblyDescription("Editor independente para a GP-200")]
 #else
@@ -9,9 +9,9 @@ using System.IO.Compression; using System.Runtime.InteropServices; using System.
 #endif
 static class Program {
 #if GP200
-  const string Title = "Estúdio GP-200 (não oficial)", Key = "EstudioGP200", Feed = "gp200-win.txt", PortsTxt = "47210 a 47213"; static readonly int[] Ports = { 47210, 47211, 47212, 47213 };
+  const string Title = "Estúdio GP-200 (não oficial)", Key = "EstudioGP200", Arq = "EstudioGP200", Feed = "gp200-win.txt", PortsTxt = "47210 a 47213"; static readonly int[] Ports = { 47210, 47211, 47212, 47213 };
 #else
-  const string Title = "Estúdio LT (não oficial)", Key = "EstudioLT", Feed = "lt-win.txt", PortsTxt = "47200 a 47203"; static readonly int[] Ports = { 47200, 47201, 47202, 47203 };
+  const string Title = "Estúdio LT (não oficial)", Key = "EstudioLT", Arq = "EstudioLT", Feed = "lt-win.txt", PortsTxt = "47200 a 47203"; static readonly int[] Ports = { 47200, 47201, 47202, 47203 };
 #endif
   static readonly Dictionary<string, string> Mime = new Dictionary<string, string> { {".html","text/html; charset=utf-8"},{".js","text/javascript; charset=utf-8"},{".css","text/css; charset=utf-8"},{".json","application/json; charset=utf-8"},{".txt","text/plain"},{".png","image/png"} };
   static volatile Dictionary<string, byte[]> Files; static volatile string conn = ""; static volatile Dictionary<string, string> Art = new Dictionary<string, string>();
@@ -72,9 +72,9 @@ static class Program {
   static byte[] Programa() { lock (upLock) { string novo = null; try {
       var p = Line(Encoding.ASCII.GetString(Fetch(Feed.Replace(".txt", "-exe.txt"), 1000, 8000))); if (p == null || !Newer(p[0], BuiltIn)) throw new InvalidDataException("não há programa novo");
       byte[] z = Fetch(p[2], 30000000, 60000), x; if (Sha(z) != p[3]) throw new InvalidDataException("o arquivo chegou diferente do esperado");
-      using (var a = new ZipArchive(new MemoryStream(z), ZipArchiveMode.Read)) { if (a.Entries.Count != 1 || a.Entries[0].FullName != Key + ".exe" || a.Entries[0].Length > 30000000) throw new InvalidDataException("conteúdo inesperado"); using (var s = a.Entries[0].Open()) using (var m = new MemoryStream()) { s.CopyTo(m); x = m.ToArray(); } }
+      using (var a = new ZipArchive(new MemoryStream(z), ZipArchiveMode.Read)) { if (a.Entries.Count != 1 || a.Entries[0].FullName != Arq + ".exe" || a.Entries[0].Length > 30000000) throw new InvalidDataException("conteúdo inesperado"); using (var s = a.Entries[0].Open()) using (var m = new MemoryStream()) { s.CopyTo(m); x = m.ToArray(); } }
       string eu = Eu, pasta = Path.GetDirectoryName(eu), fim = Path.Combine(pasta, System.Text.RegularExpressions.Regex.Replace(Path.GetFileName(eu), @"^(GP-200(LT)?-Windows)-\d+(\.\d+)+( ?\(\d+\))?\.exe$", "$1.exe")); if (fim != eu && File.Exists(fim)) fim = eu;   // nome sem versao: nao fica dizendo 2.11 para sempre
-      novo = eu + ".novo"; File.WriteAllBytes(novo, x); var n = AssemblyName.GetAssemblyName(novo); if (n.Name != Key || n.Version.ToString(2) != p[0]) throw new InvalidDataException("conteúdo inesperado");
+      novo = eu + ".novo"; File.WriteAllBytes(novo, x); var n = AssemblyName.GetAssemblyName(novo); if (n.Name != Arq || n.Version.ToString(2) != p[0]) throw new InvalidDataException("conteúdo inesperado");
       string velho = eu + ".antigo"; File.Delete(velho); File.Move(eu, velho); try { File.Move(novo, fim); } catch { File.Move(velho, eu); throw; }
       var l = new StringBuilder("--espera " + Process.GetCurrentProcess().Id + " --antigo \"" + velho + "\""); for (int i = 0; i < args.Length; i++) if (args[i] == "--espera" || args[i] == "--antigo") i++; else l.Append(" \"").Append(args[i]).Append('"');
       try { Process.Start(new ProcessStartInfo(fim, l.ToString()) { UseShellExecute = false }).Dispose(); } catch { File.Delete(fim); File.Move(velho, eu); throw; }
