@@ -56,8 +56,21 @@ __attribute__((used)) void pn_led(u32 i, u32 nivel, u32 vezes, u32 ritmo) {
     if (i >= 19) return; if (i - 10 < 8) { Led *p = pedido + i - 10; p->nivel = nivel; p->vezes = vezes; p->ritmo = ritmo; }
     acende(i, nivel, vezes, ritmo);
 }
+/* As funcoes das chaves do modo de cenas ficam no fim do registro de ajustes. O firmware base so as buscava depois, na tela principal: ate la a chave
+   usava a tabela de fabrica (o afinador nao abria) e um salvamento nesse meio tempo gravava a de fabrica por cima. Aqui entram junto com os ajustes, ao ligar. */
+#define PE_ONDE 0x24Cu
+#define PE_MARCA 0x32304653u
+#define PE_TAB ((volatile u8 *)0x80188820u)
+#define PE_SERVICO (*(volatile u32 *)0x80188F80u)     /* 1 = ja carregou */
+static void pe_abre(void) {
+    u8 *t = (u8 *)0x80188D00u;           /* a area que o proprio firmware base usa para este registro */
+    if (LE(0, t, PE_ONDE + 24) != PE_ONDE + 24 || *(u32 *)(t + PE_ONDE) != PE_MARCA) return;
+    for (u32 i = 0; i < 20; i++) { u32 f = t[PE_ONDE + 4 + i]; if (f <= 26 || f - 27 < 9 || f - 47 < 4) PE_TAB[i] = f; }
+    PE_SERVICO = 1;
+}
 __attribute__((used)) u32 pn_le(u32 id, void *b, u32 n) {
     u32 r = LE(id, b, n); if (id) return r;
+    if (n == PE_ONDE && r == n) pe_abre();
     Ajuste t; if (LE(REG, &t, sizeof t) == sizeof t && t.magia == MAGIA && t.soma == soma(&t)) { for (u32 i = 0; i < 4; i++) if (t.cor[i] > FABRICA) return r; aj = t; }
     return r;
 }
