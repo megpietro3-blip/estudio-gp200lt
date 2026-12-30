@@ -33,7 +33,7 @@ The newest version is **2.15**, which fixes the freeze when opening the **Footsw
 2. Drop the official 1.8.0 `.bin` on the page.
 3. Wait for the message **Done** and click **Download the full firmware**.
 
-The downloaded file is called `INSTALAR_GP-200LT_firmware-2.15.bin`. Everything happens on your computer, nothing is uploaded.
+The downloaded file is called `INSTALL_GP-200LT_firmware-2.15.bin`. Everything happens on your computer, nothing is uploaded.
 
 Want your own image on the screen when the pedal turns on? Before building, click **Use my own image** in the **Firmware** window (or **Choose the image** on the page). The file name will include `-my-image`.
 
@@ -45,7 +45,7 @@ Already use ANLX v0.4.7? You can use [`GP200LT-if-you-already-have-ANLX.html`](.
 
 1. Close LT Studio, if it is open.
 2. Open the Valeton program with the pedal connected over USB.
-3. Go to **Firmware Update** and choose `INSTALAR_GP-200LT_firmware-2.15.bin` (or the 2.13 file, if you built it in the app).
+3. Go to **Firmware Update** and choose `INSTALL_GP-200LT_firmware-2.15.bin` (or the 2.13 file, if you built it in the app).
 4. Wait until it finishes. **Do not turn off the pedal or unplug the cable.**
 5. When it restarts, begin with the **volume low** and without headphones.
 
