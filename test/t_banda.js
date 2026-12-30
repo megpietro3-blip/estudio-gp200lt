@@ -39,7 +39,7 @@ for(const est of B.IDS)for(const I of [0,.5,1])for(const comp of ['4/4','3/4','6
  const v=a1.bateria.filter(e=>e.b===7&&e.s>=12);t('virada no fim de 8 compassos',v.some(e=>/^T|S/.test(e.p))&&!v.some(e=>e.p==='H'));t('prato depois da virada',a1.bateria.some(e=>e.b===8&&e.s===0&&e.p==='C'));
  const f=B.gerar({...base,estilo:'pop',fim:true});t('final na nota da banda',f.fim&&f.bateria.some(e=>e.b===f.compassos&&e.p==='C')&&f.baixo.some(e=>e.b===f.compassos));
  const s=B.gerar({...base,estilo:'pop',teclado:'off'});t('sem teclado',s.teclado==='off'&&!s.teclas.length);
- const pd=B.gerar({...base,estilo:'rock',padrao:{K:'x...x...x...x...',S:null,H:'r.r.r.r.r.r.r.r.',B:'x---5---8---5---'}});t('levada da IA usada',pd.bateria.filter(e=>e.b===2&&e.p==='K').length===4&&pd.bateria.some(e=>e.p==='R')&&pd.baixo.filter(e=>e.b===2).length===4);
+ const pd=B.gerar({...base,estilo:'rock',padrao:{K:'x...x...x...x...',S:null,H:'r.r.r.r.r.r.r.r.',B:'x---5---8---5---'}});t('levada da IA usada',pd.bateria.filter(e=>e.b===2&&e.p==='K').length===4&&pd.bateria.some(e=>e.p==='R')&&pd.baixo.filter(e=>e.b===0).length===4);
  const vv=B.gerar({...base,estilo:'pop',acordes:[{raiz:4,tipo:'m'},{raiz:0,tipo:'M'}]});t('progressao curta se repete',vv.acordes[2].raiz===4&&vv.acordes[3].raiz===0);}
 
 // ---- som
@@ -54,6 +54,71 @@ for(const est of B.IDS)for(const I of [0,.5,1])for(const comp of ['4/4','3/4','6
  const w=E.leWav(E.wav(mx,SR));t('vira WAV',w&&w.sr===SR&&w.ch[0].length===N);
  for(const est of B.IDS){const z=B.gerar({...base,estilo:est});const q=cron('render '+est+' '+B.duracao(z).toFixed(0)+' s',()=>B.renderizar(z,{sr:48000,ref:.1}));t(est+' renderiza a 48 kHz',q.n===Math.ceil(B.duracao(z)*48000)&&pico(q.bateria[0])<=1&&pico(q.baixo[0])>.02&&(z.teclado==='off'?!q.teclado:pico(q.teclado[0])>.01));}
  for(const est of ['rock','balada','metal']){const z=B.gerar({...base,estilo:est,compassos:Math.round(60/(240/an.bpm)),fim:false});const a0=Date.now();B.renderizar(z,{sr:SR,ref:.1});tempos.push('60 s de '+est+': '+(Date.now()-a0)+' ms');}}
+
+// ---- pedido escrito x IA, bateria rapida, viradas, fantasmas, suingue, baixo, teclado, niveis e fim (2.24)
+{const w=B.palavras('rock pesado, bateria rapida, sem teclado');t('palavras: pesado, rapida e sem teclado',w.intensidade===.85&&w.rapido===true&&w.teclado==='off',w);
+ t('palavras: rapida em ingles e espanhol',B.palavras('heavy fast rock').rapido&&B.palavras('rock pesado, batería rápida').rapido&&B.palavras('rock pesado, batería rápida').intensidade===.85&&B.palavras('double kick metal').rapido);
+ t('palavras: sem pedir rapida nao corre',!B.palavras('rock pesado').rapido&&!B.palavras('balada suave').rapido&&B.palavras('balada suave').intensidade===.2&&B.palavras('rock medio').intensidade===.5);
+ const tela={estilo:'rock',intensidade:.55,teclado:'auto'},ia={estilo:'hard',intensidade:.55,teclado:'auto',padrao:{K:'x...x...x...x...',S:null,H:'x.x.x.x.x.x.x.x.',B:null},viradas:8,riff:null};
+ const d=B.decide(tela,w,ia);t('decide: palavras ganham da IA morna',d.intensidade===.85&&d.estilo==='hard'&&d.teclado==='off'&&d.rapido===true,d);
+ t('decide: IA mais forte na mesma direcao fica',B.decide(tela,w,{...ia,intensidade:.95}).intensidade===.95&&B.decide(tela,B.palavras('bem leve'),{...ia,intensidade:.1}).intensidade===.1);
+ t('decide: palavras leves ganham de IA forte',B.decide(tela,B.palavras('bem leve'),{...ia,intensidade:.8}).intensidade===.2&&B.decide(tela,w,{...ia,intensidade:.3}).intensidade===.85);
+ t('decide: so rapida sobe para 70',B.decide(tela,B.palavras('bateria rapida'),ia).intensidade===.7&&B.decide(tela,B.palavras('bateria rapida'),{...ia,intensidade:.9}).intensidade===.9);
+ t('decide: sem palavras de forca vale a IA',B.decide(tela,B.palavras('algo diferente'),ia).intensidade===.55&&B.decide(tela,{},ia).rapido===false&&B.decide(tela,{},{...ia,teclado:'orgao'}).teclado==='orgao');
+ t('decide: sem IA usa as palavras',(z=>z.intensidade===.85&&z.teclado==='off'&&z.estilo==='rock')(B.decide(tela,w,null)));
+ // a levada morna da IA fica mais cheia quando a pessoa pediu forca e velocidade; o andamento nao muda
+ const ac=[4,4,7,9,0,2,4,4].map(r=>({raiz:r,tipo:'5'})),bs={bpm:118.5,compassos:16,inicio:.2,tom:{raiz:4,modo:'m'},acordes:ac,semente:5};
+ const porC=(a,re)=>a.bateria.filter(e=>re.test(e.p)&&e.b<a.compassos).length/a.compassos;
+ const ia0=B.gerar({...bs,estilo:'hard',intensidade:.55,padrao:ia.padrao}),ia1=B.gerar({...bs,estilo:'hard',intensidade:d.intensidade,rapido:true,padrao:ia.padrao});
+ t('rapida: chimbal mais cheio que a IA morna',porC(ia1,/^[HOR]$/)>=1.6*porC(ia0,/^[HOR]$/),[porC(ia0,/^[HOR]$/),porC(ia1,/^[HOR]$/)]);t('rapida: bumbo mais cheio que o quatro no chao',porC(ia1,/^K$/)>porC(ia0,/^K$/)+.5,[porC(ia0,/^K$/),porC(ia1,/^K$/)]);
+ t('rapida: andamento e o da gravacao',ia1.bpm===118.5&&ia1.rapido&&ia1.intensidade===.85);t('rapida: virada a cada 4 compassos',[3,7,11].every(b=>ia1.bateria.some(e=>e.b===b&&e.s>=8&&/^T|^S/.test(e.p))&&ia1.bateria.some(e=>e.b===b+1&&e.s===0&&e.p==='C')));
+ let mais=0,tot=0,dk=0;for(const est of B.IDS)for(const comp of ['4/4','3/4','6/8'])for(const sem of [1,2,3]){const o={...bs,estilo:est,compasso:comp,intensidade:.6,semente:sem},a0=B.gerar(o),a1=B.gerar({...o,rapido:true});tot++;if(porC(a1,/^K$/)>porC(a0,/^K$/)&&porC(a1,/./)>=porC(a0,/./))mais++;
+  if(est==='metal'){const P=a1.passos;dk+=a1.bateria.filter(e=>e.b===1&&e.p==='K').length>=P?1:0;}}
+ t('rapida: bateria mais cheia em todos os estilos e compassos',mais===tot,[mais,tot]);t('rapida: metal com bumbo duplo',dk===9,dk);
+ // viradas no ultimo compasso de cada frase de 4 ou 8, e prato no tempo 1 seguinte
+ let vok=0,vn=0,fora=0;for(const est of B.IDS)for(const comp of ['4/4','3/4','6/8'])for(const sem of [1,2,3])for(const I of [0,.5,1]){const a=B.gerar({...bs,estilo:est,compasso:comp,intensidade:I,semente:sem}),P=a.passos;
+  for(let b=0;b<a.compassos;b++){const tm=a.bateria.some(e=>e.b===b&&/^T/.test(e.p));if(tm&&(b+1)%4)fora++;if((b+1)%8===0&&b<a.compassos-1){vn++;const fl=a.bateria.filter(e=>e.b===b&&e.s>=P/2);if(!fl.some(e=>/^[HOR]$/.test(e.p))&&fl.filter(e=>/^S|^T/.test(e.p)).length>=2&&a.bateria.some(e=>e.b===b+1&&e.s===0&&e.p==='C'))vok++;}}}
+ t('viradas no fim da frase, com prato depois',vok===vn&&fora===0,[vok,vn,fora]);
+ // fantasmas na caixa (funk e blues), suingue do blues e caixa um pouco atras
+ for(const est of ['funk','blues'])for(const comp of ['4/4','3/4','6/8']){const a=B.gerar({...bs,estilo:est,compasso:comp,intensidade:.3}),S=B.COMP[comp].s,g=[];for(let b=0;b<a.compassos;b++)g.push(a.bateria.filter(e=>e.b===b&&e.p==='S'&&e.v<.4&&e.s%S).length);
+  t(est+' '+comp+' notas fantasma',g.filter(v=>v>0).length>=a.compassos-2&&g.reduce((p,q)=>p+q,0)>=a.compassos,g);}
+ {const a=B.gerar({...bs,estilo:'blues'}),g=B.grade(a),bt=60/a.bpm;t('blues em tercina (shuffle)',Math.abs((g.t(3,2)-g.t(3,0))/bt-2/3)<1e-9&&Math.abs((g.t(3,6)-g.t(3,4))/bt-2/3)<1e-9&&a.bateria.filter(e=>e.p==='H'||e.p==='R').every(e=>e.s%2===0));}
+ for(const est of ['funk','blues','balada','reggae']){const a=B.gerar({...bs,estilo:est,semente:9}),m=p=>{const v=a.bateria.filter(e=>e.p===p&&e.v>.6);return v.reduce((s,e)=>s+e.dt,0)/v.length;};t(est+' caixa um pouco atras',m('S')-m('K')>.003&&m('S')-m('K')<.012,[m('S'),m('K')]);}
+ {const a=B.gerar({...bs,estilo:'rock',semente:3}),v=a.bateria.filter(e=>e.p==='S'&&e.v>.6).map(e=>e.v),mv=v.reduce((p,q)=>p+q,0)/v.length,sd=Math.sqrt(v.reduce((p,q)=>p+(q-mv)*(q-mv),0)/v.length);t('forca humana: varia pouco',sd>.02&&sd<.12,sd);
+  t('forca humana: igual com a mesma semente',JSON.stringify(B.gerar({...bs,estilo:'rock',semente:3}))===JSON.stringify(a));}
+ // baixo: junto com o bumbo e andando para o proximo acorde
+ for(const est of B.IDS)for(const comp of ['4/4','3/4','6/8']){let tot=0,cob=0,mud=0,anda=0;for(const sem of [1,2]){const a=B.gerar({...bs,estilo:est,compasso:comp,intensidade:.6,semente:sem}),P=a.passos;
+   for(const e of a.bateria)if(e.p==='K'&&e.v>.8&&e.b<a.compassos&&!a.bateria.some(z=>z.b===e.b&&/^T/.test(z.p))){tot++;if(a.baixo.some(z=>z.b===e.b&&z.s<=e.s&&z.s+z.len>e.s))cob++;}
+   for(let b=0;b+1<a.compassos;b++)if(a.acordes[b+1].raiz!==a.acordes[b].raiz){mud++;const r=28+((a.acordes[b+1].raiz-4)%12+12)%12;if(a.baixo.some(z=>z.b===b&&z.s>=P-2&&[-12,0,12,24].some(k=>Math.abs(z.n-r-k)<=2)))anda++;}}
+  t(est+' '+comp+' baixo junto do bumbo',cob/tot>=.95,[cob,tot]);if(est!=='metal')t(est+' '+comp+' baixo anda para o proximo acorde',anda===mud,[anda,mud]);}
+ // teclado sem acorde embolado no grave
+ let vz=0,emb=0;for(const est of B.IDS)for(const r of [0,2,4,5,7,9,11])for(const tipo of ['5','m','M']){const a=B.gerar({...bs,tom:{raiz:r,modo:'m'},acordes:[0,5,7,3,8,10].map(d=>({raiz:(r+d)%12,tipo})),estilo:est,teclado:'piano',compassos:6});
+  for(const e of a.teclas){const ns=[...e.ns].sort((p,q)=>p-q);vz++;if(ns[0]<52||ns.some((n,i)=>i&&n<60&&n-ns[i-1]<3))emb++;}}
+ t('teclado sem segunda embolada no grave',vz>500&&emb===0,[emb,vz]);}
+// niveis de cada parte e da mistura contra a guitarra, sem estourar, sem nivel continuo, grave sem embolar
+{const [an0,x0]=ANS[0],rms=a=>{let s=0,c=0;for(let i=0;i<a.length;i++){const v=a[i]*a[i];if(v>1e-8){s+=v;c++;}}return c?Math.sqrt(s/c):0;},med=a=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i];return s/a.length;};
+ const lp=(a,fc,sr)=>{const y=new Float32Array(a.length),k=1-Math.exp(-2*Math.PI*fc/sr);let s1=0,s2=0;for(let i=0;i<a.length;i++){s1+=k*(a[i]-s1);s2+=k*(s1-s2);y[i]=s2;}return y;};
+ const Q={bateria:[],baixo:[],teclado:[],mix:[],grave:[],dc:0,pk:0,nan:0,duck:[]},sr=22050;
+ for(const est of B.IDS)for(const comp of ['4/4','3/4','6/8'])for(const sem of [1,2]){const a=B.gerar({...an0,compassos:8,estilo:est,compasso:comp,semente:sem,intensidade:.6}),r=B.renderizar(a,{sr,ref:an0.rms}),mx=B.mixar(r);
+  for(const k of ['bateria','baixo','teclado'])if(r[k]){for(const c of r[k]){Q.pk=Math.max(Q.pk,pico(c));Q.dc=Math.max(Q.dc,Math.abs(med(c)));if(!finito(c))Q.nan++;}Q[k].push(rms(r[k][0])/an0.rms);}
+  for(const c of mx){Q.pk=Math.max(Q.pk,pico(c));if(!finito(c))Q.nan++;}Q.mix.push(rms(mx[0])/an0.rms);Q.grave.push(rms(lp(mx[0],100,sr))/rms(mx[0]));
+  // o baixo abre espaco logo depois de cada bumbo
+  const g=B.grade(a),bx=r.baixo[0];let dentro=0,cd=0;const marca=new Uint8Array(bx.length);for(const e of a.bateria)if(e.p==='K'){const i0=Math.round(g.t(e.b,e.s,e.dt)*sr);for(let k=0;k<Math.round(.03*sr);k++)if(i0+k>=0&&i0+k<bx.length)marca[i0+k]=1;}
+  let fo=0,cf=0;for(let i=0;i<bx.length;i++){const v=bx[i]*bx[i];if(v<1e-8)continue;if(marca[i]){dentro+=v;cd++;}else{fo+=v;cf++;}}if(cd&&cf)Q.duck.push(Math.sqrt(dentro/cd)/Math.sqrt(fo/cf));}
+ const mm=a=>[Math.min(...a),Math.max(...a)];
+ t('niveis: nada estoura nem vira NaN',Q.pk<=1&&Q.nan===0,[Q.pk,Q.nan]);t('niveis: sem nivel continuo',Q.dc<5e-4,Q.dc);
+ t('niveis: bateria abaixo da guitarra',mm(Q.bateria)[0]>.5&&mm(Q.bateria)[1]<.75,mm(Q.bateria));t('niveis: baixo abaixo da bateria',mm(Q.baixo)[0]>.4&&mm(Q.baixo)[1]<.6,mm(Q.baixo));t('niveis: teclado por tras',mm(Q.teclado)[0]>.2&&mm(Q.teclado)[1]<.32,mm(Q.teclado));
+ t('niveis: a banda toda fica abaixo da guitarra',mm(Q.mix)[0]>.55&&mm(Q.mix)[1]<1,mm(Q.mix));t('niveis: grave sem embolar',mm(Q.grave)[1]<.72,mm(Q.grave));}
+// o fim: a batida final cai no toque do acorde que fica soando, e a cauda some em 1,5 s
+{const SRf=22050,toca=(x,t,ns,a,d,tau)=>{const i0=Math.round(t*SRf),ph=ns.map(()=>rnd());for(let i=0;i<d&&i0+i<x.length;i++){let s=0;ns.forEach((m,j)=>{ph[j]+=mf(m)/SRf;ph[j]-=Math.floor(ph[j]);s+=2*ph[j]-1;});x[i0+i]+=Math.tanh(4*s/ns.length)*a*.3*Math.exp(-i/SRf/tau)*Math.min(1,i/40);}};
+ const ult=(a,th,sr)=>{for(let i=a.length-1;i>=0;i--)if(Math.abs(a[i])>th)return i/sr;return 0;};
+ for(const [bpm,soa,comp] of [[120,4,'4/4'],[96,4.5,'4/4'],[140,3,'4/4'],[100,4,'3/4'],[120,.3,'4/4']]){const rz=[4,4,7,9,0,2,4,4],M=B.COMP[comp],bt=60/bpm,bar=M.b*bt,ini=.2,x=new Float32Array(Math.round((ini+rz.length*bar+soa)*SRf));
+  rz.forEach((r,b)=>{const m0=40+((r-4)+12)%12;for(let k=0;k<2*M.b;k++)toca(x,ini+b*bar+k*bt/2,[m0,m0+7,m0+12],k===0?1:k%2===0?.75:.55,Math.round(bt/2*SRf),.35);});if(soa>1)toca(x,ini+rz.length*bar,[40,47,52],1,x.length,1.2);
+  const a=B.analisar(x,SRf,{compasso:comp}),id=bpm+' '+comp+' '+(soa>1?'soando':'seco');t('fim '+id+': compassos tocados',a.compassos===rz.length&&a.fim===(soa>1),[a.compassos,a.fim]);
+  for(const est of ['rock','balada','metal']){const z=B.gerar({...a,estilo:est,intensidade:.7,semente:2}),r=B.renderizar(z,{sr:SRf,ref:a.rms}),mx=B.mixar(r),g=B.grade(z),fimT=ini+rz.length*bar,fe=z.bateria.filter(e=>e.b===z.compassos);
+   if(soa>1){const ch=fe.find(e=>e.p==='C');t('fim '+id+' '+est+': batida final no tempo 1 depois do ultimo compasso',ch&&Math.abs(g.t(ch.b,ch.s,ch.dt)-fimT)<.03&&fe.every(e=>e.s===0)&&z.baixo.filter(e=>e.b===z.compassos).every(e=>e.len<=M.s),ch&&g.t(ch.b,ch.s,ch.dt));
+    t('fim '+id+' '+est+': cauda some em 1,5 s',ult(mx[0],1e-3,SRf)<=fimT+1.5&&ult(mx[1],1e-3,SRf)<=fimT+1.5&&r.n/SRf<=fimT+1.7,ult(mx[0],1e-3,SRf)-fimT);}
+   else t('fim '+id+' '+est+': para logo depois do ultimo compasso',!fe.length&&ult(mx[0],1e-3,SRf)<=fimT+.55&&r.n/SRf<=fimT+.7,ult(mx[0],1e-3,SRf)-fimT);}}}
 
 // ---- MIDI
 function leMidi(u){const d=Buffer.from(u),s=(o)=>d.toString('latin1',o,o+4);if(s(0)!=='MThd'||d.readUInt32BE(4)!==6)throw Error('cabecalho');const fmt=d.readUInt16BE(8),nt=d.readUInt16BE(10),ppq=d.readUInt16BE(12),tr=[];let p=14;
@@ -79,6 +144,46 @@ for(const est of B.IDS)for(const [r,mo] of [[4,'m'],[9,'m'],[7,'M'],[3,'M']])for
  t('resposta no tom',rp.notas.every(z=>sc.includes(z.n%12)));t('resposta muda alguma coisa',rp.notas.some((z,i)=>z.n!==ns[i].n));const u=rp.notas[rp.notas.length-1].n%12;t('resposta termina em casa',u===4||u===11,u);t('resposta tem tablatura',rp.tab.split('\n').length===6&&rp.pos.every(p=>p.casa<=15));
  const rr=B.renderRiff(rp,{bpm:a.bpm,inicio:a.inicio},{sr:SR,ref:.1});t('ideia de riff em som',finito(rr.riff[0])&&pico(rr.riff[0])>.02&&pico(rr.riff[0])<=1);const bar=2.4,dep=rr.riff[0].subarray(Math.round((a.inicio+3.2*bar)*SR),Math.round((a.inicio+3.9*bar)*SR));t('a resposta soa inteira, depois da frase',rr.n>=(a.inicio+4*bar)*SR&&pico(dep)>.02&&pico(rr.riff[0].subarray(0,Math.round(1.9*bar*SR)))<1e-6);
  const lg=new Float32Array(SR*(B.MAXSEG+20)).fill(0);lg.set(cliques(120,B.MAXSEG+20,0));const al=B.analisar(lg,SR);t('gravacao longa: so os primeiros minutos',al.cortou&&al.duracao===B.MAXSEG&&Math.abs(al.bpm-120)<=1);}
+
+// ---- riffs medidos (ninguem ouve: conta, escala, mao, fim, semente)
+{const raizG=r=>40+((r-4)%12+12)%12,vao=f=>{let m=0;for(let b=0;b<f.compassos;b++){const c=f.pos.filter((p,i)=>p.casa>0&&Math.floor(f.notas[i].s/f.passos)===b).map(p=>p.casa);if(c.length)m=Math.max(m,Math.max(...c)-Math.min(...c));}return m;};
+ const fimEm=(f,r)=>{const u=f.notas.reduce((a,z)=>z.s>a.s?z:a,f.notas[0]),pc=((u.n-r)%12+12)%12;return pc===0||pc===7;};let ruins=[];
+ for(const est of B.IDS)for(const [r,mo] of [[4,'m'],[9,'m'],[7,'M'],[0,'M'],[2,'m'],[11,'m']])for(const comp of ['4/4','3/4','6/8']){const tabs=new Set();for(let sem=1;sem<=10;sem++){const f=B.riff({tom:{raiz:r,modo:mo},estilo:est,compasso:comp,semente:sem}),sc=B.ESC[f.escala].map(v=>(v+r)%12),P=f.passos,S=B.COMP[comp].s,id=est+' '+r+mo+' '+comp+' '+sem;tabs.add(f.tab);
+  if(!(f.notas.length>=6&&f.notas.length<=16))ruins.push(['n',id,f.notas.length]);if(!f.notas.every(z=>sc.includes(z.n%12)&&z.n>=40&&z.n<=76))ruins.push(['tom',id]);
+  if(!f.notas.every((z,i)=>z.len>=1&&z.s+z.len<=2*P&&(i===0||f.notas[i-1].s+f.notas[i-1].len<=z.s)))ruins.push(['sobrepoe',id]);if(!fimEm(f,r))ruins.push(['fim',id]);if(vao(f)>5)ruins.push(['mao',id,vao(f),f.tab]);
+  if(!f.notas.every(z=>!z.pm||(['metal','hard','punk'].includes(est)&&z.n===raizG(r))))ruins.push(['abafa',id]);
+  const lb=P-S,on=b=>f.notas.filter(z=>z.s>=b*P&&z.s<b*P+lb).map(z=>z.s-b*P).join();if(on(0)!==on(1))ruins.push(['ritmo repete',id,on(0),on(1)]);
+  if(comp==='4/4'){const m=b=>f.notas.filter(z=>z.s>=b*P&&z.s<b*P+S).map(z=>(z.s-b*P)+':'+z.n+(z.pm?'m':'')).join();if(m(0)!==m(1))ruins.push(['motivo repete',id]);}
+  if(JSON.stringify(f)!==JSON.stringify(B.riff({tom:{raiz:r,modo:mo},estilo:est,compasso:comp,semente:sem})))ruins.push(['semente',id]);}
+  if(tabs.size<5)ruins.push(['variedade',est,r,comp,tabs.size]);}
+ t('riffs: 6 a 16 notas, no tom, mao parada, fim em casa, motivo repetido',ruins.length===0,ruins.slice(0,4));
+ for(const est of ['metal','hard','punk'])t(est+' tem abafado',[1,2,3,4,5,6].some(sem=>B.riff({tom:{raiz:4,modo:'m'},estilo:est,compasso:'4/4',semente:sem}).notas.some(z=>z.pm)));
+ const uma=B.riff({tom:{raiz:9,modo:'m'},estilo:'rock',compasso:'4/4',semente:4,compassos:1});t('riff de 1 compasso',uma.compassos===1&&uma.notas.length>=3&&uma.notas.every(z=>z.s+z.len<=16)&&fimEm(uma,9)&&uma.tab.split('\n').every(l=>l.split('|').length===3));
+ // tablatura: o caso visto (casa 12 no meio da posicao aberta) e notas que cabem na primeira posicao
+ const tb=B.tab([43,50,57,62,59,57,55,52].map((n,i)=>({s:i*2,len:2,n})),16,1);t('tab: uma posicao so',tb&&Math.max(...tb.pos.map(p=>p.casa))<=5&&tb.pos.every((p,i)=>[40,45,50,55,59,64][p.corda]+p.casa===[43,50,57,62,59,57,55,52][i]),tb&&tb.texto);
+ const al=B.tab([52,55,57,59,62,64,67,69].map((n,i)=>({s:i*2,len:2,n})),16,1),ca=al.pos.filter(p=>p.casa>0).map(p=>p.casa);t('tab: subida sem pulo de casa',Math.max(...ca)-Math.min(...ca)<=5,al.texto);
+ const pm=B.tab([{s:0,len:1,n:45,pm:true},{s:2,len:1,n:57},{s:4,len:1,n:45,pm:true}],16,1);t('tab: abafado nas cordas graves',pm.pos[0].corda<=1&&pm.pos[2].corda<=1&&/m/.test(pm.texto));
+ t('tab: nota fora do braco',B.tab([{s:0,len:1,n:30}],16,1)===null);
+ // IA com poucas notas vira riff inteiro, com as notas dela
+ let ri=[];for(let k=1;k<=5;k++)for(const est of ['metal','rock','funk','balada','reggae'])for(const comp of ['4/4','3/4','6/8'])for(const [r,mo] of [[4,'m'],[7,'M'],[1,'m']]){const P=B.COMP[comp].b*B.COMP[comp].s;sd=k*31+est.length+r;const lst=[];const usados=new Set();
+  while(lst.length<k){const s=Math.floor(rnd()*2*P);if(usados.has(s))continue;usados.add(s);lst.push({s,g:1+Math.floor(rnd()*7),o:Math.floor(rnd()*3)-1,len:1+Math.floor(rnd()*4)});}lst.sort((a,b)=>a.s-b.s);
+  const o={tom:{raiz:r,modo:mo},estilo:est,compasso:comp,semente:k},f=B.riffIA(lst,o),sc=B.escTom(o.tom),b0=raizG(r),id=k+' '+est+' '+comp+' '+r+mo,dobra=n=>{while(n<40)n+=12;while(n>76)n-=12;return n;};
+  if(f.notas.length<6||f.notas.length>16)ri.push(['n',id,f.notas.length]);if(!f.notas.every(z=>sc.includes(z.n%12)))ri.push(['tom',id]);
+  if(!lst.every(z=>f.notas.some(q=>q.s===z.s&&q.n===dobra(b0+12*z.o+B.ESC[mo==='M'?'ion':'eol'][z.g-1]))))ri.push(['notas da IA',id]);
+  if(!f.notas.every((z,i)=>z.len>=1&&z.s+z.len<=2*P&&(i===0||f.notas[i-1].s+f.notas[i-1].len<=z.s)))ri.push(['sobrepoe',id]);if(!f.tab||f.pos.length!==f.notas.length)ri.push(['tab',id]);
+  if(JSON.stringify(f)!==JSON.stringify(B.riffIA(lst,o)))ri.push(['semente',id]);}
+ t('ia: riff de 1 a 5 notas vira 6 a 16, com as notas da IA',ri.length===0,ri.slice(0,4));
+ let lix=0;for(const x of [null,undefined,'x',[],[{}],[null,5,{s:'a',g:9}],[{s:3,g:2,o:0,len:99},{s:3,g:4,o:7,len:-2}]])try{const f=B.riffIA(x,{tom:{raiz:4,modo:'m'}});if(f.notas.length>=6&&f.tab&&f.notas.every(z=>Number.isFinite(z.n)&&z.s+z.len<=32))lix++;}catch(e){}t('ia: riff com lixo nao quebra',lix===7,lix);
+ const c2=B.conferirIA({estilo:'rock',riff:[{passo:0,grau:1,oitava:0,duracao:2},{passo:6,grau:5,oitava:0,duracao:2}]},16),c1=B.conferirIA({estilo:'rock',riff:[{passo:0,grau:1,oitava:0,duracao:2}]},16);t('ia: riff curto aceito e completado',c2.riff&&c2.riff.length===2&&c1.riff===null&&B.riffIA(c2.riff,{tom:{raiz:4,modo:'m'},estilo:'rock',compasso:'4/4'}).notas.length>=6);
+ // resposta: mesmo ritmo, mesmo desenho (transposto), no tom, fim em casa
+ let rs=[];for(let sem=1;sem<=20;sem++)for(const [r,mo,est] of [[4,'m','rock'],[9,'m','metal'],[7,'M','pop'],[2,'M','blues'],[0,'m','funk']]){sd=sem*7+r;const P=16,fr=[];let n=raizG(r)+12;for(let s=0;s<2*P;s+=1+Math.floor(rnd()*3)){fr.push({s,len:1,n});n+=[-3,-2,-1,1,2,3,5][Math.floor(rnd()*7)];n=Math.max(42,Math.min(70,n));}fr.forEach((z,i)=>z.len=Math.max(1,Math.min(2,(fr[i+1]?fr[i+1].s:2*P)-z.s)));
+  const a=B.resposta(fr,{tom:{raiz:r,modo:mo},estilo:est,compasso:'4/4',semente:sem}),sc=B.ESC[a.escala].map(v=>(v+r)%12),q=a.frase,id=sem+' '+r+mo,m=Math.ceil(q.length/2),sg=x=>Math.sign(x);
+  if(!a.notas.every((z,i)=>z.s===q[i].s+2*P&&z.len===q[i].len))rs.push(['ritmo',id]);if(!a.notas.every(z=>sc.includes(z.n%12)&&z.n>=40&&z.n<=76))rs.push(['tom',id]);if(!fimEm(a,r))rs.push(['fim',id]);
+  let des=0;for(let i=1;i<m-1;i++)if(sg(a.notas[i].n-a.notas[i-1].n)!==sg(q[i].n-q[i-1].n))des++;if(des>0)rs.push(['desenho',id,des]);if(a.notas.every((z,i)=>z.n===q[i].n))rs.push(['igual',id]);if(!a.tab)rs.push(['tab',id]);}
+ t('resposta: eco do ritmo e do desenho, no tom, fim em casa',rs.length===0,rs.slice(0,4));
+ // som de cada estilo, sem NaN e sem estourar
+ for(const est of B.IDS){const f=B.riff({tom:{raiz:7,modo:'M'},estilo:est,compasso:'4/4',semente:9}),q=B.renderRiff(f,{bpm:B.ESTILOS[est].bpm,inicio:.2},{sr:22050,ref:.3,vezes:2});t(est+' riff soa limpo',finito(q.riff[0])&&finito(q.riff[1])&&pico(q.riff[0])<=1&&pico(q.riff[1])<=1&&pico(q.riff[0])>.02,pico(q.riff[0]));}
+ const qi=B.renderRiff(B.riffIA([{s:0,g:1,o:-1,len:8}],{tom:{raiz:4,modo:'m'},estilo:'metal'}),{bpm:180,inicio:0},{sr:22050,ref:.35});t('riff da IA soa limpo',finito(qi.riff[0])&&pico(qi.riff[0])<=1&&pico(qi.riff[0])>.02);}
 
 // ---- IA: so texto, conferido, e sem ela tudo funciona
 {const ctx=B.contexto({...an,estilo:'rock',intensidade:.6});t('contexto curto e sem som',ctx.length<300&&/bpm/.test(ctx)&&/E minor/.test(ctx),ctx);
@@ -114,7 +219,12 @@ async function tela(){const no=()=>{const o={value:'',textContent:'',disabled:fa
  await c('riff');t('tela: ideia de riff',F.filter(f=>f.banda==='riff').length===1&&el.querySelector('#bd-tab').textContent.split('\n').length===7);c('midi');c('wav');t('tela: salva midi e wav',sv.length===2&&sv.every(z=>z[1]>100));
  v('#bd-cp','3/4');await el.querySelector('#bd-cp').onchange();await c('cria');t('tela: 3/4',u.estado().arr.passos===12);
  global.fetch=async()=>({ok:true,status:200,json:async()=>({texto:JSON.stringify({estilo:'funk',intensidade:70,teclado:'orgao',bumbo:'',caixa:'',chimbal:'',baixo:'',viradas:4,riff:[{passo:0,grau:1,oitava:0,duracao:2},{passo:4,grau:3,oitava:0,duracao:2},{passo:8,grau:5,oitava:0,duracao:2}]})})});
- const s2=abre('https://s.test');s2.v('#bd-f',F[0].id);s2.v('#bd-desc','algo para dancar');await s2.c('cria');t('tela: IA escolhe',s2.u.estado().arr.estilo==='funk'&&s2.u.estado().arr.teclado==='orgao');await s2.c('riff');t('tela: riff da IA',s2.u.estado().rf.notas.length===3);
+ const s2=abre('https://s.test');s2.v('#bd-f',F[0].id);s2.v('#bd-desc','algo para dancar');await s2.c('cria');t('tela: IA escolhe',s2.u.estado().arr.estilo==='funk'&&s2.u.estado().arr.teclado==='orgao');await s2.c('riff');t('tela: riff da IA',(n=>n.length>=6&&n.length<=16&&[0,4,8].every(q=>n.some(z=>z.s===q)))(s2.u.estado().rf.notas));
+ global.fetch=async()=>({ok:true,status:200,json:async()=>({texto:JSON.stringify({estilo:'hard',intensidade:55,teclado:'auto',bumbo:'x...x...x...x...',caixa:'',chimbal:'x.x.x.x.x.x.x.x.',baixo:'',viradas:8,riff:[]})})});
+ const s3=abre('https://s.test');s3.v('#bd-f',F[0].id);s3.v('#bd-cp','4/4');s3.v('#bd-desc','rock pesado, bateria rapida, sem teclado');await s3.c('cria');const A3=s3.u.estado().arr,an3=s3.u.estado().an;
+ const morna=B.gerar({...A3,acordes:A3.acordes.slice(0,A3.compassos),intensidade:.55,rapido:false,padrao:s3.u.estado().sug.padrao}),hh=a=>a.bateria.filter(e=>/^[HOR]$/.test(e.p)).length/a.compassos;
+ t('tela: palavras ganham da IA morna',A3.estilo==='hard'&&A3.intensidade===.85&&A3.rapido&&A3.teclado==='off'&&+s3.v('#bd-int')===85,[A3.estilo,A3.intensidade,A3.rapido,A3.teclado]);
+ t('tela: bateria rapida sem mudar o andamento',A3.bpm===an3.bpm&&hh(A3)>=1.6*hh(morna),[A3.bpm,an3.bpm,hh(A3),hh(morna)]);await s3.c('outra');t('tela: outra versao continua rapida',s3.u.estado().arr.rapido===true);
  global.fetch=async()=>{throw Error('x');};const n1=av.length;await s2.c('cria');t('tela: sem IA usa as regras',av.length===n1+1&&s2.u.estado().arr&&s2.u.estado().sug===null);delete global.fetch;delete global.document;}
 
 function fim(){
