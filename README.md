@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | [GP-200-Windows-2.28.exe](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.28/GP-200-Windows-2.28.exe) | [GP-200-Mac-2.28.zip](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.28/GP-200-Mac-2.28.zip) |
-| **GP-200LT** | [GP-200LT-Windows-2.28.exe](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.28/GP-200LT-Windows-2.28.exe) | [GP-200LT-Mac-2.28.zip](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.28/GP-200LT-Mac-2.28.zip) |
+| **GP-200** (comum) | [GP-200-Windows-2.29.exe](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.29/GP-200-Windows-2.29.exe) | [GP-200-Mac-2.29.zip](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.29/GP-200-Mac-2.29.zip) |
+| **GP-200LT** | [GP-200LT-Windows-2.29.exe](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.29/GP-200LT-Windows-2.29.exe) | [GP-200LT-Mac-2.29.zip](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.29/GP-200LT-Mac-2.29.zip) |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -64,6 +64,9 @@ Clique no botão redondo ao lado do **?** e escolha. O programa lembra da sua es
 
 ## Firmware
 
+**Tempo global (GP-200LT, firmware 2.18):** A versão 2.18 da LT mantém o BPM do TAP ao trocar de preset com Tempo global ligado. Desligado, cada preset usa seu BPM salvo. A GP-200 comum tem firmware 2.18 distinto, sem este recurso. **Ajustes gerais → Entrada e saída.**
+
+
 | Pedaleira | Firmware |
 |---|---|
 | **GP-200LT** | O nosso, montado no seu computador a partir do **1.8.0 oficial da Valeton**. [Passo a passo](docs/INSTALAR-GP-200LT.md) |
@@ -75,7 +78,7 @@ O da **GP-200 comum** é feito em cima do [Custom 0.8.4 R1 do Goaltoday](https:/
 
 O da **GP-200LT** traz lugar para 8 efeitos próprios, até 8 cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas até você escolher a cor.
 
-**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.17** pelo botão **Firmware** do programa (2.19 ou mais novo) ou pela [página](firmware/GP200LT-firmware-completo.html): ele traz a tela para montar a cadeia A/B na própria pedaleira ([como usar](docs/INSTALAR-GP-200LT.md#cadeia-ab-na-pedaleira-217)) e corrige o travamento ao abrir a tela Footswitch. Desde a 2.13: cada chave muda só a própria cor e o afinador na chave funciona logo ao ligar, além do SnapTone bem mais leve e medidor de volume, além das 8 cenas, das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. Os CTRL 5 a 8 nas chaves vêm desde a 2.10. O som é o mesmo do 2.7. O programa novo também funciona com o da 2.11, o da 2.10, o da 2.7, o da 2.5 e o da 2.3 (este sem efeitos próprios), sem as novidades. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
+**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.18** pelo botão **Firmware** do programa (2.29 ou mais novo) ou pela [página](firmware/GP200LT-firmware-completo.html): ele traz a tela para montar a cadeia A/B na própria pedaleira ([como usar](docs/INSTALAR-GP-200LT.md#cadeia-ab-na-pedaleira-217)) e corrige o travamento ao abrir a tela Footswitch. Desde a 2.13: cada chave muda só a própria cor e o afinador na chave funciona logo ao ligar, além do SnapTone bem mais leve e medidor de volume, além das 8 cenas, das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. Os CTRL 5 a 8 nas chaves vêm desde a 2.10. O som é o mesmo do 2.7. O programa novo também funciona com o da 2.11, o da 2.10, o da 2.7, o da 2.5 e o da 2.3 (este sem efeitos próprios), sem as novidades. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
 
 **Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.18** pelo botão **Firmware** do programa (2.20 ou mais novo): com efeitos demais, a pedaleira pausa os mais pesados em vez de travar, e o programa mostra a carga real. Só foi testada em emulador ([como voltar para a 2.13](docs/INSTALAR-GP-200.md#voltar-para-a-213)). Desde a 2.13: aceita pedais no formato `.vfx`, além do SnapTone bem mais leve e medidor de volume, além das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. O som é o mesmo do 2.8. O programa novo também funciona com o da 2.11, o da 2.8 e o da 2.4.
 
@@ -286,8 +289,8 @@ Se o navegador segurar o download, abra a lista de downloads e escolha **Manter*
 
 Cada versão traz no fim do post a lista **SHA-256** e o arquivo `SHA256SUMS.txt`. É uma impressão digital de cada arquivo: se bater, o arquivo é exatamente o que publicamos.
 
-- **Windows:** abra o PowerShell na pasta de downloads e digite `Get-FileHash .\GP-200LT-Windows-2.28.exe` (com o nome do seu arquivo).
-- **Mac:** abra o Terminal e digite `shasum -a 256 ~/Downloads/GP-200LT-Mac-2.28.zip`.
+- **Windows:** abra o PowerShell na pasta de downloads e digite `Get-FileHash .\GP-200LT-Windows-2.29.exe` (com o nome do seu arquivo).
+- **Mac:** abra o Terminal e digite `shasum -a 256 ~/Downloads/GP-200LT-Mac-2.29.zip`.
 
 Compare o número com o do post. Se for diferente, apague o arquivo e baixe de novo desta página.
 

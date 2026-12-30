@@ -13,7 +13,7 @@ Solo para la **GP-200LT**, en Windows o Mac. No lo uses en la GP-200 común ni e
 | Firmware oficial de Valeton para la GP-200LT, **versión 1.8.0** (solo sirve ese) | [Sitio de Valeton](https://valeton.net/firmware/) |
 | Programa de Valeton para la GP-200LT | [Sitio de Valeton](https://valeton.net/software/) |
 | `GP200LT-firmware-completo.html` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases) |
-| `GP-200LT-Windows-2.28.exe` o `GP-200LT-Mac-2.28.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases) |
+| `GP-200LT-Windows-2.29.exe` o `GP-200LT-Mac-2.29.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases) |
 
 Si el firmware oficial viene en un `.zip`, extrae el `.bin`.
 
@@ -25,9 +25,9 @@ Si el firmware oficial viene en un `.zip`, extrae el `.bin`.
 
 ## 2. Crea el firmware
 
-La versión más nueva es la **2.17**: permite armar la cadena A/B en la propia pedalera y corrige el bloqueo al abrir la pantalla **Footswitch**.
+La versión más nueva es la **2.18**: permite armar la cadena A/B en la propia pedalera y corrige el bloqueo al abrir la pantalla **Footswitch**. **Tiempo global (GP-200LT, firmware 2.18):** El firmware 2.18 de la LT mantiene el BPM del TAP al cambiar de preset con Tiempo global activado. Desactivado, cada preset usa su BPM guardado. El firmware 2.18 de la GP-200 común es distinto y no incluye esta función. **Ajustes generales → Entrada y salida.**
 
-En Estudio LT (2.19 o más nuevo): haz clic en **Firmware**, luego en **Crear el firmware 2.17**, y elige el `.bin` oficial 1.8.0. La pedalera no necesita estar conectada. El programa 2.18 o anterior todavía crea la 2.13: actualiza el programa antes.
+En Estudio LT (2.29 o más nuevo): haz clic en **Firmware**, luego en **Crear el firmware 2.18**, y elige el `.bin` oficial 1.8.0. La pedalera no necesita estar conectada. Actualiza primero el programa si tienes una versión anterior a la 2.29.
 
 O con la página:
 
@@ -35,19 +35,19 @@ O con la página:
 2. Suelta el `.bin` oficial 1.8.0 en la página.
 3. Espera el mensaje **Listo** y haz clic en **Descargar el firmware completo**.
 
-El archivo descargado se llama `INSTALAR_GP-200LT_firmware-2.17.bin`. Todo pasa en tu computadora, no se envía nada.
+El archivo descargado se llama `INSTALAR_GP-200LT_firmware-2.18.bin`. Todo pasa en tu computadora, no se envía nada.
 
 ¿Quieres tu propia imagen en la pantalla al encender? Antes de crear, haz clic en **Poner mi imagen** en la ventana **Firmware** (o en **Elegir la imagen** en la página). El archivo sale con `-mi-imagen` en el nombre.
 
 ¿Ya instalaste una versión anterior de nuestro firmware? Sigue los mismos pasos, siempre a partir del oficial, e instálalo encima.
 
-¿Ya usas el ANLX v0.4.7? Puedes usar [`GP200LT-si-ya-tienes-ANLX.html`](../firmware/GP200LT-si-ya-tienes-ANLX.html) y soltar en ella el `.bin` del ANLX (archivo c3c8b324). El resultado es el mismo.
+¿Ya usas el ANLX v0.4.7? Puedes usar [`GP200LT-si-ya-tienes-ANLX.html`](../firmware/GP200LT-si-ya-tienes-ANLX.html) y soltar en ella el `.bin` del ANLX (archivo c3c8b324). La página ANLX anterior crea la 2.17. Para la 2.18 usa la base oficial 1.8.0 y el montador completo.
 
 ## 3. Instálalo en la pedalera
 
 1. Cierra Estudio LT, si está abierto.
 2. Abre el programa de Valeton con la pedalera conectada por USB.
-3. Ve a **Firmware Update** y elige `INSTALAR_GP-200LT_firmware-2.17.bin`.
+3. Ve a **Firmware Update** y elige `INSTALAR_GP-200LT_firmware-2.18.bin`.
 4. Espera a que termine. **No apagues la pedalera ni desconectes el cable.**
 5. Cuando se reinicie, empieza con el **volumen bajo** y sin audífonos.
 
@@ -60,7 +60,7 @@ El archivo descargado se llama `INSTALAR_GP-200LT_firmware-2.17.bin`. Todo pasa 
 ## 5. Usa Estudio LT
 
 1. Cierra el programa de Valeton.
-2. **Windows:** abre `GP-200LT-Windows-2.28.exe`. Si aparece "Windows protegió su PC", haz clic en **Más información** y luego en **Ejecutar de todas formas**.
+2. **Windows:** abre `GP-200LT-Windows-2.29.exe`. Si aparece "Windows protegió su PC", haz clic en **Más información** y luego en **Ejecutar de todas formas**.
    **Mac:** instala Chrome, Edge o Brave, abre el `.zip` y arrastra el programa a Aplicaciones. Si la Mac lo bloquea, haz clic en **OK** o **Listo** (no lo muevas a la Papelera), ve a **Ajustes del Sistema > Privacidad y seguridad** y haz clic en **Abrir igualmente**. [Más detalles](../README.md#puede-contener-malware-qué-hacer).
 3. Haz clic en **Conectar** (en la Mac, permite el MIDI cuando el navegador lo pida) y haz una **Copia de seguridad**. Guarda presets y ajustes generales, no capturas, IR ni NAM.
 4. **NAM:** importa un archivo `.nam` A2 Lite (48 kHz) en uno de los 32 slots. Cada preset usa un NAM. Los seis knobs en 50 dan el sonido de la captura.
@@ -96,10 +96,10 @@ Guarda el preset como siempre para conservar la cadena.
 | La pedalera se quedó en la pantalla de actualización | Intenta instalar el `.bin` oficial. Hay reportes de fallas del actualizador en Windows 11; en ese caso ayuda usar Windows 10 o una Mac |
 | Un pedal dejó de sonar | El preset pasó del límite y la pedalera pausó ese pedal para no trabarse. Estudio LT muestra cuál. Cambia un pedal pesado por uno más liviano o vacía un bloque |
 | El sonido se corta, chasquea o se traba | Quita pedales del preset. Si sigue, vuelve al original |
-| El CTRL 5, 6, 7 u 8 no hace nada en el pulsador | La pedalera tiene el firmware 2.7 o anterior, que solo acepta los CTRL 1 a 4 en los pulsadores. Crea e instala el 2.17 |
-| El programa dice que las escenas necesitan el firmware nuevo | La pedalera tiene otro firmware. Crea e instala el de la versión 2.17 |
-| No aparece el botón **+4** en las escenas | La pedalera tiene un firmware anterior al 2.11, con solo 4 escenas. Crea e instala el 2.17 |
-| El programa dice que la pedalera no acepta efectos propios | Tiene un firmware anterior al 2.5. Crea e instala el 2.17 |
+| El CTRL 5, 6, 7 u 8 no hace nada en el pulsador | La pedalera tiene el firmware 2.7 o anterior, que solo acepta los CTRL 1 a 4 en los pulsadores. Crea e instala el 2.18 |
+| El programa dice que las escenas necesitan el firmware nuevo | La pedalera tiene otro firmware. Crea e instala el de la versión 2.18 |
+| No aparece el botón **+4** en las escenas | La pedalera tiene un firmware anterior al 2.11, con solo 4 escenas. Crea e instala el 2.18 |
+| El programa dice que la pedalera no acepta efectos propios | Tiene un firmware anterior al 2.5. Crea e instala el 2.18 |
 | Estudio LT no conecta | Cierra el programa de Valeton y haz clic en **Conectar** de nuevo |
 
 **Para volver al original:** instala el `.bin` oficial V1.8.0 de la misma forma que en el paso 3. Los NAM, la cadena A/B, las escenas, los efectos propios y los SnapTones extra dejan de funcionar.
