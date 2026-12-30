@@ -43,6 +43,7 @@ static Ajuste aj; static u8 sujo; static Led pedido[8]; static u32 resp[5];
 
 #include "cenas.h"
 #include "vfx_lt.h"
+#include "ab.h"
 
 static u32 soma(const Ajuste *a) { const u8 *p = (const u8 *)a; u32 h = 0x811C9DC5u; for (u32 i = 0; i < 12; i++) h = (h ^ p[i]) * 0x1000193u; return h; }
 /* LED 10 + n = chave n + 1: a rotina de fabrica acende o 10 + n pela funcao guardada em 2 x n, que e o toque da chave n + 1. Os 14 a 17 sao da GP-200 de 8 chaves. */

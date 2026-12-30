@@ -20,3 +20,11 @@ Resultado: SHA-256 `062e5ec7845bb462dfbeb90358fc66d842b9701e1aef6453a026567ee65a
 Mesmos dois passos, com os comandos do ToneFX VFX (`../vfx.h`). Na LT também: a luz da chave n é o LED 10 + n (antes o código juntava os LEDs de dois em dois), e as funções das chaves do modo de cenas são lidas junto com os ajustes, ao ligar (antes só depois, na tela principal, e um salvamento nesse meio tempo apagava a escolha).
 
 Resultado: SHA-256 `7b62dbf289f0f899d320aa5700ff509a145bca23cce26c5e04aa99c369a482b2`. Só testado em emulador.
+
+## 2.14: cadeia A/B pela própria pedaleira
+
+`ab.h`: em Patch Settings > FX Loop, o botão do meio da página 2 passa por Parallel, Series e A/B. Com o A/B ligado, o PARA abre uma página 3 com início, divisão e fim (os três botões) e o desenho dos blocos em A e em B. Quem aplica é a mesma mensagem `0x1003` (versão 1, comando SET) que o programa usa, então o som, a marca de preset mudado e o programa ficam iguais.
+
+O código passou do espaço livre (14241 de 14080 bytes). A montagem agora compila sem `-mlong-calls`: as chamadas internas viram `bl` curto e o linker faz a ponte longa só para o `USB0`. Resultado: 13929 bytes. `tamanho.py` mede o código antes de montar.
+
+Mesmos dois passos da 2.13. Resultado: SHA-256 `4e142a7efb5bcee40516ce55d6a76b8f5e17e6decfcccda586cd68ddfee62a98`. Só testado em emulador (provas do VFX, ligar e afinador iguais à 2.13, e 21 provas novas do A/B).

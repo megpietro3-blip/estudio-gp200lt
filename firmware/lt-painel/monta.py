@@ -10,12 +10,12 @@ def compila(usb0):
     ld = 'USB0 = 0x%X; SECTIONS { . = 0x%X; .text : { *(.text*) *(.rodata*) } .data : { *(.data*) } . = 0x%X; .bss : { *(.bss*) *(COMMON) } /DISCARD/ : { *(.ARM.*) *(.comment*) } }' % (usb0 | 1, CODE, RAM)
     with tempfile.TemporaryDirectory() as t:
         t = Path(t); (t / 'l.ld').write_text(ld)
-        subprocess.run([zig, 'clang', '-Wall', '-Werror', '-Wno-unused-command-line-argument', '-target', 'thumbv7em-none-eabi', '-mcpu=cortex-m7', '-mfloat-abi=soft', '-Os', '-ffreestanding', '-fno-builtin', '-mlong-calls', '-c', AQ / 'painel.c', '-o', t / 'p.o'], check=True)
+        subprocess.run([zig, 'clang', '-Wall', '-Werror', '-Wno-unused-command-line-argument', '-target', 'thumbv7em-none-eabi', '-mcpu=cortex-m7', '-mfloat-abi=soft', '-Os', '-ffreestanding', '-fno-builtin', '-c', AQ / 'painel.c', '-o', t / 'p.o'], check=True)
         subprocess.run([zig, 'ld.lld', '--no-undefined', '-e', 'pn_led', '-T', t / 'l.ld', t / 'p.o', '-o', t / 'p.elf'], check=True)
         with open(t / 'p.elf', 'rb') as f:
             e = ELFFile(f); x = e.get_section_by_name('.text'); b = e.get_section_by_name('.bss'); d = e.get_section_by_name('.data')
             assert x['sh_addr'] == CODE and not (d and d['sh_size']) and b['sh_addr'] >= RAM and b['sh_addr'] + b['sh_size'] <= FIM and CODE + x['sh_size'] <= RAM
-            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith(('pn_', 'cn_', 'p_', 'vx_'))}, b['sh_size']
+            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith(('pn_', 'cn_', 'p_', 'vx_', 'ab_'))}, b['sh_size']
 def mov(alvo, rd=12):      # movw/movt rd, #alvo
     r = b''
     for v, op in ((alvo & 0xFFFF, 0xF240), (alvo >> 16, 0xF2C0)): r += struct.pack('<HH', op | (v >> 11 & 1) << 10 | v >> 12, (v >> 8 & 7) << 12 | rd << 8 | v & 255)
@@ -60,7 +60,7 @@ def aplica(img):
     def troca(va, novo, velho): o = v2f(va); assert len(novo) == len(velho) and d[o:o + len(velho)] == velho, (hex(va), d[o:o + len(velho)].hex()); d[o:o + len(novo)] = novo
     usb0 = struct.unpack_from('<I', d, v2f(0x80034588))[0]; c, sy, bss = compila(usb0)
     o = v2f(CODE); d[o:o + FIM - CODE] = c + bytes(FIM - CODE - len(c))
-    troca(0x801765A4, bytes.fromhex('4ff0d50b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 213
+    troca(0x801765A4, bytes.fromhex('4ff0d60b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 214
     troca(0x110C8, mov(sy['pn_nivel'] | 1) + bytes.fromhex('6047'), bytes.fromhex('2de9f047334d8046d700')[:10])      # medidor (bx ip)
     troca(0x80034588, struct.pack('<I', sy['pn_usb'] | 1), struct.pack('<I', usb0))
     troca(0xAC78, mov(sy['pn_led'] | 1) + bytes.fromhex('6047'), bytes.fromhex('132828bf704730b40446'))        # bx ip
@@ -71,6 +71,15 @@ def aplica(img):
     for o in (0x8001EEA0, 0x8001F0F6, 0x8001F792): troca(o, bl(o, sy['pn_nome']), bl(o, 0x800275F8))
     troca(0x16118, struct.pack('<I', sy['vx_le'] | 1), struct.pack('<I', 0x161C1))                # comandos VFX: leitura do USB
     troca(0x801768E8, struct.pack('<I', sy['vx_manda'] | 1), struct.pack('<I', 0x16021))        # e a resposta do receptor de efeitos
+    # cadeia A/B pela pedaleira (ab.h): giro dos botoes, pagina 3 e o nome A/B no FX Loop
+    x = bytes.fromhex
+    troca(0x800176B6, bl(0x800176B6, sy['pn_ab_k1']), x('b5f87200')); troca(0x800179E0, bl(0x800179E0, sy['pn_ab_k2']), x('b5f87200'))
+    troca(0x80017B56, x('032803d1') + bl(0x80017B5A, sy['pn_ab_k3']) + x('00282fd082e0'), bytes(d[v2f(0x80017B56):v2f(0x80017B64)]))
+    troca(0x80017F5A, bl(0x80017F5A, sy['pn_ab_pag']) + x('0146') + NOPW * 3 + NOP, x('b4f87200002814bfa4f87250a4f8721094f87210'))
+    for o in range(0x80015000, 0x8002C000, 2):
+        if bytes(d[v2f(o):v2f(o) + 4]) == bl(o, 0x80023B7C): troca(o, bl(o, sy['pn_ab_pinta']), bl(o, 0x80023B7C)); print('pagina', hex(o))
+    troca(0x80018E70, bl(0x80018E70, sy['pn_ab_modo']), bl(0x80018E70, 0x80028DF6)); troca(0x80018E96, bl(0x80018E96, sy['pn_ab_texto']), bl(0x80018E96, 0x800150CA))
+    o = next(o for o in range(0x12700, 0x12900, 4) if struct.unpack_from('<I', d, v2f(o))[0] == 0x801D1401); troca(o, struct.pack('<I', sy['pn_ab_tela'] | 1), struct.pack('<I', 0x801D1401))
     cenas(d, troca, sy)
     d[0x0E] = sum(d[0x30:]) & 0xFF; return bytes(d), len(c), bss, sy
 if __name__ == '__main__':
