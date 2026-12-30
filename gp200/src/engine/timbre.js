@@ -46,6 +46,14 @@ const APELIDO={middle:'mid|mids|medio|medios',treble:'high|highs|agudo|agudos',b
 function valorDe(N,q){ const k=norm(q.n); if(N[k]!==undefined) return N[k]; for(const a of (APELIDO[k]||'').split('|')) if(a&&N[a]!==undefined) return N[a]; }
 /** Valor dentro do que o knob aceita, com os tetos de seguranca (retorno do delay, volume do amp). */
 function lim(b,q,v){ let mx=q.mx, mn=q.mn; if(/feedback/i.test(q.n)){ mx=Math.min(mx,70); mn=Math.max(mn,-70); } if(b.f===3&&/^(volume|master)$/i.test(q.n.trim())) mx=Math.min(mx,75); const st=q.st||1; return +Math.min(mx,Math.max(mn,Math.round(v/st)*st)).toFixed(4); }
+// O zero em Volume silencia o EQ; zero nas bandas continua sendo um ajuste normal.
+function pediuEqMudo(pedido){
+  const s=String(pedido||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const eq=/\b(?:eq|equalizador|equalizer|equaliser)\b/.source;
+  const volume=/\b(?:volume|level|nivel|output|saida)\b/.source;
+  const zero=/(?:\b0(?![\d.,]|\s*db)|\bzero\b)/.source;
+  return new RegExp(volume+'[^.;!?]{0,24}'+eq+'[^.;!?]{0,20}'+zero+'|'+eq+'[^.;!?]{0,24}'+volume+'[^.;!?]{0,20}'+zero).test(s);
+}
 const pesado=(f,m)=>(PESADO[FAM[f]]||[]).includes(m.i);
 // ordem comum dos blocos: NR, PRE, WAH, DST, AMP, CAB, EQ, MOD, DLY, RVB
 const RANK=[1,2,3,4,0,5,6,7,8,9];
@@ -70,7 +78,7 @@ function conferir(cat,o,pedido){ const av=[], B=[]; if(!o||!Array.isArray(o.bloc
   for(const x of o.blocos.slice(0,14)){ const g=achaEm(cat,tipoDe(x&&x.tipo),x&&x.modelo); if(!g){ if(x&&x.modelo) av.push('“'+limpa(x.modelo).slice(0,24)+'” não existe na pedaleira e ficou de fora.'); continue; } const [f,m]=g;
     if((f===3||f===5||f===4)&&tem(f)) continue; if(B.some(b=>b.f===f&&b.i===m.i)) continue; if(B.length>=9) break;
     if(f!==3&&pesado(f,m)&&++pes>2){ av.push(m.n+' ficou de fora para não pesar no processador.'); continue; }
-    const N=numeros(x.ajustes), b={f,i:m.i,m,fl:padrao(m)}; for(const q of m.p){ if(q.t==='Switch'&&/sync/i.test(q.n)){ b.fl[q.s]=0; continue; } if(q.t==='Switch'||q.o) continue; const v=valorDe(N,q); if(v!==undefined) b.fl[q.s]=lim(b,q,v); }
+    const N=numeros(x.ajustes), b={f,i:m.i,m,fl:padrao(m)}; for(const q of m.p){ if(q.t==='Switch'&&/sync/i.test(q.n)){ b.fl[q.s]=0; continue; } if(q.t==='Switch'||q.o) continue; const v=valorDe(N,q); if(v!==undefined){ const valor=lim(b,q,v); if(f!==6||norm(q.n)!=="volume"||valor!==0||pediuEqMudo(pedido)) b.fl[q.s]=valor; } }
     B.push(b); }
   let a=B.findIndex(b=>b.f===3); if(a<0){ if(!B.length||pedido===undefined) throw Object.assign(Error('a IA esqueceu o amplificador'),{en:'the AMP block was missing'}); const m=ampPara(cat,pedido); a=insere(B,{f:3,i:m.i,m,fl:padrao(m)}); av.push('A IA esqueceu o amplificador. Pus um que combina com o seu pedido.'); }
   if(!tem(5)){ const c=caixa(cat,B[a].m); B.splice(a+1,0,{f:5,i:c.i,m:c,fl:padrao(c)}); av.push('Pus a caixa que combina com o amplificador.'); }
