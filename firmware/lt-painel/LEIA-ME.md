@@ -63,4 +63,6 @@ Mesmos dois passos. Resultado: SHA-256 `2ef279720bd020eebe73c6c3a7a3d78ff9b30e13
 - Para caber: os comandos de efeito proprio pelo USB (`vfx_lt.h`) passam a ser compilados para ocupar menos (`minsize`). Eles nao rodam junto com o som; sobraram 544 bytes. Nada do audio mudou.
 - A versao que o programa le passa a 218.
 
-Mesmos dois passos. Resultado: SHA-256 `8b855393d0ec5681fa5ebfc0848ffce50eb98cd0a57692db9c9fe7428694f715`. So testado em emulador: tempo global 13 de 13 (`t_tempo.js`), provas do VFX iguais a 2.17 (25, 28, 16, 16, 15), A/B 25 de 25, afinador ao ligar 9 de 9.
+Mesmos dois passos. Resultado: SHA-256 `de516dd674356eedce3be0de8e632d85316d2f61cbe4ef39a76915cf85302643`. So testado em emulador: tempo global 13 de 13 (`t_tempo.js`), provas do VFX iguais a 2.17 (25, 28, 16, 16, 15), A/B 25 de 25, afinador ao ligar 9 de 9.
+
+O painel inteiro passou a ser compilado com `-Oz` (menor tamanho): sobra 1,2 KB a mais de codigo. Tudo nele e tela, USB e cenas; a parte de audio da imagem fica igual byte a byte (so mudam o nosso codigo e os pontos que chamam ele). Provas no simulador: tempo global 13/13, efeitos proprios 25/28/16/16/15, A/B 25/25, afinador ao ligar 9/9, telas de cenas 40/40 e cores 120/120.

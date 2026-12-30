@@ -14,7 +14,7 @@ def compila(usb0):
     cc = [zig, 'clang', '-Wall', '-Werror', '-Wno-unused-command-line-argument', '-target', 'thumbv7em-none-eabi', '-mcpu=cortex-m7', '-mfloat-abi=soft', '-ffreestanding', '-fno-builtin', '-c']
     with tempfile.TemporaryDirectory() as t:
         t = Path(t); (t / 'l.ld').write_text(ld)
-        subprocess.run(cc + ['-Os', '-mlong-calls', AQ / 'painel.c', '-o', t / 'p.o'], check=True)
+        subprocess.run(cc + ['-Oz', '-mlong-calls', AQ / 'painel.c', '-o', t / 'p.o'], check=True)      # 2.18: -Oz em vez de -Os libera ~1,2 KB. So tela, USB e cenas: nada aqui mexe no som
         subprocess.run(cc + ['-Oz', AQ / 'ab.c', '-o', t / 'a.o'], check=True)
         subprocess.run([zig, 'ld.lld', '--no-undefined', '-e', 'pn_led', '-T', t / 'l.ld', t / 'p.o', t / 'a.o', '-o', t / 'p.elf'], check=True)
         with open(t / 'p.elf', 'rb') as f:
