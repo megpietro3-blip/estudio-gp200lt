@@ -27,13 +27,13 @@ Se o firmware oficial vier num `.zip`, extraia o `.bin`.
 
 Pelo Estúdio LT: clique em **Firmware**, depois em **Montar o firmware 2.13** e escolha o `.bin` oficial 1.8.0. Não precisa da pedaleira ligada.
 
-Pela página, dá o mesmo arquivo:
+A versão mais nova é a **2.15**, que corrige o travamento ao abrir a tela **Footswitch**. Por enquanto ela sai só pela página (o programa ainda monta a 2.13):
 
 1. Abra `GP200LT-firmware-completo.html` no Chrome, no Edge ou no Brave.
 2. Solte o `.bin` oficial 1.8.0 na página.
 3. Espere a mensagem **Pronto** e clique em **Baixar o firmware completo**.
 
-O arquivo baixado se chama `INSTALAR_GP-200LT_firmware-2.13.bin`. Tudo acontece no seu computador, sem enviar nada.
+O arquivo baixado se chama `INSTALAR_GP-200LT_firmware-2.15.bin`. Tudo acontece no seu computador, sem enviar nada.
 
 Quer a sua imagem na tela quando a pedaleira liga? Antes de montar, clique em **Pôr a minha imagem** na janela **Firmware** (ou em **Escolher a imagem** na página). O arquivo sai com `-minha-imagem` no nome.
 
@@ -45,7 +45,7 @@ Já usa o ANLX v0.4.7? Pode usar [`GP200LT-para-quem-ja-tem-ANLX.html`](../firmw
 
 1. Feche o Estúdio LT, se estiver aberto.
 2. Abra o programa da Valeton com a pedaleira no USB.
-3. Vá em **Firmware Update** e escolha o `INSTALAR_GP-200LT_firmware-2.13.bin`.
+3. Vá em **Firmware Update** e escolha o `INSTALAR_GP-200LT_firmware-2.15.bin` (ou o 2.13, se montou pelo programa).
 4. Espere terminar. **Não desligue a pedaleira nem tire o cabo.**
 5. Quando ela reiniciar, comece com o **volume baixo** e sem fone.
 
@@ -80,10 +80,10 @@ A cadeia A/B não aparece na tela da pedaleira. Ela é controlada pelo Estúdio 
 | A pedaleira parou na tela de atualização | Tente instalar o `.bin` oficial. Há relatos de falha do atualizador no Windows 11, e nesse caso ajuda usar um Windows 10 ou um Mac. |
 | Um pedal parou de soar | O preset passou do limite e a pedaleira pausou esse pedal para não travar. O Estúdio LT mostra qual. Troque um pedal pesado por um mais leve ou esvazie um bloco. |
 | O som falha, estala ou trava | Tire pedais do preset. Se continuar, volte ao original. |
-| O CTRL 5, 6, 7 ou 8 não faz nada na chave | A pedaleira está com o firmware 2.7 ou anterior, que só aceita os CTRL 1 a 4 nas chaves. Monte e instale o 2.13. |
-| O programa diz que as cenas precisam do firmware novo | A pedaleira está com outro firmware. Monte e instale o da versão 2.13. |
-| Não aparece o botão **+4** nas cenas | A pedaleira está com um firmware anterior ao 2.11, que só tem 4 cenas. Monte e instale o 2.13. |
-| O programa diz que a pedaleira não aceita efeitos próprios | Ela está com um firmware anterior ao 2.5. Monte e instale o 2.13. |
+| O CTRL 5, 6, 7 ou 8 não faz nada na chave | A pedaleira está com o firmware 2.7 ou anterior, que só aceita os CTRL 1 a 4 nas chaves. Monte e instale o 2.15. |
+| O programa diz que as cenas precisam do firmware novo | A pedaleira está com outro firmware. Monte e instale o da versão 2.15. |
+| Não aparece o botão **+4** nas cenas | A pedaleira está com um firmware anterior ao 2.11, que só tem 4 cenas. Monte e instale o 2.15. |
+| O programa diz que a pedaleira não aceita efeitos próprios | Ela está com um firmware anterior ao 2.5. Monte e instale o 2.15. |
 | O Estúdio LT não conecta | Feche o programa da Valeton e clique em **Conectar** de novo. |
 
 **Para voltar ao original:** instale o `.bin` oficial V1.8.0 pelo mesmo caminho do passo 3. Os NAMs, a cadeia A/B, as cenas, os efeitos próprios e os SnapTones extras deixam de funcionar.

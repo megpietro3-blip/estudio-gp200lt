@@ -71,7 +71,7 @@ The **regular GP-200** firmware is built on [Goaltoday's Custom 0.8.4 R1](https:
 
 The **GP-200LT** firmware has room for 8 custom effects, up to 8 scenes, the A/B chain, 32 NAM slots with six knobs calibrated from the capture, 12 AMP SnapTones and 5 DST ones, any effect in any block, preset change by footswitch, and footswitch lights off until you choose a color.
 
-**Already have our firmware?** The current one is **2.13**. If yours is older, build and install 2.13. On the GP-200LT it fixes the color of each footswitch and the footswitch tuner right after power-on, and both pedals accept `.vfx` effects. You also get a much lighter SnapTone and the level meter, plus up to 8 scenes, the footswitch lights, the new tuner and the stage screen, which came with 2.11.
+**Already have our firmware?** The current one is **2.13**, and **2.15** on the GP-200LT (built by the firmware page), which fixes a freeze when opening the Footswitch screen. If yours is older, build and install 2.13. On the GP-200LT it fixes the color of each footswitch and the footswitch tuner right after power-on, and both pedals accept `.vfx` effects. You also get a much lighter SnapTone and the level meter, plus up to 8 scenes, the footswitch lights, the new tuner and the stage screen, which came with 2.11.
 
 ### Footswitch lights, tuner and stage screen
 
