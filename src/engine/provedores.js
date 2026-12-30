@@ -11,8 +11,8 @@ const LISTA=[
   {id:'local',nome:'IA no meu computador (Ollama, LM Studio)',modelo:'',criar:'',local:true,foto:true,pdf:false}];
 const POR=Object.fromEntries(LISTA.map(p=>[p.id,p]));
 const erro=(code,m,x)=>Object.assign(new Error(m),{code},x||{});
-/** Endereco da IA local: so http(s) neste computador (localhost, 127.0.0.1, [::1]). Devolve a base sem barra no fim, ou null. */
-function local(u){ const m=/^(https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?)(\/[\w./-]*)?$/i.exec(String(u||'').trim()); if(!m) return null; let b=(m[1]+(m[2]||'')).replace(/\/+$/,''); if(!/\/v1$/.test(b)) b+='/v1'; return b; }
+/** Endereco da IA local: so http(s) neste computador (localhost ou 127.0.0.1). Devolve a base sem barra no fim, ou null. */
+function local(u){ const m=/^(https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?)(\/[\w./-]*)?$/i.exec(String(u||'').trim()); if(!m) return null; let b=(m[1]+(m[2]||'')).replace(/\/+$/,''); if(!/\/v1$/.test(b)) b+='/v1'; return b; }
 /** Esquema no formato do Google (OBJECT, STRING...) -> JSON Schema comum (object, string...). */
 function comum(e){ if(Array.isArray(e)) return e.map(comum); if(!e||typeof e!=='object') return e; const o={}; for(const [k,v] of Object.entries(e)) o[k]=k==='type'&&typeof v==='string'?v.toLowerCase():comum(v); return o; }
 const textoSistema=(o)=>o.sistema+(o.esquema?'\n\nAnswer with one JSON object only, no other text, following this JSON Schema:\n'+JSON.stringify(comum(o.esquema)):'');

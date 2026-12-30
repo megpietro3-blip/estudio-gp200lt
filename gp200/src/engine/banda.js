@@ -468,7 +468,7 @@ const TIM=()=>typeof TIMBRE!=='undefined'?TIMBRE:(typeof require==='function'?re
 /** o: {ctx (texto de contexto(), ou o objeto que vai para contexto()), desejo, passos, chave, servidor, buscar, sinal}. Mesmo caminho da IA de timbres.
     Com o objeto, o resumo encolhe para o pedido da pessoa caber inteiro. A banda tem plano B (as regras), entao espera menos pela IA. */
 function pedirIA(o){ const T=TIM(); if(!T) return Promise.reject(erro('semia','sem IA')); const lim=T.MAXP||400, d=String(o.desejo||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim(), ctx=typeof o.ctx==='string'?o.ctx:contexto(o.ctx,lim-Math.min(d.length,200)), dd=d.slice(0,Math.max(60,lim-ctx.length));
-  return T.conversar({base:base(),pedido:ctx+(dd||'follow the take'),antes:null,chave:o.chave,servidor:o.servidor,buscar:o.buscar,sinal:o.sinal,ms:o.ms||25000,pausa:o.pausa===undefined?800:o.pausa,conferir:r=>conferirIA(r,o.passos)}); }
+  return T.conversar({base:base(),pedido:ctx+(dd||'follow the take'),antes:null,chave:o.chave,ia:o.ia,servidor:o.servidor,buscar:o.buscar,sinal:o.sinal,ms:o.ms||25000,pausa:o.pausa===undefined?800:o.pausa,conferir:r=>conferirIA(r,o.passos)}); }
 /** Sem internet: o pedido escrito vira estilo, forca e teclado por palavras (portugues, ingles e espanhol). */
 function palavras(s){ const t=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(), o={}; const tem=re=>re.test(t);
   const E=[[/metal|thrash|djent|death|heavy/,'metal'],[/hard ?rock|classic rock|anos 70|anos 80/,'hard'],[/punk|hardcore/,'punk'],[/blues|shuffle/,'blues'],[/funk|groove|black music/,'funk'],[/reggae|ska/,'reggae'],[/bossa|mpb|jazz|samba/,'bossa'],[/balad|ballad|romant|lent[oa]|slow/,'balada'],[/\bpop\b/,'pop'],[/rock/,'rock']];
@@ -532,7 +532,7 @@ function ui(x){ const {esc,toast,ls}=x, cfg=Object.assign({estilo:'rock',int:55,
   async function cria(nova){ if(ocup) return; ocup=true; trava(true); try{ if(!await pronto()) return; const f=take(), c=campos(), d=E('#bd-desc').value.trim(); if(nova&&!arr) nova=false;
       let pl={estilo:E('#bd-est').value,intensidade:+E('#bd-int').value/100,teclado:E('#bd-tec').value};
       if(nova) sem++; else{ sug=null; const w=d?palavras(d):{}; if(d){ Object.assign(pl,w); const q=x.ia?x.ia():null; if(q&&(q.chave||q.servidor)&&!(typeof navigator!=='undefined'&&navigator.onLine===false)){ status('A IA está pensando na base…');
-          try{ sug=await pedirIA({ctx:{...c,...pl,fixo:w},desejo:d,passos:COMP[c.compasso].b*COMP[c.compasso].s,chave:q.chave,servidor:q.servidor}); sug.P=COMP[c.compasso].b*COMP[c.compasso].s; }catch(e){ sug=null; toast(e.code==='cota'?'A IA está sem cota agora. Montei a base com as regras do programa.':'A IA não respondeu agora. Montei a base com as regras do programa.'); } } }
+          try{ sug=await pedirIA({ctx:{...c,...pl,fixo:w},desejo:d,passos:COMP[c.compasso].b*COMP[c.compasso].s,chave:q.chave,ia:q.ia,servidor:q.servidor}); sug.P=COMP[c.compasso].b*COMP[c.compasso].s; }catch(e){ sug=null; toast(e.code==='cota'?'A IA está sem cota agora. Montei a base com as regras do programa.':'A IA não respondeu agora. Montei a base com as regras do programa.'); } } }
         pl=decide(pl,w,sug); rap=pl.rapido; }
       E('#bd-est').value=pl.estilo; E('#bd-int').value=Math.round(pl.intensidade*100); E('#bd-tec').value=pl.teclado; Object.assign(cfg,{estilo:pl.estilo,int:+E('#bd-int').value,tec:pl.teclado}); guarda();
       status('Montando a banda…'); await pausa();

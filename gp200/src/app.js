@@ -349,7 +349,7 @@ on('h-des','click',()=>volta(HIST.desfaz)); on('h-ref','click',()=>volta(HIST.re
 on('h-gra','click',async()=>{ if(!ped.p) return; if(ped.isLive&&ped.scn&&ped.scn.have&&!await ask('Como estava','<p>O preset volta ao que está gravado na pedaleira, com as cenas dele. Aqui não dá para desfazer depois.</p>','Voltar')) return; const r=await volta(HIST.gravado); if(r&&r.ok) toast('O preset voltou ao que estava gravado.'+(HIST.pode?' Ctrl+Z traz as mudanças de volta.':'')); });
 document.addEventListener('keydown',e=>{ if(!(e.ctrlKey||e.metaKey)||e.altKey||!$('ov').classList.contains('hidden')) return; const a=document.activeElement; if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='range'))) return; const t=e.key.toLowerCase(), r=t==='y'||(t==='z'&&e.shiftKey); if(r?HIST.podeRefazer||vN:t==='z'&&(HIST.pode||vN)){ e.preventDefault(); volta(r?HIST.refaz:HIST.desfaz); } });
 const LOOP=LOOPER.ui({ped,$,ask,toast,ls});
-const BAND=BANDA.ui({esc,toast,ls,save:saveFile,wav:ESTUDIO.wav,est:()=>EST,ia:()=>({chave:IA.chave(),servidor:IA.sv()})});
+const BAND=BANDA.ui({esc,toast,ls,save:saveFile,wav:ESTUDIO.wav,est:()=>EST,ia:()=>({chave:IA.chave(),ia:IA.ia?IA.ia():null,servidor:IA.sv()})});
 const EST=ESTUDIO.ui({ped,$,esc,ask,toast,ls,save:saveFile,som:!!ST.som,token:()=>ST.token||'',extra:BAND});
 if(ST.som) $('b-est').hidden=false;
 /** Poe o bloco j logo depois do k, no mesmo trecho da A/B e do mesmo lado do FX loop. */

@@ -36,7 +36,7 @@ function passoFoto(){ const ft=M.foto;
 function passoIlegivel(){ const L=M.leitura; return '<h3>Não deu para ler direito</h3><p>'+esc(fmt('A leitura ficou com {p}% de legibilidade.',{p:Math.round(100*(L?L.legibilidade:0))}))+(L&&L.observacoes?' '+esc(fmt('A IA disse: “{t}”',{t:L.observacoes})):'')+'</p><ul>'+S.DICAS.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>'
    +'<div class="row"><button id="esv" class="pri">Ajustar a foto e tentar de novo</button><button id="esc0">Conferir assim mesmo</button><button id="esm">Digitar a lista de peças</button></div>'; }
 const cel=(c,k,v,o)=>'<input data-c="'+c+'" data-k="'+k+'" value="'+esc(v==null?'':v)+'"'+(o||'')+'>';
-function passoConferir(){ const net=M.net, cf=S.confere(net), N=cf.N, ruim=new Set([...cf.erros,...cf.duvidas].map(e=>e.ref).filter(Boolean)), Lg=M.leitura;
+function passoConferir(){ const net=M.net, cf=S.confere(net,{todos:!!(M.leitura&&M.leitura.legibilidade<.6)}), N=cf.N, ruim=new Set([...cf.erros,...cf.duvidas].map(e=>e.ref).filter(Boolean)), Lg=M.leitura;
   let h='<div class="row"><button id="esv">← Foto</button></div><h3>Conferir a leitura</h3><p>Confira cada peça com o esquema. As linhas marcadas estão duvidosas ou com erro: corrija e marque “Conferido”. Nada vira pedal sem esta conferência.</p>';
   if(Lg) h+='<p class="mut">'+esc(fmt('Legibilidade da foto: {p}%.',{p:Math.round(100*Lg.legibilidade)}))+(Lg.observacoes?' '+esc(fmt('A IA disse: “{t}”',{t:Lg.observacoes})):'')+'</p>';
   if(cf.erros.length) h+='<div class="err"><b>Precisa corrigir antes de gerar</b><ul>'+cf.erros.map(e=>'<li>'+esc(e.m)+'<br><small>'+esc(e.c)+'</small></li>').join('')+'</ul></div>';
@@ -116,7 +116,7 @@ function liga(){ const on=(s,f)=>{ const e=q(s); if(e) e.onclick=()=>vai(f); };
   el.querySelectorAll('[data-c]').forEach(e=>{ e.onchange=()=>{ muda(+e.dataset.c,e.dataset.k,e.type==='checkbox'?e.checked:e.value); tela(); }; });
   el.querySelectorAll('[data-tira]').forEach(e=>e.onclick=()=>{ M.net.componentes.splice(+e.dataset.tira,1); tela(); });
   on('#esadd',()=>{ M.net.componentes.push({ref:'',tipo:'R',valor:'',nos:[]}); tela(); }); const vc=q('#esvcc'); if(vc) vc.onchange=()=>{ M.net.alimentacao=+vc.value; tela(); };
-  on('#esj',()=>{ M.json=!M.json; tela(); }); on('#estxa',()=>{ let j; try{ j=JSON.parse(q('#estx').value); }catch(e){ throw Error('o texto não é um JSON válido'); } M.net={nome:M.net.nome,alimentacao:j.alimentacao,componentes:Array.isArray(j)?j:j.componentes||[]}; M.json=false; tela(); });
+  on('#esj',()=>{ M.json=!M.json; tela(); }); on('#estxa',()=>{ let j; try{ j=JSON.parse(q('#estx').value); }catch(e){ throw Error('o texto não é um JSON válido'); } M.net={nome:M.net.nome,alimentacao:(j&&j.alimentacao)??M.net.alimentacao,componentes:Array.isArray(j)?j:j.componentes||[]}; M.json=false; tela(); });
   on('#esg',async()=>{ try{ await gera(false); }catch(e){ if(e.code==='naoComprovado'){ M.nc=e.familia; M.passo='naocomp'; return tela(); } throw e; } });
   on('#esap',()=>gera(true)); on('#esvc',()=>{ para(); M.passo='conferir'; tela(); }); on('#esvc2',()=>{ M.passo='conferir'; tela(); });
   const nm=q('#esn'); if(nm) nm.onchange=()=>{ M.nome=E.ascii(nm.value,16); M.g.receita.nome=M.nome||M.g.receita.nome; };
