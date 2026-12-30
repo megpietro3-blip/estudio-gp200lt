@@ -122,13 +122,14 @@ function confere(net,o){ o=o||{}; const N=K.normaliza(net), M=K.nos(N), E=[], Dv
     if(c.tipo==='P'){ const q=K.pote(c.valor); if(!q.v) E.push(msg('valor',fmt('Falta o valor de {r} ({t}).',{r,t:nm}),fmt('Digite o valor (ex.: {x}).',{x:EX.P}),r));
       if(!c.curva&&!q.curva&&!c.conferido) Dv.push(msg('curva',fmt('A curva de {r} não foi lida (A, B ou C).',{r}),'Confira no esquema e escolha a curva.',r)); if(!funcaoDe(c)&&!c.conferido) Dv.push(msg('funcao',fmt('Não sei o que {r} controla.',{r}),'Escolha: Drive, Tom, Volume ou outro.',r)); }
     if(!c.conferido){ const L=c.tipo==='D'?K.diodo(c.modelo||c.valor):c.tipo==='Q'?K.transistor(c.modelo||c.valor):c.tipo==='U'?K.opamp(c.modelo||c.valor):c.tipo==='J'?K.jfet(c.modelo||c.valor):null;
-      if(L&&!L.conhecido) Dv.push(msg('modelo',fmt('{t} {r} sem modelo conhecido ({m}): uso {p}.',{t:nm,r,m:c.modelo||'?',p:L.nome}),'Confira o modelo no esquema.',r)); }
+      if(L&&!L.conhecido&&!CHIP.test(c.modelo||'')) Dv.push(msg('modelo',fmt('{t} {r} sem modelo conhecido ({m}): uso {p}.',{t:nm,r,m:c.modelo||'?',p:L.nome}),'Confira o modelo no esquema.',r)); }
     if(c.conf!==undefined&&c.conf<lim&&!c.conferido) Dv.push(msg('conf',fmt('A leitura de {r} está duvidosa ({p}% de certeza).',{r,p:Math.round(c.conf*100)}),fmt('Confira valor e ligações de {r} na foto e marque como conferido.',{r}),r)); }
   for(const [x,L] of M){ if(K.ESPECIAIS.includes(x)) continue; if(L.length<2){ const p=L[0]; E.push(msg('solto',fmt('A ligação “{x}” sai de {r} (pino {p}) e não chega em nenhuma outra peça.',{x,r:p.ref,p:p.i+1}),fmt('Diga onde esse pino de {r} está ligado, ou ligue “{x}” ao terra (GND) se for o caso.',{r:p.ref,x}),p.ref)); } }
   if(!M.has('IN')) E.push(msg('entrada','O esquema não tem a entrada (IN).','Marque em qual ligação entra a guitarra (IN).')); if(!M.has('OUT')) E.push(msg('saida','O esquema não tem a saída (OUT).','Marque em qual ligação sai o som (OUT).'));
   if(!M.has('GND')) E.push(msg('terra','O esquema não tem terra (GND).','Marque as ligações que vão ao terra.'));
   if(M.has('IN')&&M.has('OUT')){ const vis=new Set(['IN']), f=['IN']; while(f.length){ const x=f.pop(); for(const p of M.get(x)||[]){ const c=N.componentes.find(z=>z.ref===p.ref); for(const y of c.nos) if(!vis.has(y)&&!TERRA(y)){ vis.add(y); f.push(y); } } }
-    if(!vis.has('OUT')) E.push(msg('caminho','Não há caminho de peças da entrada (IN) até a saída (OUT).','Confira as ligações: alguma parte do circuito ficou desligada.')); }
+    if(!vis.has('OUT')){ const anda=a=>{ const v=[a], f=[a], ja=new Set([a]); while(f.length){ const x=f.shift(); for(const p of M.get(x)||[]){ const c=N.componentes.find(z=>z.ref===p.ref); for(const y of c.nos) if(!ja.has(y)&&!TERRA(y)){ ja.add(y); v.push(y); f.push(y); } } } return v; }, a=anda('IN').slice(-3), b=anda('OUT').slice(-3);
+      E.push(msg('caminho',fmt('A entrada (IN) chega até {a}, e a saída (OUT) volta até {b}, mas as duas partes não se encontram.',{a:a.join(', '),b:b.join(', ')}),'Falta uma peça ou uma ligação entre essas duas partes: confira essa região na foto.')); } }
   if(!N.componentes.some(c=>c.tipo==='P')) Dv.push(msg('knobs','Nenhum potenciômetro: o pedal fica sem knobs.','Se o pedal tem knobs, inclua os potenciômetros.'));
   return {erros:E,duvidas:Dv,ok:!E.length&&!Dv.length,N}; }
 
@@ -233,7 +234,7 @@ async function gera(net,o){ o=o||{}; const cf=confere(net), N=cf.N;
       fmt('Corte assimétrico no nó {x}: {u} para um lado e {d} para o outro (transistor cortado e saturado); daí a distorção par.',{x,u:fV(up),d:fV(dn)}),'O ganho e os graves que mudam com o Drive vêm dos transistores no ponto de repouso.');
     Rel.aproximado.push('Saturação e corte dos transistores copiados pela curva de joelho curto do motor, deslocada para ficar assimétrica.');
     Rel.simplificado.push(fmt('Só o segundo transistor ({q}) corta; o primeiro fica sempre linear.',{q:qb.ref}),'Capacidades internas dos transistores não entram; o capacitor entre base e coletor do esquema entra.','A realimentação entre os dois transistores é calculada com sinal pequeno; no corte ela é aproximada.');
-    Md.corte={curva:2,nivelV:uu,sobeV:up,desceV:dn,vies:vi}; }
+    Md.corte={curva:2,nivelV:Math.round(uu*1000)/1000,sobeV:Math.round(up*1000)/1000,desceV:Math.round(dn*1000)/1000,vies:vi}; }
   else { A={Vc:1,no:'IN',kD:-1}; aj.corte=10;
     Rel.aproximado.push('Aproximação NÃO comprovada: só a parte linear do circuito (graves, agudos e volume) foi copiada.');
     Rel.simplificado.push(fmt('Distorção, modulação, eco ou outro efeito deste circuito não foram copiados. {l}',{l:fm.naoRec.join(' ')})); }
