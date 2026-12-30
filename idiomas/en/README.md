@@ -12,8 +12,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | `GP-200-Windows-2.18.exe` | `GP-200-Mac-2.18.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.18.exe` | `GP-200LT-Mac-2.18.zip` |
+| **GP-200** (regular) | `GP-200-Windows-2.19.exe` | `GP-200-Mac-2.19.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.19.exe` | `GP-200LT-Mac-2.19.zip` |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -40,7 +40,7 @@ Each app works only with its own pedal and refuses the other one. None of them w
 - **Scenes**: several sounds in the same preset. You choose which pedals turn on, which knobs change and which footswitch calls each scene. [How to use](#scenes).
 - **Light for each footswitch, larger tuner and stage screen** with the preset name in large letters. [How to use](#footswitch-lights-tuner-and-stage-screen).
 - **Startup image**: put your photo, a drawing or your band's name on the screen that appears when the pedal turns on. [How to use](#startup-image).
-- **A/B chain**: two parallel paths with mix, pan, polarity and delay.
+- **A/B chain**: two parallel paths with mix, pan, polarity and delay. On the GP-200LT with firmware 2.17, you can also build the chain on the pedal itself, without the computer. [How to use it](docs/INSTALL-GP-200LT.md#ab-chain-on-the-pedal-217).
 - **NAM**: imports A2 Lite `.nam` files (48 kHz, 1,871 weights) into 32 slots.
 - Imports `.wav` IRs and SnapTone captures.
 - **Updates from inside the app**: when a new version comes out, it tells you and you click Update. [How it works](#updating).
@@ -71,7 +71,7 @@ The **regular GP-200** firmware is built on [Goaltoday's Custom 0.8.4 R1](https:
 
 The **GP-200LT** firmware has room for 8 custom effects, up to 8 scenes, the A/B chain, 32 NAM slots with six knobs calibrated from the capture, 12 AMP SnapTones and 5 DST ones, any effect in any block, preset change by footswitch, and footswitch lights off until you choose a color.
 
-**Already have our firmware?** The current one is **2.13**, and **2.17** on the GP-200LT (built by the firmware page), which lets you build the A/B chain on the pedal itself and fixes a freeze when opening the Footswitch screen. If yours is older, build and install 2.13. On the GP-200LT it fixes the color of each footswitch and the footswitch tuner right after power-on, and both pedals accept `.vfx` effects. You also get a much lighter SnapTone and the level meter, plus up to 8 scenes, the footswitch lights, the new tuner and the stage screen, which came with 2.11.
+**Already have our firmware?** The current one is **2.13**, and **2.17** on the GP-200LT (built by the **Firmware** button in app 2.19 or newer, or by the firmware page), which lets you build the A/B chain on the pedal itself and fixes a freeze when opening the Footswitch screen. If yours is older, build and install 2.13. On the GP-200LT it fixes the color of each footswitch and the footswitch tuner right after power-on, and both pedals accept `.vfx` effects. You also get a much lighter SnapTone and the level meter, plus up to 8 scenes, the footswitch lights, the new tuner and the stage screen, which came with 2.11.
 
 ### Footswitch lights, tuner and stage screen
 
@@ -223,12 +223,26 @@ If the app does not open, open the file `If the app does not open - ….html`, w
 
 ### Updating
 
-The app looks for a new version here on GitHub when it opens. If there is one, **Update to…** appears (on the Mac, a window asks). You decide, and nothing is installed without your yes.
+There are two separate things: the **app**, on your computer, and the **firmware**, inside the pedal.
+
+**App.** When it opens, it looks for a new version here on GitHub. If there is one, **Update to…** appears (on the Mac, a window asks). You decide, and nothing is installed without your yes.
+
+- **Windows, from 2.18 on:** the button downloads the whole app, checks it and reopens by itself. If you are on 2.17 or older, download the new `.exe` here one last time and use it instead of the old one. Your presets and settings stay.
+- **Mac, from 2.3 on:** update from inside the app.
 
 - The downloaded file is checked before it is used. On Windows, if the new version does not open properly, the app goes back to the original one.
 - Without internet, it opens normally. The check does not send anything about you or the pedal. Only the AI sends something, and only when you ask: [what it sends](#ai).
 - Sometimes a version will need the whole new app. In that case it sends you to this page.
-- The pedal's **firmware** is never changed by itself. The app builds the file, and you install it with the Valeton program.
+
+**Firmware.** It never changes by itself. Each new app already knows how to build the newest firmware, so update the app first.
+
+![Firmware window](docs/prints/firmware-montar.png)
+
+1. Click **Firmware**. With a GP-200LT connected, the window tells you which version it has and what the new one changes.
+2. Click **Build the firmware** and open the official Valeton firmware **V1.8.0**. The app builds ours on your computer and saves the `.bin` in Downloads.
+3. Make a **Backup** and install the `.bin` with the Valeton program, in **Firmware Update**.
+
+If you do not want to change, keep using the app with the firmware you already have.
 
 The English app is separate from the Portuguese and Spanish ones. You can have more than one, but keep only one open and connected at a time.
 

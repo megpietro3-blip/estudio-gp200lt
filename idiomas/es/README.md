@@ -12,8 +12,8 @@ Editores no oficiales para las pedaleras GP-200 y GP-200LT, en Windows y Mac. Ed
 
 | Tu pedalera | Windows | Mac |
 |---|---|---|
-| **GP-200** (común) | `GP-200-Windows-2.18.exe` | `GP-200-Mac-2.18.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.18.exe` | `GP-200LT-Mac-2.18.zip` |
+| **GP-200** (común) | `GP-200-Windows-2.19.exe` | `GP-200-Mac-2.19.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.19.exe` | `GP-200LT-Mac-2.19.zip` |
 
 Los cuatro están en **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/latest)**.
 
@@ -40,7 +40,7 @@ Cada programa solo funciona con su propia pedalera y rechaza la otra. Ninguno si
 - **Escenas**: varios sonidos en el mismo preset. Eliges qué pedales se encienden, qué knobs cambian y qué pulsador llama a cada escena. [Cómo usarlas](#escenas).
 - **Luz de cada pulsador, afinador más grande y pantalla de escenario** con el nombre del preset en letras grandes. [Cómo usarlos](#luz-de-los-pulsadores-afinador-y-pantalla-de-escenario).
 - **Imagen al encender**: pon tu foto, un dibujo o el nombre de tu banda en la pantalla que aparece al encender la pedalera. [Cómo ponerla](#imagen-al-encender).
-- **Cadena A/B**: dos caminos paralelos con mezcla, pan, polaridad y delay.
+- **Cadena A/B**: dos caminos paralelos con mezcla, pan, polaridad y delay. En la GP-200LT con el firmware 2.17, también puedes armar la cadena en la propia pedalera, sin la computadora. [Cómo usarla](docs/INSTALAR-GP-200LT.md#cadena-ab-en-la-pedalera-217).
 - **NAM**: importa archivos `.nam` A2 Lite (48 kHz, 1.871 pesos) en 32 slots.
 - Importa IR en `.wav` y capturas SnapTone.
 - **Se actualiza desde el programa**: cuando sale una versión nueva, te avisa y haces clic en Actualizar. [Cómo funciona](#actualizar).
@@ -71,7 +71,7 @@ El de la **GP-200 común** está hecho sobre el [Custom 0.8.4 R1 de Goaltoday](h
 
 El de la **GP-200LT** tiene lugar para 8 efectos propios, hasta 8 escenas, la cadena A/B, 32 slots NAM con seis knobs calibrados con la captura, 12 SnapTones de AMP y 5 de DST, cualquier efecto en cualquier bloque, cambio de preset con el pulsador, y las luces de los pulsadores apagadas hasta que elijas un color.
 
-**¿Ya tienes nuestro firmware?** El actual es el **2.13**, y el **2.17** en la GP-200LT (lo crea la página del firmware), que permite armar la cadena A/B en la propia pedalera y corrige un bloqueo al abrir la pantalla Footswitch. Si el tuyo es anterior, crea e instala el 2.13. En la GP-200LT corrige el color de cada pulsador y el afinador del pulsador al encender, y las dos pedaleras aceptan efectos `.vfx`. También tendrás un SnapTone mucho más ligero y el medidor de volumen, además de hasta 8 escenas, la luz de los pulsadores, el afinador nuevo y la pantalla de escenario, que llegaron con el 2.11.
+**¿Ya tienes nuestro firmware?** El actual es el **2.13**, y el **2.17** en la GP-200LT (lo crea el botón **Firmware** del programa 2.19 o más nuevo, o la página del firmware), que permite armar la cadena A/B en la propia pedalera y corrige un bloqueo al abrir la pantalla Footswitch. Si el tuyo es anterior, crea e instala el 2.13. En la GP-200LT corrige el color de cada pulsador y el afinador del pulsador al encender, y las dos pedaleras aceptan efectos `.vfx`. También tendrás un SnapTone mucho más ligero y el medidor de volumen, además de hasta 8 escenas, la luz de los pulsadores, el afinador nuevo y la pantalla de escenario, que llegaron con el 2.11.
 
 ### Luz de los pulsadores, afinador y pantalla de escenario
 
@@ -223,12 +223,26 @@ Si el programa no abre, abre el archivo `Si la app no abre - ….html`, que vien
 
 ### Actualizar
 
-El programa busca una versión nueva aquí en GitHub al abrirse. Si hay una, aparece **Actualizar a la…** (en la Mac, una ventana pregunta). Tú decides, y nada se instala sin tu sí.
+Son dos cosas separadas: el **programa**, en tu computadora, y el **firmware**, dentro de la pedalera.
+
+**Programa.** Al abrirse, busca una versión nueva aquí en GitHub. Si hay una, aparece **Actualizar a la…** (en la Mac, una ventana pregunta). Tú decides, y nada se instala sin tu sí.
+
+- **Windows, desde la 2.18:** el botón descarga el programa completo, lo verifica y se abre de nuevo solo. Si tienes la 2.17 o una anterior, descarga el `.exe` nuevo aquí una última vez y úsalo en lugar del antiguo. Tus presets y ajustes se quedan.
+- **Mac, desde la 2.3:** actualiza desde el programa.
 
 - El archivo descargado se verifica antes de usarlo. En Windows, si la versión nueva no abre bien, el programa vuelve a la original.
 - Sin internet, abre normalmente. La búsqueda no envía nada sobre ti ni sobre la pedalera. Solo la IA envía algo, y solo cuando lo pides: [qué envía](#ia).
 - A veces una versión necesitará el programa completo nuevo. En ese caso te manda a esta página.
-- El **firmware** de la pedalera nunca se cambia solo. El programa crea el archivo, y tú lo instalas con el programa de Valeton.
+
+**Firmware.** Nunca cambia solo. Cada programa nuevo ya sabe crear el firmware más nuevo, así que actualiza primero el programa.
+
+![Ventana Firmware](docs/prints/firmware-montar.png)
+
+1. Haz clic en **Firmware**. Con una GP-200LT conectada, la ventana dice qué versión tiene y qué cambia en la nueva.
+2. Haz clic en **Crear el firmware** y abre el firmware oficial **V1.8.0** de Valeton. El programa crea el nuestro en tu computadora y guarda el `.bin` en Descargas.
+3. Haz una **copia de seguridad** e instala el `.bin` con el programa de Valeton, en **Firmware Update**.
+
+Si no quieres cambiar, sigue usando el programa con el firmware que ya tienes.
 
 El programa en español es independiente de los de portugués e inglés. Puedes tener más de uno, pero deja solo uno abierto y conectado a la vez.
 

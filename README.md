@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.18.exe` | `GP-200-Mac-2.18.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.18.exe` | `GP-200LT-Mac-2.18.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.19.exe` | `GP-200-Mac-2.19.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.19.exe` | `GP-200LT-Mac-2.19.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -41,7 +41,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 - **Cenas**: vários sons no mesmo preset. Você escolhe quais pedais ligam, quais knobs mudam e qual chave do pé chama cada cena. [Como usar](#cenas).
 - **Luz de cada chave, afinador maior e tela de palco** com o nome do preset bem grande. [Como usar](#luz-das-chaves-afinador-e-tela-de-palco).
 - **Imagem ao ligar**: ponha a sua foto, um desenho ou o nome da banda na tela que aparece quando a pedaleira liga. [Como usar](#imagem-ao-ligar).
-- **Cadeia A/B**: dois caminhos paralelos com mistura, pan, polaridade e atraso.
+- **Cadeia A/B**: dois caminhos paralelos com mistura, pan, polaridade e atraso. Na GP-200LT com o firmware 2.17, dá para montar a cadeia na própria pedaleira, sem o computador. [Como usar](docs/INSTALAR-GP-200LT.md#cadeia-ab-na-pedaleira-217).
 - **NAM**: importa arquivos `.nam` A2 Lite (48 kHz, 1.871 pesos) em 32 slots.
 - Importa IR `.wav` e capturas SnapTone.
 - **Atualização pelo próprio programa**: quando sai versão nova, ele avisa e você clica em Atualizar. [Como funciona](#atualizar).
@@ -73,7 +73,7 @@ O da **GP-200 comum** é feito em cima do [Custom 0.8.4 R1 do Goaltoday](https:/
 
 O da **GP-200LT** traz lugar para 8 efeitos próprios, até 8 cenas, cadeia A/B, 32 slots de NAM com seis knobs calibrados pela captura, 12 SnapTones de AMP e 5 de DST, qualquer efeito em qualquer bloco, troca de preset pelo footswitch e luzes dos footswitches apagadas até você escolher a cor.
 
-**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.17** pela [página](firmware/GP200LT-firmware-completo.html): ela traz a tela para montar a cadeia A/B na própria pedaleira ([como usar](docs/INSTALAR-GP-200LT.md#cadeia-ab-na-pedaleira-217)) e corrige o travamento ao abrir a tela Footswitch. Desde a 2.13: cada chave muda só a própria cor e o afinador na chave funciona logo ao ligar, além do SnapTone bem mais leve e medidor de volume, além das 8 cenas, das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. Os CTRL 5 a 8 nas chaves vêm desde a 2.10. O som é o mesmo do 2.7. O programa novo também funciona com o da 2.11, o da 2.10, o da 2.7, o da 2.5 e o da 2.3 (este sem efeitos próprios), sem as novidades. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
+**Já tinha o nosso firmware na GP-200LT?** Monte e instale o da **2.17** pelo botão **Firmware** do programa (2.19 ou mais novo) ou pela [página](firmware/GP200LT-firmware-completo.html): ele traz a tela para montar a cadeia A/B na própria pedaleira ([como usar](docs/INSTALAR-GP-200LT.md#cadeia-ab-na-pedaleira-217)) e corrige o travamento ao abrir a tela Footswitch. Desde a 2.13: cada chave muda só a própria cor e o afinador na chave funciona logo ao ligar, além do SnapTone bem mais leve e medidor de volume, além das 8 cenas, das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. Os CTRL 5 a 8 nas chaves vêm desde a 2.10. O som é o mesmo do 2.7. O programa novo também funciona com o da 2.11, o da 2.10, o da 2.7, o da 2.5 e o da 2.3 (este sem efeitos próprios), sem as novidades. Os da 2.1 e da 2.2 também não têm a proteção contra travamento nem o alinhamento do NAM na cadeia A/B.
 
 **Já tinha o nosso firmware na GP-200 comum?** Monte e instale o da **2.13**: aceita pedais no formato `.vfx`, além do SnapTone bem mais leve e medidor de volume, além das luzes das chaves, do afinador e da tela de palco que vêm desde a 2.11. O som é o mesmo do 2.8. O programa novo também funciona com o da 2.11, o da 2.8 e o da 2.4.
 
@@ -227,14 +227,25 @@ Se o app não abrir, abra o arquivo `Se o app nao abrir - ….html`, que vem no 
 
 ### Atualizar
 
-A partir da 2.3, o programa procura versão nova aqui no GitHub quando abre. Se houver, aparece **Atualizar para…** (no Mac, uma janela pergunta). Você decide, e nada é instalado sem o seu sim.
+São duas coisas separadas: o **programa**, que fica no computador, e o **firmware**, que fica dentro da pedaleira.
 
-- **Quem tem a 2.5 ou mais nova atualiza pelo programa.** No Windows, quem ainda está na 2.3 ou na 2.4 precisa baixar a versão nova à mão uma vez: o programa avisa e abre a página.
-- No Mac, quem tem a 2.3 ou a 2.4 atualiza pelo programa. Quem tem a 2.2 ou mais antiga baixa à mão uma vez.
+**Programa.** Quando abre, ele procura versão nova aqui no GitHub. Se houver, aparece **Atualizar para…** (no Mac, uma janela pergunta). Você decide, e nada é instalado sem o seu sim.
+
+- **Windows, a partir da 2.18:** o botão baixa o programa inteiro, confere e abre de novo sozinho. Quem está na 2.17 ou mais antiga baixa o `.exe` novo aqui uma última vez e usa no lugar do antigo. Seus presets e ajustes ficam.
+- **Mac, a partir da 2.3:** atualiza pelo programa. Quem tem a 2.2 ou mais antiga baixa à mão uma vez.
 - O arquivo baixado é conferido antes de ser usado. No Windows, se a versão nova não abrir direito, o programa volta para a original.
 - Sem internet, ele abre normalmente. A consulta não envia nada seu nem da pedaleira. Só a IA envia algo, e só quando você pede: [o que ela envia](#ia).
 - Às vezes uma versão vai precisar do programa inteiro novo. Nesse caso ele manda você para esta página.
-- O **firmware** da pedaleira nunca é trocado sozinho. O programa monta o arquivo, e você instala pelo programa da Valeton.
+
+**Firmware.** Nunca muda sozinho. Cada programa novo já sabe montar o firmware mais novo, então atualize o programa primeiro.
+
+![Janela Firmware](docs/prints/firmware-montar.png)
+
+1. Clique em **Firmware**. Na GP-200LT conectada, a janela diz qual versão ela tem e o que muda na nova.
+2. Clique em **Montar o firmware** e abra o firmware oficial **V1.8.0** da Valeton. O programa monta o nosso no computador e guarda o `.bin` em Downloads.
+3. Faça um **Backup** e instale o `.bin` pelo programa da Valeton, em **Firmware Update**.
+
+Quem não quiser trocar continua usando o programa com o firmware que já tem.
 
 ### O que o backup guarda
 

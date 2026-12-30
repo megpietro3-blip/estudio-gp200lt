@@ -13,7 +13,7 @@ Só para a **GP-200LT**, no Windows ou no Mac. Não use na GP-200 comum nem na G
 | Firmware oficial da Valeton para a GP-200LT, **versão 1.8.0** (só essa serve) | [Site da Valeton](https://valeton.net/firmware/) |
 | Programa da Valeton para a GP-200LT | [Site da Valeton](https://valeton.net/software/) |
 | `GP200LT-firmware-completo.html` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
-| `GP-200LT-Windows-2.18.exe` ou `GP-200LT-Mac-2.18.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
+| `GP-200LT-Windows-2.19.exe` ou `GP-200LT-Mac-2.19.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases) |
 
 Se o firmware oficial vier num `.zip`, extraia o `.bin`.
 
@@ -25,9 +25,11 @@ Se o firmware oficial vier num `.zip`, extraia o `.bin`.
 
 ## 2. Monte o firmware
 
-Pelo Estúdio LT: clique em **Firmware**, depois em **Montar o firmware 2.13** e escolha o `.bin` oficial 1.8.0. Não precisa da pedaleira ligada.
+A versão mais nova é a **2.17**: tem a tela para montar a cadeia A/B na própria pedaleira e corrige o travamento ao abrir a tela **Footswitch**.
 
-A versão mais nova é a **2.17**: tem a tela para montar a cadeia A/B na própria pedaleira e corrige o travamento ao abrir a tela **Footswitch**. Por enquanto ela sai só pela página (o programa ainda monta a 2.13):
+Pelo Estúdio LT (2.19 ou mais novo): clique em **Firmware**, depois em **Montar o firmware 2.17** e escolha o `.bin` oficial 1.8.0. Não precisa da pedaleira ligada. O programa 2.18 ou mais antigo ainda monta a 2.13: atualize o programa antes.
+
+Ou pela página:
 
 1. Abra `GP200LT-firmware-completo.html` no Chrome, no Edge ou no Brave.
 2. Solte o `.bin` oficial 1.8.0 na página.
@@ -45,7 +47,7 @@ Já usa o ANLX v0.4.7? Pode usar [`GP200LT-para-quem-ja-tem-ANLX.html`](../firmw
 
 1. Feche o Estúdio LT, se estiver aberto.
 2. Abra o programa da Valeton com a pedaleira no USB.
-3. Vá em **Firmware Update** e escolha o `INSTALAR_GP-200LT_firmware-2.17.bin` (ou o 2.13, se montou pelo programa).
+3. Vá em **Firmware Update** e escolha o `INSTALAR_GP-200LT_firmware-2.17.bin`.
 4. Espere terminar. **Não desligue a pedaleira nem tire o cabo.**
 5. Quando ela reiniciar, comece com o **volume baixo** e sem fone.
 
@@ -58,7 +60,7 @@ Já usa o ANLX v0.4.7? Pode usar [`GP200LT-para-quem-ja-tem-ANLX.html`](../firmw
 ## 5. Use o Estúdio LT
 
 1. Feche o programa da Valeton.
-2. **Windows:** abra `GP-200LT-Windows-2.18.exe`. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
+2. **Windows:** abra `GP-200LT-Windows-2.19.exe`. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
    **Mac:** instale o Chrome, o Edge ou o Brave, abra o `.zip` e arraste o app para Aplicativos. Se o Mac bloquear, clique em **OK** ou **Concluído** (não mova para o Lixo), vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. [Mais detalhes](../README.md#pode-conter-malware-o-que-fazer).
 3. Clique em **Conectar** (no Mac, permita o MIDI quando o navegador pedir) e faça um **Backup**. Ele guarda presets e ajustes gerais, não capturas, IRs nem NAMs.
 4. **NAM:** importe um arquivo `.nam` A2 Lite (48 kHz) num dos 32 slots. Cada preset usa um NAM. Os seis knobs em 50 dão o som da captura.
@@ -67,7 +69,7 @@ Já usa o ANLX v0.4.7? Pode usar [`GP200LT-para-quem-ja-tem-ANLX.html`](../firmw
 7. **Cadeia A/B:** ligue a A/B, coloque blocos nos caminhos A e B, ajuste a mistura e salve o preset.
 8. **Luzes e tela de palco:** em **Ajustes**, escolha a cor da luz de cada chave e, se quiser, ligue a tela de palco. [Mais detalhes](../README.md#luz-das-chaves-afinador-e-tela-de-palco).
 
-A cadeia A/B não aparece na tela da pedaleira. Ela é controlada pelo Estúdio LT e fica salva no preset. Não edite esse preset pelo programa da Valeton, porque ele pode apagar a divisão. O mesmo vale para um preset com cenas.
+Com o firmware 2.17, a cadeia A/B também pode ser montada na própria pedaleira (veja abaixo). Ela fica salva no preset. Não edite esse preset pelo programa da Valeton, porque ele pode apagar a divisão. O mesmo vale para um preset com cenas.
 
 ## Cadeia A/B na pedaleira (2.17)
 

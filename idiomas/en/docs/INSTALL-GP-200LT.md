@@ -13,7 +13,7 @@ Only for the **GP-200LT**, on Windows or Mac. Do not use it on the regular GP-20
 | Valeton's official firmware for the GP-200LT, **version 1.8.0** (only that one works) | [Valeton website](https://valeton.net/firmware/) |
 | Valeton program for the GP-200LT | [Valeton website](https://valeton.net/software/) |
 | `GP200LT-full-firmware.html` | [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases) |
-| `GP-200LT-Windows-2.18.exe` or `GP-200LT-Mac-2.18.zip` | [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases) |
+| `GP-200LT-Windows-2.19.exe` or `GP-200LT-Mac-2.19.zip` | [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases) |
 
 If the official firmware comes in a `.zip`, extract the `.bin`.
 
@@ -25,9 +25,11 @@ If the official firmware comes in a `.zip`, extract the `.bin`.
 
 ## 2. Build the firmware
 
-In LT Studio: click **Firmware**, then **Build firmware 2.13**, and choose the official 1.8.0 `.bin`. The pedal does not need to be connected.
+The newest version is **2.17**: it lets you build the A/B chain on the pedal itself and fixes the freeze when opening the **Footswitch** screen.
 
-The newest version is **2.17**: it lets you build the A/B chain on the pedal itself and fixes the freeze when opening the **Footswitch** screen. For now only the page builds it (the app still builds 2.13):
+In LT Studio (2.19 or newer): click **Firmware**, then **Build the firmware 2.17**, and choose the official 1.8.0 `.bin`. The pedal does not need to be connected. App 2.18 or older still builds 2.13: update the app first.
+
+Or with the page:
 
 1. Open `GP200LT-full-firmware.html` in Chrome, Edge or Brave.
 2. Drop the official 1.8.0 `.bin` on the page.
@@ -45,7 +47,7 @@ Already use ANLX v0.4.7? You can use [`GP200LT-if-you-already-have-ANLX.html`](.
 
 1. Close LT Studio, if it is open.
 2. Open the Valeton program with the pedal connected over USB.
-3. Go to **Firmware Update** and choose `INSTALL_GP-200LT_firmware-2.17.bin` (or the 2.13 file, if you built it in the app).
+3. Go to **Firmware Update** and choose `INSTALL_GP-200LT_firmware-2.17.bin`.
 4. Wait until it finishes. **Do not turn off the pedal or unplug the cable.**
 5. When it restarts, begin with the **volume low** and without headphones.
 
@@ -58,7 +60,7 @@ Already use ANLX v0.4.7? You can use [`GP200LT-if-you-already-have-ANLX.html`](.
 ## 5. Use LT Studio
 
 1. Close the Valeton program.
-2. **Windows:** open `GP-200LT-Windows-2.18.exe`. If "Windows protected your PC" appears, click **More info** and then **Run anyway**.
+2. **Windows:** open `GP-200LT-Windows-2.19.exe`. If "Windows protected your PC" appears, click **More info** and then **Run anyway**.
    **Mac:** install Chrome, Edge or Brave, open the `.zip` and drag the app to Applications. If the Mac blocks it, click **OK** or **Done** (do not move it to the Trash), go to **System Settings > Privacy & Security** and click **Open Anyway**. [More details](../README.md#it-may-contain-malware-what-to-do).
 3. Click **Connect** (on the Mac, allow MIDI when the browser asks) and make a **Backup**. It keeps presets and global settings, not captures, IRs or NAMs.
 4. **NAM:** import an A2 Lite `.nam` file (48 kHz) into one of the 32 slots. Each preset uses one NAM. The six knobs at 50 give the capture's sound.
@@ -67,7 +69,7 @@ Already use ANLX v0.4.7? You can use [`GP200LT-if-you-already-have-ANLX.html`](.
 7. **A/B chain:** turn on A/B, put blocks on paths A and B, adjust the mix and save the preset.
 8. **Lights and stage screen:** in **Settings**, choose the light color of each footswitch and, if you want, turn on the stage screen. [More details](../README.md#footswitch-lights-tuner-and-stage-screen).
 
-The A/B chain does not appear on the pedal's screen. It is controlled by LT Studio and saved in the preset. Do not edit that preset with the Valeton program, because it may erase the split. The same goes for a preset with scenes.
+With firmware 2.17, the A/B chain can also be built on the pedal itself (see below). It is saved in the preset. Do not edit that preset with the Valeton program, because it may erase the split. The same goes for a preset with scenes.
 
 ## A/B chain on the pedal (2.17)
 
