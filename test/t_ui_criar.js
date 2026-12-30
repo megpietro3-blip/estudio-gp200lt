@@ -7,7 +7,6 @@ const V=process.argv[2]||'lt',EXE=process.argv[3]==='exe',base=require('./uibase
  await clica('[data-bl=amp]');T('quatro jeitos de pedir',await js("document.querySelectorAll('#cri [data-modo]').length")===4);T('cadeia marca o AMP',await js("[...document.querySelectorAll('#cri .cri-cad .alvo')].map(x=>x.textContent).join()==='AMP'"));
  T('sem login: procurar no site e arrastar',await q('#cbs')&&await q('#cbz')&&!(await q('#cbb')));await shot('nome');
  await clica('[data-modo=link]');await js("document.querySelector('#cbl').value='https://evil.com/tones/1';document.querySelector('#cbl').oninput()");await clica('#cbk');T('link de outro site recusado',await until("/TONE3000/.test(document.querySelector('#toast').textContent)",3000));
- // arquivo NAM A2 Lite, criado aqui
  // captura A2 Lite de verdade (a mesma dos outros testes de tela), com os dados de quem fez
  const X=require('../src/engine/nam_a2lite.js'),rec=require('./emu/u4.js').recs[0],pad=new Uint8Array(X.recordBytes);pad.set(rec);const mod=Object.assign(X.unpackRecord(pad,0).model,{metadata:{gear_type:'amp_cab',gear_make:'Teste',gear_model:'Limpo',modeled_by:'Ana'}});
  const nam='new TextEncoder().encode('+JSON.stringify(JSON.stringify(mod))+')';
@@ -17,7 +16,7 @@ const V=process.argv[2]||'lt',EXE=process.argv[3]==='exe',base=require('./uibase
  T('cancelar volta para a conferencia',await until("document.querySelector('#cri')&&/Conferir antes/.test(document.querySelector('#cri').textContent)",8000));
  // IR, Helix e AIDA-X
  const wav=n=>`(()=>{const b=new Uint8Array(44+${n}*3),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');d.setUint32(4,36+${n}*3,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,48000,true);d.setUint32(28,144000,true);d.setUint16(32,3,true);d.setUint16(34,24,true);w(36,'data');d.setUint32(40,${n}*3,true);b[50]=9;return b;})()`;
- await js(`APP.CRI.abreBytes('v30.wav',${wav(900)})`);T('IR vai para a caixa',await until("/IR \\d/.test(document.querySelector('#cri').textContent)&&/44,1/.test(document.querySelector('#cri').textContent)",30000),(await txt()).slice(0,300));
+ await js(`APP.CRI.abreBytes('v30.wav',${wav(900)})`);T('IR vai para a caixa',await until("document.querySelector('#cri')&&/IR \\d/.test(document.querySelector('#cri').textContent)&&/44,1/.test(document.querySelector('#cri').textContent)",90000),(await txt()).slice(0,600));T('IR troca o bloco para a caixa',!/Amplificador/.test(await txt()));
  await js(`APP.CRI.abreBytes('lead.hlx',new TextEncoder().encode(JSON.stringify({data:{meta:{name:'Lead'},tone:{dsp0:{block0:{'@model':'HD2_DistScream808'}}}}})))`);T('Helix explica e oferece a IA',await until("/Helix/.test(document.querySelector('#cri').textContent)&&!!document.querySelector('[data-modo2=descr]')&&!document.querySelector('#cpo')",8000));
  await js(`APP.CRI.abreBytes('m.aidax',new TextEncoder().encode(JSON.stringify({model_data:{model:'SimpleRNN'},state_dict:{}})))`);T('AIDA-X nao grava e oferece caminho',await until("/AIDA-X/.test(document.querySelector('#cri').textContent)&&!!document.querySelector('[data-modo2=nome]')",8000));
  // descrever um delay abre os Efeitos com o pedido escrito

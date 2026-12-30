@@ -65,9 +65,11 @@ function tela(){ if(!el||M.fim) return; const h=M.ocup?'<p>'+esc(M.ocup)+'</p><d
 /* Outra janela (pergunta, nome, barra de progresso) fecha esta. reabre() volta para onde estava. */
 const reabre=()=>M.fim?abrir(true):tela();
 const vai=f=>Promise.resolve().then(f).catch(e=>{ M.ocup=''; x.toast('Erro: '+e.message,true); reabre(); });
+/* Um NAM ou IR so entra no bloco dele: se a pessoa tinha escolhido outro bloco, o arquivo decide (um IR vai para a caixa). */
+const blocoDo=i=>{ if(!M.bl||((i.destino==='nam'||i.destino==='ir')&&i.blocos.length&&!i.blocos.includes(M.bl))) M.bl=i.blocos[0]||'amp'; };
 async function ocupado(t,f){ M.ocup=t; tela(); try{ return await f(); } finally{ M.ocup=''; } }
 async function abreBytes(nome,u,meta){ const i=await K.identifica(nome,u,{unzip:window.PACOTE&&window.PACOTE.unzip,namPick:window.IMP&&window.IMP.namPick}); Object.assign(i,meta||{}); i.dados=u;
-  if(i.tipo==='zip'&&i.itens&&!i.erro){ M.zip=i; M.passo='zip'; return tela(); } M.item=i; M.slot=null; if(!M.bl) M.bl=i.blocos[0]||'amp'; M.passo='conferir'; if((i.destino==='nam'||i.destino==='ir')&&x.ligada()) await x.lerLista(i.destino); reabre(); }
+  if(i.tipo==='zip'&&i.itens&&!i.erro){ M.zip=i; M.passo='zip'; return tela(); } M.item=i; M.slot=null; blocoDo(i); M.passo='conferir'; if((i.destino==='nam'||i.destino==='ir')&&x.ligada()) await x.lerLista(i.destino); reabre(); }
 const abreArquivo=async f=>{ if(f) await abreBytes(f.name,new Uint8Array(await f.arrayBuffer())); };
 async function escolheTom(t){ const a=await acesso(); if(!a) return entra(); M.tom=t; M.mods=await ocupado('Lendo as capturas de “'+t.titulo+'”…',()=>T.modelos(fx,a,t.id,B().formato)); tela(); }
 async function baixaMod(m){ const a=await acesso(); if(!a) return entra(); const t=M.tom, d=await ocupado('Baixando “'+(m.nome||t.titulo)+'”…',()=>T.baixa(fx,a,m)); await abreBytes(d.nome,d.dados,{autor:t.autor,licenca:t.licenca,licencaTexto:t.licencaTexto,fonte:'TONE3000 · '+t.url}); }
@@ -95,7 +97,7 @@ function liga(){ const on=(s,f)=>{ const e=q(s); if(e) e.onclick=()=>vai(f); };
   on('#cbb',async()=>{ if(!M.txt.trim()) return x.toast('Escreva o que procurar.',true); const a=await acesso(); if(!a) return entra(); M.mods=M.tom=null; M.res=await ocupado('Procurando no TONE3000…',()=>T.busca(fx,a,{texto:M.txt,bl:M.bl})); tela(); });
   el.querySelectorAll('[data-tom]').forEach(b=>b.onclick=()=>vai(()=>escolheTom(M.res.lista[b.dataset.tom]))); el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>vai(()=>abreSite(M.res.lista[b.dataset.ver].url)));
   el.querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>vai(()=>baixaMod(M.mods[b.dataset.mod])));
-  el.querySelectorAll('[data-zi]').forEach(b=>b.onclick=()=>vai(async()=>{ const i=M.zip.itens[b.dataset.zi]; M.item=i; M.slot=null; if(!M.bl) M.bl=i.blocos[0]||'amp'; M.passo='conferir'; if((i.destino==='nam'||i.destino==='ir')&&x.ligada()) await x.lerLista(i.destino); reabre(); }));
+  el.querySelectorAll('[data-zi]').forEach(b=>b.onclick=()=>vai(async()=>{ const i=M.zip.itens[b.dataset.zi]; M.item=i; M.slot=null; blocoDo(i); M.passo='conferir'; if((i.destino==='nam'||i.destino==='ir')&&x.ligada()) await x.lerLista(i.destino); reabre(); }));
   on('#cbi',()=>{ const b=B(), t=(M.txt||'').trim(); if(!t) return x.toast('Escreva o que você quer.',true); fecha(null); return x.efeito.abrir((M.modo==='nome'?'Recrie com nome genérico o som deste pedal ('+b.nome+'): ':b.nome+': ')+t); });
   on('#cbt',()=>{ const t=(M.txt||'').trim(); if(!t) return x.toast('Escreva o que você quer.',true); fecha(null); return x.timbre.abrir(t); });
   on('#cpm',()=>{ fecha(null); return x.timbre.abrir(''); });
