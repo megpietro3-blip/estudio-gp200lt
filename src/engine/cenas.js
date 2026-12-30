@@ -76,8 +76,10 @@ function ui(c){ const {ped,cat,C,MODS,$,esc,dlg,ask,toast,fail,free,label,vals}=
   /** Quantos pedais e knobs a cena i muda em relacao a Base. */
   const diff=i=>{ const a=cur(i), b=cur(-1); let on=0, kn=0; if(a&&b) for(let k=0;k<11;k++){ if(a.on(k)!==b.on(k)) on++; for(const q of parms(k)) if(!near(a.v(k,q.s),b.v(k,q.s))) kn++; } return [on,kn]; };
   const pl=(n,a,b)=>n+' '+(n===1?a:b), says=i=>{ const [a,b]=diff(i); return a||b?[a?pl(a,'pedal liga ou desliga','pedais ligam ou desligam'):'',b?pl(b,'knob muda','knobs mudam'):''].filter(Boolean).join(' e '):'igual à Base'; };
-  /** Se a Base tem mudancas, pede para gravar antes de sair dela. */
-  async function based(){ if(ped.inScene||!ped.baseDirty) return true; if(!await ask('Gravar a Base primeiro','<p>A Base tem mudanças que ainda não foram gravadas. Para abrir as cenas, o programa grava o preset '+esc(c.slot(ped.p.pc))+' “'+esc(ped.p.name)+'” agora.</p>','Gravar e continuar')) return false; return !!await c.save(ped.p.pc); }
+  /** Base com mudancas sem gravar antes de abrir uma cena: gravar e seguir, descartar (a pedaleira volta ao preset gravado) e seguir, ou cancelar e ficar como esta. */
+  async function based(){ if(ped.inScene||!ped.baseDirty) return true; const pc=ped.p.pc;
+    const r=await dlg({small:true,title:'Mudanças sem gravar',html:'<p>A Base do preset '+esc(c.slot(pc))+' “'+esc(ped.p.name)+'” tem mudanças que ainda não foram gravadas. Para abrir as cenas, escolha o que fazer com elas.</p><p class="mut"><b>Cancelar</b> deixa tudo como está, sem perder nada.</p>',buttons:[['Cancelar',false],['Descartar e continuar','fora'],['Gravar e continuar',true,'pri']]});
+    if(!r||!ped.isLive||ped.p.pc!==pc) return false; if(r==='fora'){ await ped.select(pc); return !ped.baseDirty; } return !!await c.save(pc); }
   const guard=async f=>{ if(busy) return false; busy=true; try{ return await f(); }catch(e){ fail(e); return false; }finally{ busy=false; draw(); } };
   const go=async i=>{ if(!ped.scn||!ped.scn.have) return false; if(i===ped.scn.act) return true; if(!free()) return false; const w=open, k=w&&w.k; const ok=await based(); if(k!=null&&!open) reopen=k; if(!ok) return false; await ped.scGo(i); return true; }; let reopen=null;
   const create=n=>guard(async()=>{ if(!free()||!await based()) return; await ped.scCreate(n); toast('Cenas criadas, todas iguais à Base. Abra uma e mude o que quiser.'); });

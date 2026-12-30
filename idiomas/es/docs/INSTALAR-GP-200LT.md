@@ -13,7 +13,7 @@ Solo para la **GP-200LT**, en Windows o Mac. No lo uses en la GP-200 común ni e
 | Firmware oficial de Valeton para la GP-200LT, **versión 1.8.0** (solo sirve ese) | [Sitio de Valeton](https://valeton.net/firmware/) |
 | Programa de Valeton para la GP-200LT | [Sitio de Valeton](https://valeton.net/software/) |
 | `GP200LT-firmware-completo.html` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases) |
-| `GP-200LT-Windows-2.26.exe` o `GP-200LT-Mac-2.26.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases) |
+| `GP-200LT-Windows-2.27.exe` o `GP-200LT-Mac-2.27.zip` | [Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases) |
 
 Si el firmware oficial viene en un `.zip`, extrae el `.bin`.
 
@@ -60,7 +60,7 @@ El archivo descargado se llama `INSTALAR_GP-200LT_firmware-2.17.bin`. Todo pasa 
 ## 5. Usa Estudio LT
 
 1. Cierra el programa de Valeton.
-2. **Windows:** abre `GP-200LT-Windows-2.26.exe`. Si aparece "Windows protegió su PC", haz clic en **Más información** y luego en **Ejecutar de todas formas**.
+2. **Windows:** abre `GP-200LT-Windows-2.27.exe`. Si aparece "Windows protegió su PC", haz clic en **Más información** y luego en **Ejecutar de todas formas**.
    **Mac:** instala Chrome, Edge o Brave, abre el `.zip` y arrastra el programa a Aplicaciones. Si la Mac lo bloquea, haz clic en **OK** o **Listo** (no lo muevas a la Papelera), ve a **Ajustes del Sistema > Privacidad y seguridad** y haz clic en **Abrir igualmente**. [Más detalles](../README.md#puede-contener-malware-qué-hacer).
 3. Haz clic en **Conectar** (en la Mac, permite el MIDI cuando el navegador lo pida) y haz una **Copia de seguridad**. Guarda presets y ajustes generales, no capturas, IR ni NAM.
 4. **NAM:** importa un archivo `.nam` A2 Lite (48 kHz) en uno de los 32 slots. Cada preset usa un NAM. Los seis knobs en 50 dan el sonido de la captura.

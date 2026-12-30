@@ -12,8 +12,8 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | `GP-200-Windows-2.26.exe` | `GP-200-Mac-2.26.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.26.exe` | `GP-200LT-Mac-2.26.zip` |
+| **GP-200** (comum) | `GP-200-Windows-2.27.exe` | `GP-200-Mac-2.27.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.27.exe` | `GP-200LT-Mac-2.27.zip` |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -278,7 +278,26 @@ Se aparecer a tela azul **"O Windows protegeu o computador"**:
 1. Clique em **Mais informações**.
 2. Clique em **Executar assim mesmo**.
 
-Se o navegador segurar o download, abra a lista de downloads e escolha **Manter**. Se o antivírus apontar um vírus pelo nome, não force: abra uma issue e conte qual foi.
+Se o navegador segurar o download, abra a lista de downloads e escolha **Manter**.
+
+**Nunca desligue o antivírus para usar o programa.** Se o antivírus apagar o arquivo ou apontar um vírus pelo nome, não force: abra uma issue com o print do aviso, o nome do antivírus e a versão do arquivo. Nós mandamos o arquivo para o fabricante do antivírus analisar.
+
+### Conferir se o arquivo é o certo
+
+Cada versão traz no fim do post a lista **SHA-256** e o arquivo `SHA256SUMS.txt`. É uma impressão digital de cada arquivo: se bater, o arquivo é exatamente o que publicamos.
+
+- **Windows:** abra o PowerShell na pasta de downloads e digite `Get-FileHash .\GP-200LT-Windows-2.27.exe` (com o nome do seu arquivo).
+- **Mac:** abra o Terminal e digite `shasum -a 256 ~/Downloads/GP-200LT-Mac-2.27.zip`.
+
+Compare o número com o do post. Se for diferente, apague o arquivo e baixe de novo desta página.
+
+### Windows 11 não encontra a pedaleira
+
+1. Feche o programa da Valeton: só um programa de cada vez fala com a pedaleira.
+2. Ligue o cabo direto no computador, sem hub, e clique em **Conectar** de novo.
+3. Se não conectar, clique em **Diagnóstico de conexão**, embaixo, e mande o texto numa issue.
+
+Enquanto corrigimos, um jeito provisório que funcionou para um usuário: clique com o botão direito no `.exe`, **Propriedades** > **Compatibilidade** e marque **Executar este programa em modo de compatibilidade para Windows 10**.
 
 ## Telas
 

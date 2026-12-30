@@ -38,6 +38,11 @@ jobs:
           Copy-Item firmware/GP200-firmware-ganho-volume.html saida/
           if ((Get-ChildItem saida -File | Where-Object Length -gt 100kb).Count -ne 6) { throw 'faltou arquivo' }
           Get-FileHash saida/* | Format-Table Hash, Path -Wrap
+          # SHA-256 de cada arquivo: vai num arquivo do post e no fim do texto, para a pessoa conferir que baixou o arquivo certo
+          $h = Get-ChildItem saida -File | Sort-Object Name | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name }
+          [IO.File]::WriteAllText("$PWD/saida/SHA256SUMS.txt", ($h -join "`n") + "`n")
+          $n = [IO.File]::ReadAllText("$PWD/docs/versoes/$($env:GITHUB_REF_NAME).md") + "`n`n## SHA-256`n`n" + '```' + "`n" + ($h -join "`n") + "`n" + '```' + "`n"
+          [IO.File]::WriteAllText("$PWD/notas-do-post.md", $n)
       - name: Testar o abridor do Mac
         shell: bash
         run: |
@@ -49,7 +54,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = $env:GITHUB_REF_NAME; $f = Get-ChildItem saida -File | ForEach-Object FullName
-          gh release create $v @f --verify-tag --latest --title "Estúdio GP-200 e GP-200LT $($v.TrimStart('v')) (Windows e Mac)" --notes-file "docs/versoes/$v.md"
+          gh release create $v @f --verify-tag --latest --title "Estúdio GP-200 e GP-200LT $($v.TrimStart('v')) (Windows e Mac)" --notes-file notas-do-post.md
           if ($LASTEXITCODE) { throw 'gh release falhou' }
       # daqui o proprio programa busca a versao nova. Vem por ultimo: so avisa as pessoas quando o post ja existe
       - name: Liberar a atualização pelo programa

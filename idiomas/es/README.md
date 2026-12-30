@@ -12,8 +12,8 @@ Editores no oficiales para las pedaleras GP-200 y GP-200LT, en Windows y Mac. Ed
 
 | Tu pedalera | Windows | Mac |
 |---|---|---|
-| **GP-200** (común) | `GP-200-Windows-2.26.exe` | `GP-200-Mac-2.26.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.26.exe` | `GP-200LT-Mac-2.26.zip` |
+| **GP-200** (común) | `GP-200-Windows-2.27.exe` | `GP-200-Mac-2.27.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.27.exe` | `GP-200LT-Mac-2.27.zip` |
 
 Los cuatro están en **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/latest)**.
 
@@ -277,7 +277,26 @@ Si aparece la pantalla azul **"Windows protegió su PC"**:
 1. Haz clic en **Más información**.
 2. Haz clic en **Ejecutar de todas formas**.
 
-Si el navegador retiene la descarga, abre la lista de descargas y elige **Conservar**. Si el antivirus señala un virus por su nombre, no lo fuerces: abre un issue y cuéntame cuál fue.
+Si el navegador retiene la descarga, abre la lista de descargas y elige **Conservar**.
+
+**Nunca desactives el antivirus para usar el programa.** Si el antivirus borra el archivo o señala un virus por su nombre, no lo fuerces: abre un issue con una captura del aviso, el nombre del antivirus y la versión del archivo. Nosotros enviamos el archivo al fabricante del antivirus para que lo revise.
+
+### Comprobar que el archivo es el correcto
+
+Cada versión trae al final de la publicación la lista **SHA-256** y el archivo `SHA256SUMS.txt`. Es una huella de cada archivo: si coincide, el archivo es exactamente el que publicamos.
+
+- **Windows:** abre PowerShell en la carpeta de descargas y escribe `Get-FileHash .\` seguido del nombre de tu archivo.
+- **Mac:** abre la Terminal y escribe `shasum -a 256 ~/Downloads/` seguido del nombre de tu archivo.
+
+Compara el número con el de la publicación. Si es distinto, borra el archivo y descárgalo de nuevo desde esta página.
+
+### Windows 11 no encuentra la pedalera
+
+1. Cierra el programa de Valeton: solo un programa a la vez puede hablar con la pedalera.
+2. Conecta el cable directo a la computadora, sin hub, y haz clic en **Conectar** otra vez.
+3. Si aun así no conecta, haz clic en **Diagnóstico de conexión**, abajo, y envía el texto en un issue.
+
+Mientras lo corregimos, una solución temporal que le funcionó a un usuario: haz clic derecho en el `.exe`, **Propiedades** > **Compatibilidad** y marca **Ejecutar este programa en modo de compatibilidad para Windows 10**.
 
 ## Pantallas
 

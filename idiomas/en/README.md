@@ -12,8 +12,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | `GP-200-Windows-2.26.exe` | `GP-200-Mac-2.26.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.26.exe` | `GP-200LT-Mac-2.26.zip` |
+| **GP-200** (regular) | `GP-200-Windows-2.27.exe` | `GP-200-Mac-2.27.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.27.exe` | `GP-200LT-Mac-2.27.zip` |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -277,7 +277,26 @@ If the blue screen **"Windows protected your PC"** appears:
 1. Click **More info**.
 2. Click **Run anyway**.
 
-If the browser holds the download, open the download list and choose **Keep**. If your antivirus names a specific virus, do not force it: open an issue and tell me which one.
+If the browser holds the download, open the download list and choose **Keep**.
+
+**Never turn off your antivirus to use the app.** If the antivirus deletes the file or names a specific virus, do not force it: open an issue with a screenshot of the warning, the antivirus name and the file version. We send the file to the antivirus maker for review.
+
+### Check that the file is the right one
+
+Every release lists the **SHA-256** at the end of the post and in the `SHA256SUMS.txt` file. It is a fingerprint of each file: if it matches, the file is exactly the one we published.
+
+- **Windows:** open PowerShell in your Downloads folder and type `Get-FileHash .\` followed by the name of your file.
+- **Mac:** open Terminal and type `shasum -a 256 ~/Downloads/` followed by the name of your file.
+
+Compare the number with the one in the post. If it is different, delete the file and download it again from this page.
+
+### Windows 11 does not find the pedal
+
+1. Close the Valeton app: only one app at a time can talk to the pedal.
+2. Plug the cable straight into the computer, with no hub, and click **Connect** again.
+3. If it still does not connect, click **Connection diagnostics** at the bottom and send the text in an issue.
+
+While we fix it, a temporary workaround that worked for one user: right-click the `.exe`, choose **Properties** > **Compatibility** and tick **Run this program in compatibility mode for Windows 10**.
 
 ## Screens
 

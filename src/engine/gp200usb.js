@@ -152,6 +152,13 @@
       this._reading = false; this._rq = null;
     }
 
+    /** Nome da porta sem o que o Windows acrescenta para dizer a direcao: "MIDIOUT2 (GP-200LT)", "GP-200LT [Out]", "GP-200LT Out 1", "1- GP-200LT". */
+    static baseName(n) {
+      let s = String(n || '').toLowerCase().trim(), m = s.match(/^midi(?:in|out)\d*\s*\((.*)\)$/);
+      if (m) s = m[1];
+      return s.replace(/^\d+-\s*/, '').replace(/\s*\[(?:in|out|input|output)\]$/, '').replace(/\s+(?:in|out|input|output)(?:\s*\d+)?$/, '').trim();
+    }
+
     static supported(nav) {
       nav = nav || (typeof navigator !== 'undefined' ? navigator : null);
       return !!nav && typeof nav.requestMIDIAccess === 'function';
@@ -193,6 +200,8 @@
       let inp = null;
       const name = (this.out.name || '').toLowerCase();
       ins.forEach(p => { if (!inp && p.state !== 'disconnected' && (p.name || '').toLowerCase() === name) inp = p; });
+      // Windows 11 com o Windows MIDI Services pode nomear entrada e saida de jeitos diferentes (MIDIIN2 (x) / MIDIOUT2 (x), [In] / [Out]): compara o nome sem esses enfeites
+      if (!inp) { const n0 = MidiLink.baseName(name); ins.forEach(p => { if (!inp && p.state !== 'disconnected' && n0 && MidiLink.baseName(p.name) === n0) inp = p; }); }
       if (!inp) ins.forEach(p => { if (!inp && p.state !== 'disconnected' && (p.name || '').toLowerCase().indexOf(this.hint) >= 0 && name.indexOf(this.hint) >= 0) inp = p; });
       if (!inp && this.loose) {
         // [Android] noms d'entree et de sortie parfois differents : une seule entree presente, ou une entree qui ressemble a la pedale
