@@ -19,6 +19,7 @@ static class Program {
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n); [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
 
   [STAThread] static int Main(string[] a) {
+    if (a.Length >= 3 && (a[0] == "--vst" || (a[0] == "--vst-teste" && a.Length >= 4))) return Vst.Roda(a);
     data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Key); string force = null; bool dry = false;
     for (int i = 0; i < a.Length; i++) { if (a[i] == "--data" && i + 1 < a.Length) data = Path.GetFullPath(a[++i]); else if (a[i] == "--valeton" && i + 1 < a.Length) force = a[++i]; else if (a[i] == "--atualizacoes" && i + 1 < a.Length) { string u = a[++i]; if (u.StartsWith("http://127.0.0.1:", StringComparison.Ordinal)) Base = u; /* so para os testes */ } else if (a[i] == "--no-window") noEdge = true; else if (a[i] == "--quiet") dry = true; }
     string id; using (var m5 = SHA256.Create()) id = BitConverter.ToString(m5.ComputeHash(Encoding.UTF8.GetBytes(data.ToLowerInvariant())), 0, 6).Replace("-", "");
@@ -106,16 +107,22 @@ static class Program {
       if (h.TryGetValue("Origin", out v) && v != "http://" + host) { Send(s, 403, null, null); return; }
       if (h.TryGetValue("Sec-Fetch-Site", out v) && v != "same-origin" && v != "none") { Send(s, 403, null, null); return; }
       string path = rq[1]; int q = path.IndexOf('?'); if (q >= 0) path = path.Substring(0, q);
-      if (rq[0] == "GET") Get(s, path); else if (rq[0] == "POST") { if (!h.TryGetValue("X-Token", out v) || v != token || !h.ContainsKey("Origin")) { Send(s, 403, null, null); return; } Post(s, path); } else Send(s, 405, null, null);
+      if (rq[0] == "GET") Get(s, path); else if (rq[0] == "POST") { if (!h.TryGetValue("X-Token", out v) || v != token || !h.ContainsKey("Origin")) { Send(s, 403, null, null); return; } if (path == "/api/vst") { int cl; if (!h.TryGetValue("Content-Length", out v) || !int.TryParse(v, out cl) || cl < 4 || cl > 40000000) { Send(s, 400, null, null); return; } var bd = new byte[cl]; int k = Math.Min(cl, n - end - 4); Array.Copy(buf, end + 4, bd, 0, k); while (k < cl) { int r = s.Read(bd, k, cl - k); if (r <= 0) return; k += r; } Plugin(s, bd); return; } Post(s, path); } else Send(s, 405, null, null);
     } } catch { } }
   static void Get(Stream s, string p) {
     byte[] b; if (Files.TryGetValue(p, out b)) { Send(s, 200, Mime[p == "/" ? ".html" : Path.GetExtension(p)], b); return; }
     if (p.StartsWith("/art/", StringComparison.Ordinal)) { string f; if (Art.TryGetValue(Uri.UnescapeDataString(p.Substring(5)), out f) && File.Exists(f)) Send(s, 200, "image/png", File.ReadAllBytes(f)); else Send(s, 404, null, null); return; }
-    if (p == "/api/status") { var o = new StringBuilder("{\"ver\":" + Js(ver) + ",\"token\":\"" + token + "\",\"exe\":" + (Exe() != null ? "true" : "false") + ",\"dir\":" + (valeton == null ? "null" : Js(valeton)) + ",\"art\":["); bool f = true; foreach (string k in Art.Keys) { if (!f) o.Append(','); f = false; o.Append(Js(k)); } Send(s, 200, Mime[".json"], Encoding.UTF8.GetBytes(o + "]}")); return; }
+    if (p == "/api/status") { var o = new StringBuilder("{\"ver\":" + Js(ver) + ",\"token\":\"" + token + "\",\"vst\":true,\"exe\":" + (Exe() != null ? "true" : "false") + ",\"dir\":" + (valeton == null ? "null" : Js(valeton)) + ",\"art\":["); bool f = true; foreach (string k in Art.Keys) { if (!f) o.Append(','); f = false; o.Append(Js(k)); } Send(s, 200, Mime[".json"], Encoding.UTF8.GetBytes(o + "]}")); return; }
     if (p == "/api/update") { Send(s, 200, Mime[".json"], Look()); return; }
     if (p == "/api/alive") { byte[] hd = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"), dot = { 46 }; s.Write(hd, 0, hd.Length); everLive = true; Interlocked.Increment(ref live); try { while (!quit) { s.Write(dot, 0, 1); Thread.Sleep(1000); } } finally { Interlocked.Decrement(ref live); } return; }
     Send(s, 404, null, null);
   }
+  // ---- abre um plugin em outro processo (Vst.cs) e devolve o audio de teste ja processado. So a pessoa escolhe o arquivo, na janela do Windows.
+  static int abrindo;
+  static void Plugin(Stream s, byte[] som) { Action<string> no = e => Send(s, 200, Mime[".json"], Encoding.UTF8.GetBytes("{\"err\":" + (e == null ? "null" : Js(e)) + "}")); if (Interlocked.CompareExchange(ref abrindo, 1, 0) != 0) { no("já há um plugin aberto. Feche a janela dele primeiro"); return; }
+    string d = Path.Combine(data, "plugin"), a = Path.Combine(d, "entra.raw"), b = Path.Combine(d, "sai.raw"); try { Directory.CreateDirectory(d); File.WriteAllBytes(a, som); File.Delete(b); File.Delete(b + ".txt"); using (var p = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--vst \"" + a + "\" \"" + b + "\"") { UseShellExecute = false })) { while (!p.WaitForExit(500)) if (quit) { p.Kill(); return; }
+        string t = File.Exists(b + ".txt") ? File.ReadAllText(b + ".txt") : ""; if (p.ExitCode == 5) no(null); else if (p.ExitCode == 0 && File.Exists(b)) { byte[] nm = Encoding.UTF8.GetBytes(t), y = File.ReadAllBytes(b), o = new byte[4 + nm.Length + y.Length]; BitConverter.GetBytes(nm.Length).CopyTo(o, 0); nm.CopyTo(o, 4); y.CopyTo(o, 4 + nm.Length); Send(s, 200, "application/octet-stream", o); } else no(p.ExitCode == 6 && t != "" ? t : "este plugin travou e foi fechado. O programa continua normal. Use o caminho da gravação para copiar ele"); } }
+    catch (IOException) { } catch (Exception e) { no(e.Message); } finally { foreach (string f in new[] { a, b, b + ".txt" }) try { File.Delete(f); } catch { } Interlocked.Exchange(ref abrindo, 0); } }
   static void Post(Stream s, string p) {
     if (p == "/api/update") { Send(s, 200, Mime[".json"], Update()); return; }
     if (p == "/api/ok") { try { File.Delete(Path.Combine(PackDir, "tentando.txt")); } catch { } Send(s, 200, Mime[".json"], Encoding.UTF8.GetBytes("{\"ok\":true}")); return; }

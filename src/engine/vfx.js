@@ -3,7 +3,7 @@
 (function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./efeito.js')); else root.VFX=f(root.EFEITO); })(typeof self!=='undefined'?self:this,function(E){
 'use strict';
 const ALVO={gp200:{nome:'GP-200',cabe:32768},gp200lt:{nome:'GP-200LT',cabe:12224}}, ABI=1, BLOCOS=['gate','pre','wah','drive','amp','eq','mod','delay','reverb'], UN=['percent','db','ms','s','hz','khz','degrees','pan'], MAX=4<<20;
-const BLOCO={eco:'delay',noite:'delay',sala:'reverb',pedal:'drive',grave:'pre',livre:'mod'}, CAT={delay:'Delay',reverb:'Reverb',drive:'Drive',pre:'Pitch',mod:'Mod'};
+const BLOCO={eco:'delay',noite:'delay',sala:'reverb',pedal:'drive',grave:'pre',livre:'mod',copia:'drive'}, CAT={delay:'Delay',reverb:'Reverb',drive:'Drive',pre:'Pitch',mod:'Mod'};
 const falha=m=>{ throw Error(m); }, RUIM='este arquivo .vfx está com defeito';
 const crc32=u=>{ let c=~0; for(const x of u){ c^=x; for(let k=0;k<8;k++) c=c>>>1^(0xEDB88320&-(c&1)); } return ~c>>>0; };
 const deB64=s=>{ if(typeof s!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(s)||s.length%4) falha(RUIM); const t=atob(s), o=new Uint8Array(t.length); for(let i=0;i<o.length;i++) o[i]=t.charCodeAt(i); return o; };

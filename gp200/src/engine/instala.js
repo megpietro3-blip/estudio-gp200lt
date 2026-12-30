@@ -7,7 +7,7 @@ const PERFIL=0x52333238, NV=124, MAX=57344, BLOCO=128, BLOCO_LT=160, CAT=0x31435
 const VAGAS='0.2.4 0.4.4 0.8.4 0.12.4 0.13.4 0.15.8 0.16.4 0.23.4 0.24.16 0.25.12 0.30.32 1.5.4 2.1.4 2.3.4 2.4.4 2.5.4 2.7.4 2.8.4 2.10.4 2.11.8 2.14.8 2.15.4 2.16.8 2.20.4 2.22.4 2.23.8 2.25.4 2.26.4 2.27.4 2.28.8 2.29.8 2.30.8 2.32.4 2.33.4 2.36.4 3.1.8 3.2.4 3.3.4 3.4.4 3.5.4 3.6.8 3.8.4 3.9.4 3.10.8 3.11.4 3.13.8 3.14.8 3.15.4 3.16.8 3.17.8 3.18.4 3.19.8 3.20.8 3.21.4 3.22.8 3.23.4 3.24.4 3.25.4 3.26.4 3.27.4 3.28.4 3.29.8 3.30.8 3.31.4 3.32.8 3.33.4 3.34.8 3.35.8 3.36.8 3.37.4 3.38.4 3.39.4 3.40.4 3.41.4 3.42.8 3.43.8 3.44.12 3.45.8 3.46.4 3.47.8 3.48.8 3.49.4 3.50.8 3.51.4 3.52.4 3.53.8 3.54.4 3.55.4 3.56.8 3.57.4 3.58.4 3.59.8 3.60.4 3.61.8 3.62.8 3.63.4 3.64.4 3.65.4 3.66.4 3.69.4 3.70.4 4.2.4 6.1.4 6.5.4 7.27.32 8.2.4 8.4.4 8.14.4 8.20.4 9.0.4 9.1.4 9.2.4 9.3.4 9.4.4 9.5.8 9.6.8 9.7.4 9.8.4 9.9.8 9.10.4 9.11.4 9.12.4 9.13.4 9.14.8'.split(' ').map((s,n)=>{ const [f,i,k]=s.split('.').map(Number); return {k:n+1,f,i,cabe:k*1024-16}; });
 const VAGAS0=VAGAS;
 // ordem em que o programa sugere os lugares: primeiro o que faz menos falta. Amplificadores nunca.
-const IDEIA={eco:[109,107,108,106],sala:[122,121,117,118,123,120,112,113,114,111,110,124,119,116,115],livre:[9,10,6,11,105,32,31,30,21,23,20,26,116,115,119,124],pedal:[32,31,30,21,23,20,26,35,34,33,25,24,29],grave:[9,6,11,105,10,32,31,20,26]};
+const IDEIA={eco:[109,107,108,106],sala:[122,121,117,118,123,120,112,113,114,111,110,124,119,116,115],livre:[9,10,6,11,105,32,31,30,21,23,20,26,116,115,119,124],pedal:[32,31,30,21,23,20,26,35,34,33,25,24,29],grave:[9,6,11,105,10,32,31,20,26],copia:[23,30,31,20,26,32,21,35,34,33,25,24,29]};
 // pedal: so lugares de DST, os de 8 KB antes (neles cabe a versao que gasta menos)
 /** Lugares que servem para um efeito que ocupa n bytes, na ordem sugerida. */
 const lugares=(motor,n)=>{ const v=(IDEIA[motor]||IDEIA.livre).map(k=>VAGAS[k-1]).filter(x=>x.cabe>=n); return v.concat(VAGAS.filter(x=>x.f!==3&&x.cabe>=n&&!v.includes(x))); };
@@ -37,7 +37,7 @@ async function grava(mx,k,bytes,crc32,libera,prog){ prog=prog||(()=>{}); const v
 // ---- GP-200LT: receptor nosso (firmware/lt-efeitos). chave = familia*256 + indice; 8 lugares na memoria, e o de fabrica volta ao tirar.
 const LT=(()=>{ const PF=0x3130544c, NV=8, MAX=12240, cabe=MAX-16, FAM=[[0,31],[1,6],[2,38],[6,6],[7,28],[8,22],[9,15]];
   const VAGAS=[].concat(...FAM.map(([f,n])=>[...Array(n).keys()].map(i=>({k:f<<8|i,f,i,cabe})))), vaga=k=>VAGAS.find(v=>v.k===k);
-  const de=m=>IDEIA[m].map(k=>VAGAS0[k-1]).filter(v=>v.f!==3).map(v=>v.f<<8|v.i), I={eco:de('eco'),sala:de('sala'),livre:de('livre'),pedal:de('pedal'),grave:de('grave')};
+  const de=m=>IDEIA[m].map(k=>VAGAS0[k-1]).filter(v=>v.f!==3).map(v=>v.f<<8|v.i), I={eco:de('eco'),sala:de('sala'),livre:de('livre'),pedal:de('pedal'),grave:de('grave'),copia:de('copia')};
   const lugares=(motor,n)=>{ const v=(I[motor]||I.livre).map(vaga).filter(x=>x&&x.cabe>=n); return v.concat(VAGAS.filter(x=>x.cabe>=n&&!v.includes(x))); };
   const MT=Object.assign({},MOTIVO,{10:'já há 8 efeitos seus na pedaleira. Tire um antes de colocar outro'});
   async function ok(mx,op,x,ms){ const r=await mx(op,x||{},ms||4000); if(!r) throw erro('timeout','a pedaleira não respondeu'); if(r.status) throw Object.assign(erro('fx',MT[r.status]||'a pedaleira recusou (código '+r.status+')'),{status:r.status}); return r; }
