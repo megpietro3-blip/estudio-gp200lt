@@ -3,12 +3,14 @@ import sys, os, struct, hashlib, subprocess, tempfile
 from pathlib import Path
 AQ = Path(__file__).resolve().parent; P2F = 0x22D15; v2f = lambda va: P2F + va - 0x80000000 if va >= 0x80000000 else 0x78 + va
 CODE, RAM, FIM = 0x80178100, 0x8017B800, 0x8017C800      # sobra da animacao de abertura original, que o firmware nao le mais
+AB, AB_FIM = 0x80176AC8, 0x80176F00                       # fim da area de codigo dos efeitos proprios (../lt-efeitos usa ate 0x80176AC4; 0x80176F00 em diante e do CAB leve)
 BASE = '0388c15ac0d8bf62'
 def compila(usb0):
     import ziglang; from elftools.elf.elffile import ELFFile
     zig = str(Path(ziglang.__file__).parent / ('zig.exe' if os.name == 'nt' else 'zig'))
     # painel.c primeiro e inteiro (codigo e textos), como na 2.13: o que ja existia fica igual byte a byte. O A/B (ab.c) vem depois, com chamadas curtas e -Oz.
-    ld = 'USB0 = 0x%X; SECTIONS { . = 0x%X; .text : { *p.o(.text*) *p.o(.rodata*) *(.text*) *(.rodata*) } .data : { *(.data*) } . = 0x%X; .bss : { *(EXCLUDE_FILE(*a.o) .bss*) *(EXCLUDE_FILE(*a.o) COMMON) *(.bss*) *(COMMON) } /DISCARD/ : { *(.ARM.*) *(.comment*) } }' % (usb0 | 1, CODE, RAM)
+    # 2.16: o A/B cresceu e nao cabe mais todo junto do painel; o desenho da pagina (e os textos dele) vai para o fim livre da area dos efeitos proprios (AB..AB_FIM, zerado e sem dono na 2.10)
+    ld = 'USB0 = 0x%X; SECTIONS { . = 0x%X; .text : { *p.o(.text*) *p.o(.rodata*) *a.o(.text) } .data : { *(.data*) } .ab 0x%X : { *a.o(.text.abd) *a.o(.rodata*) } . = 0x%X; .bss : { *(EXCLUDE_FILE(*a.o) .bss*) *(EXCLUDE_FILE(*a.o) COMMON) *(.bss*) *(COMMON) } /DISCARD/ : { *(.ARM.*) *(.comment*) } }' % (usb0 | 1, CODE, AB, RAM)
     cc = [zig, 'clang', '-Wall', '-Werror', '-Wno-unused-command-line-argument', '-target', 'thumbv7em-none-eabi', '-mcpu=cortex-m7', '-mfloat-abi=soft', '-ffreestanding', '-fno-builtin', '-c']
     with tempfile.TemporaryDirectory() as t:
         t = Path(t); (t / 'l.ld').write_text(ld)
@@ -16,9 +18,10 @@ def compila(usb0):
         subprocess.run(cc + ['-Oz', AQ / 'ab.c', '-o', t / 'a.o'], check=True)
         subprocess.run([zig, 'ld.lld', '--no-undefined', '-e', 'pn_led', '-T', t / 'l.ld', t / 'p.o', t / 'a.o', '-o', t / 'p.elf'], check=True)
         with open(t / 'p.elf', 'rb') as f:
-            e = ELFFile(f); x = e.get_section_by_name('.text'); b = e.get_section_by_name('.bss'); d = e.get_section_by_name('.data')
+            e = ELFFile(f); x = e.get_section_by_name('.text'); b = e.get_section_by_name('.bss'); d = e.get_section_by_name('.data'); a = e.get_section_by_name('.ab')
             assert x['sh_addr'] == CODE and not (d and d['sh_size']) and b['sh_addr'] >= RAM and b['sh_addr'] + b['sh_size'] <= FIM and CODE + x['sh_size'] <= RAM
-            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith(('pn_', 'cn_', 'p_', 'vx_', 'ab_'))}, b['sh_size']
+            assert a['sh_addr'] == AB and AB + a['sh_size'] <= AB_FIM, ('A/B nao cabe', a['sh_size'], AB_FIM - AB)
+            return x.data(), {s.name: s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols() if s.name.startswith(('pn_', 'cn_', 'p_', 'vx_', 'ab_'))}, b['sh_size'], a.data()
 def mov(alvo, rd=12):      # movw/movt rd, #alvo
     r = b''
     for v, op in ((alvo & 0xFFFF, 0xF240), (alvo >> 16, 0xF2C0)): r += struct.pack('<HH', op | (v >> 11 & 1) << 10 | v >> 12, (v >> 8 & 7) << 12 | rd << 8 | v & 255)
@@ -61,9 +64,10 @@ def cenas(d, troca, sy):
 def aplica(img):
     d = bytearray(img); assert hashlib.sha256(img).hexdigest().startswith(BASE), 'nao e a imagem 2.10'
     def troca(va, novo, velho): o = v2f(va); assert len(novo) == len(velho) and d[o:o + len(velho)] == velho, (hex(va), d[o:o + len(velho)].hex()); d[o:o + len(novo)] = novo
-    usb0 = struct.unpack_from('<I', d, v2f(0x80034588))[0]; c, sy, bss = compila(usb0)
+    usb0 = struct.unpack_from('<I', d, v2f(0x80034588))[0]; c, sy, bss, ab = compila(usb0)
     o = v2f(CODE); d[o:o + FIM - CODE] = c + bytes(FIM - CODE - len(c))
-    troca(0x801765A4, bytes.fromhex('4ff0d70b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 215
+    o = v2f(AB); assert not any(d[o:v2f(AB_FIM)]), 'a area do A/B nao esta livre'; d[o:o + len(ab)] = ab
+    troca(0x801765A4, bytes.fromhex('4ff0d90b'), bytes.fromhex('4ff0d20b'))            # versao que o programa pergunta: 210 -> 217
     troca(0x110C8, mov(sy['pn_nivel'] | 1) + bytes.fromhex('6047'), bytes.fromhex('2de9f047334d8046d700')[:10])      # medidor (bx ip)
     troca(0x80034588, struct.pack('<I', sy['pn_usb'] | 1), struct.pack('<I', usb0))
     troca(0xAC78, mov(sy['pn_led'] | 1) + bytes.fromhex('6047'), bytes.fromhex('132828bf704730b40446'))        # bx ip
@@ -83,10 +87,12 @@ def aplica(img):
         if bytes(d[v2f(o):v2f(o) + 4]) == bl(o, 0x80023B7C): troca(o, bl(o, sy['pn_ab_pinta']), bl(o, 0x80023B7C)); print('pagina', hex(o))
     troca(0x80018E70, bl(0x80018E70, sy['pn_ab_modo']), bl(0x80018E70, 0x80028DF6)); troca(0x80018E96, bl(0x80018E96, sy['pn_ab_texto']), bl(0x80018E96, 0x800150CA))
     o = next(o for o in range(0x12700, 0x12900, 4) if struct.unpack_from('<I', d, v2f(o))[0] == 0x801D1401); troca(o, struct.pack('<I', sy['pn_ab_tela'] | 1), struct.pack('<I', 0x801D1401))
+    # 2.17: giro do PARA e botao Back da tela de Patch Settings passam por nos (tabela de eventos: pares funcao, codigo; 0x0003 = giro do PARA, 0x30A02 = Back)
+    troca(0x800DE2E8, struct.pack('<I', sy['pn_ab_giro'] | 1), struct.pack('<I', 0x80017C89)); troca(0x800DE318, struct.pack('<I', sy['pn_ab_volta'] | 1), struct.pack('<I', 0x80017567))
     cenas(d, troca, sy)
     # 2.15: a lista de funcoes da tela Footswitch (0x80187800) escrevia o nome de cada linha com a rotina de texto de etiqueta (0x80000728), mas as linhas
     # 0x842-0x846 sao botoes: a rotina lia o campo errado, liberava um ponteiro de lixo e a pedaleira travava ao abrir a tela. O original usa a do botao (0x8000BBC6).
     troca(0x80187878, bl(0x80187878, 0x8000BBC6), bl(0x80187878, 0x80000728))
-    d[0x0E] = sum(d[0x30:]) & 0xFF; return bytes(d), len(c), bss, sy
+    d[0x0E] = sum(d[0x30:]) & 0xFF; return bytes(d), len(c) + len(ab), bss, sy
 if __name__ == '__main__':
     n, c, b, sy = aplica(open(sys.argv[1], 'rb').read()); open(sys.argv[2], 'wb').write(n); print('codigo', c, 'ram', b, {k: hex(v) for k, v in sy.items()}, hashlib.sha256(n).hexdigest())

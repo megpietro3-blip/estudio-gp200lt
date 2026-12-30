@@ -36,3 +36,20 @@ Mesmos dois passos da 2.13. Resultado da 2.14b: SHA-256 `3b4ae60ec60dc7b5cc7f9a6
 A lista de funcoes das chaves na tela Footswitch (codigo das chaves da LT, em `0x80187800`) escrevia o nome de cada linha com a rotina de texto de etiqueta, mas essas linhas sao botoes. A rotina lia o campo errado do botao, tentava liberar um ponteiro de lixo e, conforme o que havia na memoria, a pedaleira congelava ao abrir a tela. O erro ja existia na 2.10. O `monta.py` agora troca essa chamada pela rotina do botao, a mesma que o firmware original usa. Tudo o mais e igual a 2.14b; a versao que o programa le passa a 215.
 
 Mesmos dois passos. Resultado: SHA-256 `3c325ed869d18f09741395b05cc3d09cc011fc7a14890664065cfabf15ecab4d`. So testado em emulador.
+
+A 2.15 foi confirmada na pedaleira em 30/12/2026.
+
+## 2.16: tela de editar o A/B
+
+Pagina 3 do FX Loop com a cadeia em tres linhas (A em cima, serie no meio, B embaixo). A ordem nova vai pela mensagem tipo 8 do proprio firmware (tabela `0x80034498`), a mesma que o programa usa. O desenho fica na sobra da area do lt-efeitos (`0x80176AC8` a `0x80176F00`, secao `.ab` no `monta.py`). SHA-256 `63838aa0f002a14562e8a6d24a3509a55ffdb96d4904e3781e0a73b430f87e2e`. Testada na pedaleira: os botoes funcionam, mas nao dava para por mais de dois blocos no B do jeito que o Pietro queria.
+
+## 2.17: o A/B do jeito do Pietro
+
+- Girar o PARA escolhe o bloco e nao sai mais da tela. Clicar no PARA liga o modo mover: o giro anda com o bloco na linha dele. Outro clique solta.
+- Botao do meio: o bloco escolhido vai para o A (girando para cima) ou para o fim do B (para baixo).
+- Botao da esquerda girado para a esquerda puxa para dentro do A/B o bloco que esta a esquerda; para a direita, devolve. O da direita faz o mesmo do outro lado.
+- So o Back sai da edicao (volta para a pagina do liga/desliga).
+
+O giro do PARA e o Back chegam pela tabela de eventos da tela de Patch Settings (`0x800DE2E8`: pares funcao, codigo; `0x0003` = giro do PARA, `0x30A02` = Back). O `monta.py` troca as duas funcoes pelas nossas, que chamam as de fabrica fora da pagina 3. Parte da cadeia (separar, tirar e por bloco) mora na secao `.ab` para caber. A versao que o programa le passa a 217.
+
+Mesmos dois passos. Resultado: SHA-256 `2ef279720bd020eebe73c6c3a7a3d78ff9b30e1386f1bff9a67342cf4c13fef4`. So testado em emulador: 25 provas novas do A/B (`t_ab3.js`), provas do VFX e do afinador iguais a 2.15, Footswitch abre sem travar.
