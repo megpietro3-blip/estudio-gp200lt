@@ -174,7 +174,7 @@ Abrir .fxlab|Open .fxlab|Abrir .fxlab
 Tirar “|Remove “|Quitar “
 Pronto:|Done:|Listo:
 Pronto|Done|Listo
-Voltar tudo|Restore everything|Volver todo
+Voltar tudo|Restore everything|Restaurar todo
 Ambiente, bem espacial|Ambient, very spacious|Ambiental, muy espacial
 Quem pensa|Who does the thinking|Quién piensa
 Chave guardada neste computador.|Key stored on this computer.|Clave guardada en esta computadora.
@@ -306,8 +306,8 @@ nomes longos demais|names too long|nombres demasiado largos
 , arquivo tem|, the file has|, el archivo tiene
 captura recusada:|capture refused:|captura rechazada:
 blob recusado:|blob refused:|blob rechazado:
-biquad pre instavel|unstable pre biquad|biquad pre inestable
-biquad pos instavel|unstable post biquad|biquad post inestable
+biquad pre instável|unstable pre biquad|biquad pre inestable
+biquad pos instável|unstable post biquad|biquad post inestable
 : valor nao finito|: non-finite value|: valor no finito
 varredura log|log sweep|barrido log
 . quanto (|. quanto (|. quanto (

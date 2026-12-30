@@ -60,8 +60,8 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const itp=(xs,ys,x)=>{if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(x<=xs[i])return ys[i-1]+(ys[i]-ys[i-1])*(x-xs[i-1])/Math.max(1e-9,xs[i]-xs[i-1]);return ys[ys.length-1];};
 /** net(x)->y at fs (48 kHz). Returns the curves the firmware interpolates. tick(fraction) optional. */
 function calibrate(net,{x=testSignal(),fs=48000,tick=()=>{},opt=O}={}){
- const zero=net(new Float32Array(256)),dc=zero[255];/* the pedal's engine removes this idle offset itself */if(!Number.isFinite(dc)||Math.abs(dc)>1)throw Error('captura instavel em silencio');
- const f0=feat(net(x),fs);if(!(f0.L>-80&&f0.pk<20))throw Error('captura muda ou com nivel fora do normal');
+ const zero=net(new Float32Array(256)),dc=zero[255];/* the pedal's engine removes this idle offset itself */if(!Number.isFinite(dc)||Math.abs(dc)>1)throw Error('captura instável em silêncio');
+ const f0=feat(net(x),fs);if(!(f0.L>-80&&f0.pk<20))throw Error('captura muda ou com nível fora do normal');
  // 1. down: lower the drive until the capture answers linearly (or the range ends); s = accumulated audible change
  const X=[0],S=[0],L=[f0.L],Q=[f0.pk];let last=f0;
  for(let d=-opt.step;d>=opt.minDb;d-=opt.step){const f=feat(net(x.map(v=>v*lin(d))),fs);if(!Number.isFinite(f.L))break;const e=dist(last,f),sl=(last.L-f.L)/opt.step;if(sl>1.35||f0.L-f.L>opt.makeupMax)break; // the capture collapses below here (no training data): stay above

@@ -12,8 +12,8 @@ Editores no oficiales para las pedaleras GP-200 y GP-200LT, en Windows y Mac. Ed
 
 | Tu pedalera | Windows | Mac |
 |---|---|---|
-| **GP-200** (común) | `GP-200-Windows-2.24.exe` | `GP-200-Mac-2.24.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.24.exe` | `GP-200LT-Mac-2.24.zip` |
+| **GP-200** (común) | `GP-200-Windows-2.25.exe` | `GP-200-Mac-2.25.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.25.exe` | `GP-200LT-Mac-2.25.zip` |
 
 Los cuatro están en **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/latest)**.
 
@@ -27,7 +27,7 @@ Cada programa solo funciona con su propia pedalera y rechaza la otra. Ninguno si
 
 - **IA de sonidos**: describe un sonido, una canción o un guitarrista, y arma el preset. [Cómo usarla](#ia).
 - **Efectos propios**: pide un delay, un reverb, un compresor o lo que imagines. La IA crea un efecto nuevo, lo escuchas en la computadora y lo pones en la pedalera. [Cómo usarlos](#efectos-propios).
-- **Copiar un sonido**: copia un plugin, un pedal o un aparato dentro de la pedalera y muestra la nota de parecido. [Cómo usar](#copiar-un-sonido).
+- **Copiar un sonido**: copia un plugin, un pedal o un aparato dentro de la pedalera y muestra la nota de parecido. [Cómo usarlo](#copiar-un-sonido).
 - **Crear/Importar** (GP-200LT): elige el bloque y pide el sonido por nombre, describiéndolo, desde un archivo o desde un enlace. Busca capturas NAM e IR en TONE3000, lee cualquier archivo por su contenido y revisa autor, licencia y slot antes de grabar. Convierte presets del Helix (`.hlx`) a los bloques de la pedalera, mostrando qué quedó igual, parecido o fuera.
 - **Equipos en 3D**: cada pedal, ampli y caja aparece como un equipo real, con animación al cambiar. Los knobs del dibujo también giran. En una computadora lenta, apágalo con el botón **?**.
 - **Colores a tu gusto**: morado, azul marino, negro, blanco, vino, rosa, dorado, el original o cualquier color que elijas. [Cómo cambiarlos](#colores).
@@ -49,7 +49,7 @@ Cada programa solo funciona con su propia pedalera y rechaza la otra. Ninguno si
 - **Medidor de procesador** en la GP-200LT: muestra cuánto pesa el preset y qué pedales se pausaron para que el sonido no se trabe.
 - Ajustes generales: entrada y salida, USB, MIDI, EQ global, pulsadores y pedales externos.
 - Copia de seguridad y restauración de los presets, abrir y exportar `.prst`.
-- El preset que reemplazas queda guardado en el ordenador: **Backup > Presets reemplazados…** (los últimos 300, sin las escenas).
+- El preset que reemplazas queda guardado en la computadora: **Backup > Presets reemplazados…** (los últimos 300, sin las escenas).
 - Filtro de seguridad: solo se envían a la pedalera los mensajes de una lista cerrada.
 
 Las escenas, el NAM, la cadena A/B, los efectos propios, la imagen al encender y el cambio libre de efectos **necesitan un firmware modificado**. En el original no funcionan.
@@ -193,7 +193,7 @@ Haz clic en **Looper**, al lado de la batería. El panel controla el looper que 
 - **Deshacer** y **Rehacer** (Ctrl+Z y Ctrl+Y) recorren los cambios del preset abierto, paso a paso.
 - **Como estaba** devuelve el preset a lo que está guardado en la pedalera.
 - Cada bloque muestra cuánto procesador usa. En la **GP-200LT** el número viene de la pedalera. En la **GP-200** común es una estimación (por eso el `~`): el valor real aparece en su pantalla.
-- En la **GP-200LT**, la ventana **Efectos** tiene **Volver todo a fábrica**.
+- En la **GP-200LT**, la ventana **Efectos** tiene **Restaurar todo de fábrica**.
 
 ## Modo show
 
@@ -256,7 +256,7 @@ Las **escenas** también quedan fuera. Restaurar una copia o deshacer un guardad
 
 ## "Puede contener malware": qué hacer
 
-Este aviso aparece porque el programa no está firmado: las firmas de Apple y de Microsoft son pagas, y este es un proyecto gratuito de un fan. No quiere decir que se encontró un virus, solo que Apple o Microsoft no conocen el programa. Todo el código está abierto aquí, para quien quiera revisarlo. Descárgalo **solo desde esta página**.
+Este aviso aparece porque el programa no está firmado: las firmas de Apple y de Microsoft se pagan, y este es un proyecto gratuito de un fan. No quiere decir que se encontró un virus, solo que Apple o Microsoft no conocen el programa. Todo el código está abierto aquí, para quien quiera revisarlo. Descárgalo **solo desde esta página**.
 
 ### En la Mac
 
@@ -277,7 +277,7 @@ Si aparece la pantalla azul **"Windows protegió su PC"**:
 1. Haz clic en **Más información**.
 2. Haz clic en **Ejecutar de todas formas**.
 
-Si el navegador retiene la descarga, abre la lista de descargas y elige **Conservar**. Si el antivirus señala un virus por su nombre, no lo fuerces: abre una issue y cuéntame cuál fue.
+Si el navegador retiene la descarga, abre la lista de descargas y elige **Conservar**. Si el antivirus señala un virus por su nombre, no lo fuerces: abre un issue y cuéntame cuál fue.
 
 ## Pantallas
 
@@ -366,7 +366,7 @@ Mac (crea los dos `.zip` en `dist`; necesita Python 3 con Pillow):
 python mac/build.py
 ```
 
-El código de este repositorio se genera a partir del [de portugués](https://github.com/megpietro3-blip/estudio-gp200lt), donde ocurre el desarrollo: cambian los textos, la lógica es la misma. Los comentarios del código y algunas notas técnicas siguen en portugués. Las pruebas también están allí.
+El código de este repositorio se genera a partir del [repositorio en portugués](https://github.com/megpietro3-blip/estudio-gp200lt), donde ocurre el desarrollo: cambian los textos, la lógica es la misma. Los comentarios del código y algunas notas técnicas siguen en portugués. Las pruebas también están allí.
 
 ## Carpetas
 
@@ -392,4 +392,4 @@ El código de este repositorio se genera a partir del [de portugués](https://gi
 
 Proyecto de un fan, gratuito y no oficial, sin relación con Valeton. "Valeton", "GP-200" y "GP-200LT" son marcas de sus dueños y aparecen solo para decir con qué equipo funciona el programa. Los dibujos de la pantalla son nuestros; las figuras oficiales y el firmware oficial no vienen incluidos.
 
-Si eres titular de algún derecho y quieres que algo se corrija, se acredite o se retire, [abre una issue](https://github.com/megpietro3-blip/estudio-gp200lt-es/issues). Respondo y lo ajusto.
+Si eres titular de algún derecho y quieres que algo se corrija, se acredite o se retire, [abre un issue](https://github.com/megpietro3-blip/estudio-gp200lt-es/issues). Respondo y lo ajusto.

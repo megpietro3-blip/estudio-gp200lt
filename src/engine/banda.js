@@ -339,7 +339,8 @@ function riffIA(lst,o){ o=o||{}; const tom={raiz:md((o.tom||{}).raiz|0,12),modo:
   return {notas:tudo,passos:P,compassos:2,escala:ek,tom,estilo:est,compasso:comp,tab:t?t.texto:'',pos:t?t.pos:[]}; }
 
 // ---------------------------------------------------------------- sons (tudo sintetizado aqui)
-const TS=new Float32Array(4097); for(let i=0;i<=4096;i++) TS[i]=Math.sin(2*Math.PI*i/4096);
+// tabelas de seno e de orgao: so sao calculadas no primeiro som (tabelas()), nao na abertura do programa
+const TS=new Float32Array(4097), ORG=new Float32Array(4097); let tab0=false;
 const sen=p=>{ p-=Math.floor(p); const x=p*4096, i=x|0; return TS[i]+(TS[i+1]-TS[i])*(x-i); };
 /** Filtro de estado (passa-baixa 'l', passa-alta 'h', passa-faixa 'b'), aplicado no proprio vetor. */
 function svf(x,sr,fc,q,t){ const g=Math.tan(Math.PI*Math.min(fc,sr*.45)/sr), k=1/q, a1=1/(1+g*(g+k)), a2=g*a1, a3=g*a2; let s1=0,s2=0;
@@ -348,7 +349,7 @@ const blep=(t,dt)=>{ if(t<dt){ t/=dt; return t+t-t*t-1; } if(t>1-dt){ t=(t-1)/dt
 const KITS={rock:{K:{f0:150,f1:52,tp:.035,ta:.16,cl:.35,dr:1.6,cf:3000},S:{tom:.45,tr:.07,ru:.16,br:1},H:1},metal:{K:{f0:185,f1:58,tp:.02,ta:.11,cl:.9,dr:2.2,cf:4500},S:{tom:.4,tr:.06,ru:.13,br:1.3},H:1.1},macio:{K:{f0:112,f1:50,tp:.05,ta:.2,cl:.08,dr:1.1,cf:2000},S:{tom:.55,tr:.08,ru:.2,br:.7},H:.85}};
 const BANCO=new Map();
 /** Pecas da bateria, 4 versoes de cada para nao soar como metralhadora. */
-function kit(sr,nome){ const id=sr+':'+nome; if(BANCO.has(id)) return BANCO.get(id); const Q=KITS[nome]||KITS.rock, r=rng(nome.length*977+sr), ru=n=>{ const x=new Float32Array(n); for(let i=0;i<n;i++) x[i]=r()*2-1; return x; };
+function kit(sr,nome){ tabelas(); const id=sr+':'+nome; if(BANCO.has(id)) return BANCO.get(id); const Q=KITS[nome]||KITS.rock, r=rng(nome.length*977+sr), ru=n=>{ const x=new Float32Array(n); for(let i=0;i<n;i++) x[i]=r()*2-1; return x; };
   const norm=x=>{ let p=0; for(const v of x){ const a=Math.abs(v); if(a>p) p=a; } if(p>0) for(let i=0;i<x.length;i++) x[i]/=p; const f=Math.min(x.length,Math.round(sr*.004)); for(let i=0;i<f;i++) x[x.length-1-i]*=i/f; return x; };
   const metal=(n,k,tau,hp,ruido,sem)=>{ const F=[205.3,304.4,369.6,522.7,540,800].map(f=>f*k*(1+(sem-1.5)*.006)), ph=F.map(()=>r()), x=new Float32Array(n), z=ru(n); for(let i=0;i<n;i++){ let s=0; for(let j=0;j<6;j++){ ph[j]+=F[j]/sr; ph[j]-=Math.floor(ph[j]); s+=ph[j]<.5?1:-1; } x[i]=(s/6*(1-ruido)+z[i]*ruido); } svf(x,sr,hp,.8,'h'); svf(x,sr,hp*1.05,.7,'h'); svf(x,sr,hp*1.6,.6,'l'); svf(x,sr,hp*2.2,.7,'l'); for(let i=0;i<n;i++) x[i]*=Math.exp(-i/sr/tau); return norm(x); };
   const bumbo=v=>{ const o=Q.K, n=Math.round(sr*.6), x=new Float32Array(n); let ph=0; const d=1+(v-1.5)*.015; for(let i=0;i<n;i++){ const t=i/sr, f=(o.f1+(o.f0-o.f1)*Math.exp(-t/o.tp))*d; ph+=f/sr; x[i]=sen(ph)*Math.exp(-t/o.ta); }
@@ -367,14 +368,14 @@ function sala(L,R,sr,mix){ if(!(mix>0)) return; const n=L.length, k=sr/44100, en
     for(let i=0;i<n;i++) x[i]+=w[i]*mix*.18; } }
 const SOMB={rock:{br:1,dr:1.8,sub:.45,tau:.11},metal:{br:1.3,dr:2.6,sub:.4,tau:.08},macio:{br:.4,dr:1,sub:.7,tau:.16},funk:{br:1.25,dr:1.2,sub:.5,tau:.06}};
 const th=x=>x<-3?-1:x>3?1:x*(27+x*x)/(27+9*x*x);
-const ORG=new Float32Array(4097); { let m=0; for(let i=0;i<=4096;i++){ const p=i/4096, v=sen(p)+.7*sen(2*p)+.5*sen(3*p)+.3*sen(4*p)+.15*sen(6*p); ORG[i]=v; m=Math.max(m,Math.abs(v)); } for(let i=0;i<=4096;i++) ORG[i]=th(1.2*ORG[i]/m)/th(1.2); }
+function tabelas(){ if(tab0) return; tab0=true; for(let i=0;i<=4096;i++) TS[i]=Math.sin(2*Math.PI*i/4096); { let m=0; for(let i=0;i<=4096;i++){ const p=i/4096, v=sen(p)+.7*sen(2*p)+.5*sen(3*p)+.3*sen(4*p)+.15*sen(6*p); ORG[i]=v; m=Math.max(m,Math.abs(v)); } for(let i=0;i<=4096;i++) ORG[i]=th(1.2*ORG[i]/m)/th(1.2); } }
 const org=p=>{ p-=Math.floor(p); const x=p*4096, i=x|0; return ORG[i]+(ORG[i+1]-ORG[i])*(x-i); };
-function notaBx(M,sr,t0,dur,midi,v,o,morto){ const f=440*Math.pow(2,(midi-69)/12), rel=.035, d=morto?.045:Math.max(.04,dur), n=Math.round((d+rel)*sr), i0=Math.round(t0*sr), dt=f/sr, nd=Math.round(d*sr), ka=1/(.004*sr), k1=Math.exp(-1/(.12*sr)), k2=Math.exp(-4/(rel*sr)), kf=Math.exp(-16/(o.tau*sr)), dr=th(o.dr);
+function notaBx(M,sr,t0,dur,midi,v,o,morto){ tabelas(); const f=440*Math.pow(2,(midi-69)/12), rel=.035, d=morto?.045:Math.max(.04,dur), n=Math.round((d+rel)*sr), i0=Math.round(t0*sr), dt=f/sr, nd=Math.round(d*sr), ka=1/(.004*sr), k1=Math.exp(-1/(.12*sr)), k2=Math.exp(-4/(rel*sr)), kf=Math.exp(-16/(o.tau*sr)), dr=th(o.dr);
   let ph=0,s1=0,s2=0,a1=0,a2=0,a3=0,e1=1,e2=1,ef=1,at=0; const fb=f*2+150, fa=o.br*(morto?300:1400)*v;
   for(let i=0;i<n;i++){ const j=i0+i; if(j>=M.length) break; if((i&15)===0){ const fc=Math.min(sr*.4,fb+fa*ef); ef*=kf; const g=Math.tan(Math.PI*fc/sr); a1=1/(1+g*(g+1.111)); a2=g*a1; a3=g*a2; }
     let s=2*ph-1-blep(ph,dt); ph+=dt; if(ph>=1) ph-=1; s=.6*s+o.sub*sen(ph); const v3=s-s2, v1=a1*s1+a2*v3, v2=s2+a2*s1+a3*v3; s1=2*v1-s1; s2=2*v2-s2;
     if(at<1) at=Math.min(1,at+ka); let en; if(i<nd){ en=.7+.3*e1; e1*=k1; } else{ en=(.7+.3*e1)*e2; e2*=k2; } if(j>=0) M[j]+=th(v2*o.dr)/dr*en*at*v; } }
-function notaTec(L,R,sr,t0,dur,midi,v,tipo,pan){ const f=440*Math.pow(2,(midi-69)/12), pad=tipo==='pad', pia=tipo==='piano', rel=pad?.6:pia?.18:.03, n=Math.round((dur+rel)*sr), i0=Math.round(t0*sr), nd=Math.round(dur*sr), gl=Math.cos((pan+1)*Math.PI/4), gr=Math.sin((pan+1)*Math.PI/4);
+function notaTec(L,R,sr,t0,dur,midi,v,tipo,pan){ tabelas(); const f=440*Math.pow(2,(midi-69)/12), pad=tipo==='pad', pia=tipo==='piano', rel=pad?.6:pia?.18:.03, n=Math.round((dur+rel)*sr), i0=Math.round(t0*sr), nd=Math.round(dur*sr), gl=Math.cos((pan+1)*Math.PI/4), gr=Math.sin((pan+1)*Math.PI/4);
   let p1=0,p2=0,s1=0,s2=0,at=0,eI=1,eA=1,eR=1,eP=1,vb=0; const dt=f/sr, d1=f*1.0035/sr, d2=f*.9965/sr, g=Math.tan(Math.PI*Math.min(1800,sr*.4)/sr), a1=1/(1+g*(g+1.25)), a2=g*a1, a3=g*a2;
   const ka=1/((pad?.25:pia?.002:.006)*sr), kR=Math.exp(-4/(rel*sr)), kI=Math.exp(-1/(.45*sr)), kA=Math.exp(-1/(1.6*sr)), kP=Math.exp(-1/(.15*sr)), I0=.6+1.2*v, nt=Math.round(.1*sr), vs=5.5/sr;
   for(let i=0;i<n;i++){ const j=i0+i; if(j>=L.length) break; let s;
@@ -443,19 +444,31 @@ const tx={type:'string'}, nu={type:'number'};
 const ESQ={type:'object',properties:{estilo:{type:'string',enum:IDS},intensidade:nu,teclado:{type:'string',enum:['off','pad','piano','orgao']},bumbo:tx,caixa:tx,chimbal:tx,baixo:tx,viradas:nu,riff:{type:'array',items:{type:'object',properties:{passo:nu,grau:nu,oitava:nu,duracao:nu},required:['passo','grau','oitava','duracao']}}},required:['estilo','intensidade','teclado','bumbo','caixa','chimbal','baixo','viradas','riff']};
 /** O que a IA recebe de fixo. O servidor so aceita textos com assinatura conhecida: mudou aqui, muda la (servidor/assina.js). */
 const base=()=>JSON.stringify({sistema:SISTEMA,esquema:ESQ});
-/** Resumo da gravacao em texto curto (vai antes do pedido da pessoa). */
-function contexto(o){ const P=(COMP[o.compasso]||COMP['4/4']).b*(COMP[o.compasso]||COMP['4/4']).s, ac=(o.acordes||[]).filter(Boolean), fo=(o.forca||[]).slice(0,24).map(v=>Math.round(cl(+v||0,0,1)*9)).join('');
-  return 'Take: '+Math.round(o.bpm)+' bpm, '+(COMP[o.compasso]?o.compasso:'4/4')+', '+P+' steps per bar, key '+NOTAS[md(o.tom.raiz|0,12)]+(o.tom.modo==='M'?' major':' minor')+', '+ac.length+' bars, chords '+ac.slice(0,24).map(nomeAcorde).join(' ')+(ac.length>24?' ...':'')+(fo?', guitar loudness per bar '+fo:'')+'. Now: '+(o.estilo||'rock')+', intensity '+Math.round(cl(+o.intensidade||0,0,1)*100)+'. Wish: '; }
+/** O que a pessoa escreveu com todas as letras (de palavras()), em ingles curto, para a IA nao ir contra. */
+function fixos(w){ if(!w) return ''; const p=[]; if(w.estilo) p.push('style '+w.estilo); if(w.teclado) p.push('keys '+w.teclado); if(w.rapido) p.push('busy fast drums at the same tempo'); if(w.intensidade!=null) p.push(w.intensidade>=.7?'strong':w.intensidade<=.3?'soft':'medium'); return p.length?' The guitarist asked for: '+p.join(', ')+'.':''; }
+/** Resumo da gravacao em texto curto (vai antes do pedido da pessoa). max: tamanho maximo; acordes que se repetem viram um ciclo, e o que nao cabe sai primeiro. */
+function contexto(o,max){ max=max||300; const C=COMP[o.compasso]?o.compasso:'4/4', P=COMP[C].b*COMP[C].s, ac=(o.acordes||[]).filter(Boolean), nm=ac.map(nomeAcorde); let per=0;
+  for(let p=1;p<=8;p++) if(nm.length>=2*p&&nm.every((x,i)=>x===nm[i%p])){ per=p; break; }
+  const acs=n=>per?'chords in a loop of '+per+' bars: '+nm.slice(0,per).join(' '):'chords '+nm.slice(0,n).join(' ')+(nm.length>n?' ...':''), fo=n=>(o.forca||[]).slice(0,n).map(v=>Math.round(cl(+v||0,0,1)*9)).join('');
+  const monta=(n,f)=>'Take: '+Math.round(o.bpm)+' bpm, '+C+', '+P+' steps per bar, key '+NOTAS[md(o.tom.raiz|0,12)]+(o.tom.modo==='M'?' major':' minor')+', '+ac.length+' bars, '+acs(n)+(f&&fo(f)?', guitar loudness per bar '+fo(f):'')+'. Now: '+(o.estilo||'rock')+', intensity '+Math.round(cl(+o.intensidade||0,0,1)*100)+'.'+fixos(o.fixo)+' Wish: ';
+  for(const [n,f] of [[24,24],[16,16],[12,8],[8,0],[4,0]]){ const t=monta(n,f); if(t.length<=max) return t; } return monta(2,0).slice(0,max); }
+// nomes que a IA as vezes usa no lugar dos ids
+const APEST=[[/hard ?rock|classic rock/,'hard'],[/heavy|thrash|metal/,'metal'],[/bossa/,'bossa'],[/ballad|slow/,'balada'],[/shuffle|blues/,'blues'],[/punk/,'punk'],[/funk/,'funk'],[/reggae|ska/,'reggae'],[/\bpop\b/,'pop'],[/rock/,'rock']];
+const APTEC=[[/^(off|none|no|sem|nenhum|nada|sin|ninguno)\b/,'off'],[/org/,'orgao'],[/piano|rhodes|wurli/,'piano'],[/pad|string|synth|cama/,'pad']];
+/** Uma linha de bateria ou baixo com o tamanho certo. Conserta o que da para consertar: maiusculas, barras, espacos no lugar de pausa, dois compassos, meio compasso. */
+function linha(v,P,ok,tem){ v=String(v==null?'':v).toLowerCase(); if(!v.trim()) return null; if(/ /.test(v.trim())&&v.replace(/\s+$/,'').length<=P&&v.replace(/\s+$/,'').length>=P-1) v=v.replace(/\s+$/,'').replace(/ /g,'.').padEnd(P,'.'); else v=v.replace(/[\s|\/]/g,'');
+  if(v.length>P&&v.length%P===0) v=v.slice(0,P); else if(v.length<P&&v.length>=2&&P%v.length===0) v=v.repeat(P/v.length); return v.length===P&&ok.test(v)&&tem.test(v)?v:null; }
 /** Confere a resposta da IA. Linha que nao serve volta vazia (fica a do estilo). Lanca erro se nem o estilo serve. */
-function conferirIA(r,P){ if(!r||typeof r!=='object') throw Error('resposta vazia'); const est=String(r.estilo||'').toLowerCase().trim(); if(!ESTILOS[est]) throw Error('estilo desconhecido');
-  const L=(v,ok,tem)=>{ v=String(v==null?'':v).replace(/\s/g,''); return v.length===P&&ok.test(v)&&tem.test(v)?v:null; };
-  const padrao={K:L(r.bumbo,/^[xo.]+$/,/x/),S:L(r.caixa,/^[xo.]+$/,/[xo]/),H:L(r.chimbal,/^[xo.ar]+$/,/[xoar]/),B:L(r.baixo,/^[x58a.-]+$/,/^[x58a]/)};
-  const lst=Array.isArray(r.riff)?r.riff.slice(0,32).map(z=>({s:Math.round(+(z&&z.passo)),g:Math.round(+(z&&z.grau)),o:cl(Math.round(+(z&&z.oitava))||0,-1,1),len:cl(Math.round(+(z&&z.duracao))||1,1,8)})).filter(z=>Number.isFinite(z.s)&&z.s>=0&&z.s<2*P&&z.g>=1&&z.g<=7).sort((a,b)=>a.s-b.s):[];
-  return {estilo:est,intensidade:cl((+r.intensidade||50)/100,0,1),teclado:['off','pad','piano','orgao'].includes(r.teclado)?r.teclado:'auto',padrao,viradas:+r.viradas===4?4:8,riff:lst.length>=2?lst:null}; }
+function conferirIA(r,P){ if(!r||typeof r!=='object') throw Object.assign(Error('resposta vazia'),{en:'it was empty'}); let est=String(r.estilo||'').toLowerCase().trim(); if(!ESTILOS[est]){ const a=APEST.find(([re])=>re.test(est)); est=a?a[1]:''; } if(!ESTILOS[est]) throw Object.assign(Error('estilo desconhecido'),{en:'"estilo" must be one of '+IDS.join(', ')});
+  const padrao={K:linha(r.bumbo,P,/^[xo.]+$/,/x/),S:linha(r.caixa,P,/^[xo.]+$/,/[xo]/),H:linha(r.chimbal,P,/^[xo.ar]+$/,/[xoar]/),B:linha(r.baixo,P,/^[x58a.-]+$/,/^[x58a]/)};
+  const lst=Array.isArray(r.riff)?r.riff.slice(0,32).map(z=>{ let g=Math.round(+(z&&z.grau)), o=Math.round(+(z&&z.oitava))||0; if(g>7&&g<=14){ g-=7; o++; } return {s:Math.round(+(z&&z.passo)),g,o:cl(o,-1,1),len:cl(Math.round(+(z&&z.duracao))||1,1,8)}; }).filter(z=>Number.isFinite(z.s)&&z.s>=0&&z.s<2*P&&z.g>=1&&z.g<=7).sort((a,b)=>a.s-b.s):[];
+  const iv=+r.intensidade, it=Number.isFinite(iv)&&iv>0?(iv<1&&!Number.isInteger(iv)?iv:iv/100):.5, tc=String(r.teclado==null?'':r.teclado).toLowerCase().trim(), tk=['off','pad','piano','orgao','auto'].includes(tc)?tc:((APTEC.find(([re])=>re.test(tc))||[])[1]||'auto');
+  return {estilo:est,intensidade:cl(it,0,1),teclado:tk,padrao,viradas:(String(r.viradas).match(/\d+/)||[])[0]==='4'?4:8,riff:lst.length>=2?lst:null}; }
 const TIM=()=>typeof TIMBRE!=='undefined'?TIMBRE:(typeof require==='function'?require('./timbre.js'):null);
-/** o: {ctx (resultado de contexto()), desejo, passos, chave, servidor, buscar}. Mesmo caminho da IA de timbres. */
-function pedirIA(o){ const T=TIM(); if(!T) return Promise.reject(erro('semia','sem IA')); const lim=T.MAXP||400, d=String(o.desejo||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,Math.max(60,lim-o.ctx.length));
-  return T.conversar({base:base(),pedido:o.ctx+(d||'follow the take'),antes:null,chave:o.chave,servidor:o.servidor,buscar:o.buscar,conferir:r=>conferirIA(r,o.passos)}); }
+/** o: {ctx (texto de contexto(), ou o objeto que vai para contexto()), desejo, passos, chave, servidor, buscar, sinal}. Mesmo caminho da IA de timbres.
+    Com o objeto, o resumo encolhe para o pedido da pessoa caber inteiro. A banda tem plano B (as regras), entao espera menos pela IA. */
+function pedirIA(o){ const T=TIM(); if(!T) return Promise.reject(erro('semia','sem IA')); const lim=T.MAXP||400, d=String(o.desejo||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim(), ctx=typeof o.ctx==='string'?o.ctx:contexto(o.ctx,lim-Math.min(d.length,200)), dd=d.slice(0,Math.max(60,lim-ctx.length));
+  return T.conversar({base:base(),pedido:ctx+(dd||'follow the take'),antes:null,chave:o.chave,servidor:o.servidor,buscar:o.buscar,sinal:o.sinal,ms:o.ms||25000,pausa:o.pausa===undefined?800:o.pausa,conferir:r=>conferirIA(r,o.passos)}); }
 /** Sem internet: o pedido escrito vira estilo, forca e teclado por palavras (portugues, ingles e espanhol). */
 function palavras(s){ const t=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(), o={}; const tem=re=>re.test(t);
   const E=[[/metal|thrash|djent|death|heavy/,'metal'],[/hard ?rock|classic rock|anos 70|anos 80/,'hard'],[/punk|hardcore/,'punk'],[/blues|shuffle/,'blues'],[/funk|groove|black music/,'funk'],[/reggae|ska/,'reggae'],[/bossa|mpb|jazz|samba/,'bossa'],[/balad|ballad|romant|lent[oa]|slow/,'balada'],[/\bpop\b/,'pop'],[/rock/,'rock']];
@@ -469,11 +482,13 @@ function palavras(s){ const t=String(s||'').normalize('NFD').replace(/[\u0300-\u
 
 /**
  * Junta o que esta na tela (pl), as palavras do pedido (w, de palavras()) e a sugestao da IA (sug, de conferirIA()).
- * O estilo vem da IA. Forca e teclado escritos pela pessoa valem mais que uma IA morna: a IA so ganha se for ainda mais longe na mesma direcao.
+ * O estilo vem da IA, se for o escrito ou um vizinho dele. Forca e teclado escritos pela pessoa valem mais que uma IA morna: a IA so ganha se for ainda mais longe na mesma direcao.
  * Pedir bateria rapida sem dizer a forca deixa a banda pelo menos em 70%.
  */
+// estilos vizinhos: a IA pode trocar o estilo escrito por um destes (rock pode virar hard rock), mas nao por um distante (metal nao vira bossa)
+const VIZ={rock:'hard pop punk metal blues',hard:'rock metal punk',metal:'hard',punk:'rock hard',pop:'rock balada funk',balada:'pop bossa',blues:'rock funk',funk:'pop blues',reggae:'',bossa:'balada'};
 function decide(pl,w,sug){ const o={...pl}; w=w||{}; if(w.estilo) o.estilo=w.estilo; if(w.teclado) o.teclado=w.teclado;
-  if(sug){ o.estilo=sug.estilo; o.intensidade=sug.intensidade; if(sug.teclado!=='auto'&&!w.teclado) o.teclado=sug.teclado; }
+  if(sug){ o.estilo=w.estilo&&sug.estilo!==w.estilo&&!(VIZ[w.estilo]||'').split(' ').includes(sug.estilo)?w.estilo:sug.estilo; o.intensidade=sug.intensidade; if(sug.teclado!=='auto'&&!w.teclado) o.teclado=sug.teclado; }
   if(w.intensidade!=null){ const ia=sug?sug.intensidade:null; o.intensidade=ia!=null&&(w.intensidade>=.5?ia>w.intensidade:ia<w.intensidade)?ia:w.intensidade; }
   else if(w.rapido) o.intensidade=Math.max(+o.intensidade||0,.7);
   o.rapido=!!w.rapido; return o; }
@@ -517,7 +532,7 @@ function ui(x){ const {esc,toast,ls}=x, cfg=Object.assign({estilo:'rock',int:55,
   async function cria(nova){ if(ocup) return; ocup=true; trava(true); try{ if(!await pronto()) return; const f=take(), c=campos(), d=E('#bd-desc').value.trim(); if(nova&&!arr) nova=false;
       let pl={estilo:E('#bd-est').value,intensidade:+E('#bd-int').value/100,teclado:E('#bd-tec').value};
       if(nova) sem++; else{ sug=null; const w=d?palavras(d):{}; if(d){ Object.assign(pl,w); const q=x.ia?x.ia():null; if(q&&(q.chave||q.servidor)&&!(typeof navigator!=='undefined'&&navigator.onLine===false)){ status('A IA está pensando na base…');
-          try{ sug=await pedirIA({ctx:contexto({...c,...pl}),desejo:d,passos:COMP[c.compasso].b*COMP[c.compasso].s,chave:q.chave,servidor:q.servidor}); sug.P=COMP[c.compasso].b*COMP[c.compasso].s; }catch(e){ sug=null; toast('A IA não respondeu agora. Montei a base com as regras do programa.'); } } }
+          try{ sug=await pedirIA({ctx:{...c,...pl,fixo:w},desejo:d,passos:COMP[c.compasso].b*COMP[c.compasso].s,chave:q.chave,servidor:q.servidor}); sug.P=COMP[c.compasso].b*COMP[c.compasso].s; }catch(e){ sug=null; toast(e.code==='cota'?'A IA está sem cota agora. Montei a base com as regras do programa.':'A IA não respondeu agora. Montei a base com as regras do programa.'); } } }
         pl=decide(pl,w,sug); rap=pl.rapido; }
       E('#bd-est').value=pl.estilo; E('#bd-int').value=Math.round(pl.intensidade*100); E('#bd-tec').value=pl.teclado; Object.assign(cfg,{estilo:pl.estilo,int:+E('#bd-int').value,tec:pl.teclado}); guarda();
       status('Montando a banda…'); await pausa();

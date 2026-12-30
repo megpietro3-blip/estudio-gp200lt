@@ -121,3 +121,10 @@ cópia|copy|copia
 não tem versão|has no version|no tiene versión
 não é um .vfx|is not a .vfx|no es un .vfx
 versão|version|versión
+sem IA|without AI|sin IA
+esqueceu|forgot|olvidó
+Não entendi|did not understand|No entendí
+demorou|took too long|tardó
+recusou|refused|rechazó
+sem internet|no internet|sin internet
+seguidos|in a row|seguidos

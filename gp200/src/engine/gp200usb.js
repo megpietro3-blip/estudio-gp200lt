@@ -1010,18 +1010,18 @@
     r.b12 = b[0x12]; r.b13 = b[0x13];
     if (r.b12 !== 0 || r.b13 !== 0) r.errors.push('bytes +0x12/+0x13 precisam ser 0 (senao o slot fica mudo)');
     if (r.lenA < 1) r.errors.push('lenA = 0 (slot ficaria mudo)');
-    if (r.lenA > SNAP_MAX_TAPS) r.errors.push('lenA > 1024: estouraria a RAM do modulo - BLOQUEADO');
+    if (r.lenA > SNAP_MAX_TAPS) r.errors.push('lenA > 1024: estouraria a RAM do módulo (BLOQUEADO)');
     if (r.lenB < 1) r.errors.push('lenB = 0 (slot ficaria mudo)');
-    if (r.lenB > SNAP_MAX_TAPS) r.errors.push('lenB > 1024 (o firmware cortaria; nao enviado)');
+    if (r.lenB > SNAP_MAX_TAPS) r.errors.push('lenB > 1024 (o firmware cortaria; não enviado)');
     if (r.offA + r.lenA > SNAP_MAX_FLOATS) r.errors.push('FIR A passa do fim do blob');
     if (r.offB + Math.min(r.lenB, SNAP_MAX_TAPS) > SNAP_MAX_FLOATS) r.errors.push('FIR B passa do fim do blob');
-    for (const v of r.pre.concat(r.post, r.nl)) if (!Number.isFinite(v)) { r.errors.push('coeficiente nao finito (NaN/Inf)'); break; }
+    for (const v of r.pre.concat(r.post, r.nl)) if (!Number.isFinite(v)) { r.errors.push('coeficiente não finito (NaN/Inf)'); break; }
     if (!r.errors.length) {
       const taps = (off, n) => { for (let i = 0; i < n; i++) if (!Number.isFinite(dv.getFloat32(SNAP_DATA_OFF + 4 * (off + i), true))) return false; return true; };
       if (!taps(r.offA, r.lenA) || !taps(r.offB, r.lenB)) r.errors.push('tap de FIR não finito');
       const stable = c => Math.abs(c[4]) < 1 && Math.abs(c[3]) < 1 + c[4];
-      if (!stable(r.pre)) r.errors.push('biquad pre instavel');
-      if (!stable(r.post)) r.errors.push('biquad pos instavel');
+      if (!stable(r.pre)) r.errors.push('biquad pre instável');
+      if (!stable(r.post)) r.errors.push('biquad pos instável');
       const Ap = r.nl[0], An = r.nl[1], kp = r.nl[2], kn = r.nl[3];
       if (!(Ap > 0 && An > 0 && kp > 0 && kn > 0)) r.warnings.push('parametros da saturacao <= 0 (pode inverter/mutar)');
       if (Ap * kp > 8 || An * kn > 8) r.warnings.push('ganho de pequeno sinal da saturacao > 8x (+18 dB)');

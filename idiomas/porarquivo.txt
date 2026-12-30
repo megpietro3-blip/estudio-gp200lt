@@ -123,6 +123,7 @@ gp200usb.js|valores|values|valores
 guard.js|valor|value|valor
 somtela.js|*para|to|a
 t_timbre.js|Volume|Volume|Volume
+t_ia.js|Volume|Volume|Volume
 gp200usb.js|a letra deve ser de A a D, veio|the letter must be A to D, got|la letra debe ser de A a D, llegó
 gp200usb.js|um .prst tem 1224 bytes, veio|a .prst file has 1224 bytes, got|un .prst tiene 1224 bytes, llegó
 gp200usb.js|leitura incompleta ou de tamanho inesperado (|incomplete read or unexpected size (|lectura incompleta o de tamaño inesperado (
@@ -165,7 +166,7 @@ estudio.js|Entrada|Input|Entrada
 estudio.js|Canais|Channels|Canales
 estudio.js|Ligar|Turn on|Encender
 estudio.js|Limpar|Clear|Limpiar
-estudio.js|Mudo|Mute|Silencio
+estudio.js|Mudo|Mute|Silenciar
 estudio.js|Só esta|Solo|Solo esta
 estudio.js|As|The|Las
 estudio.js|minutos|minutes|minutos
@@ -176,3 +177,73 @@ estudio.js|(padrão)|(default)|(predeterminado)
 estudio.js|Apagar?|Delete?|¿Borrar?
 estudio.js|Ajuste fino|Fine tune|Ajuste fino
 estudio.js|Contar 4 antes|Count in 4|Contar 4 antes
+criar.js|Amplificador|Amplifier|Amplificador
+criar.js|amplificador|amp|amplificador
+criar.js|Caixa / IR|Cab / IR|Caja / IR
+criar.js|Equalizador|Equalizer|Ecualizador
+criar.js|Pitch / oitavador|Pitch / octaver|Pitch / octavador
+criar.js|Synth / filtro|Synth / filter|Synth / filtro
+criar.js|Volume / utilidade|Volume / utility|Volumen / utilidad
+criar.js|Pedal combinado|Combo pedal|Pedal combinado
+criar.js|Arquivo vazio|Empty file|Archivo vacío
+criar.js|Arquivo grande demais|File too big|Archivo demasiado grande
+criar.js|Efeito .vfx (ToneFX)|.vfx effect (ToneFX)|Efecto .vfx (ToneFX)
+criar.js|Captura NAM|NAM capture|Captura NAM
+criar.js|Captura NAM A2 Lite|NAM A2 Lite capture|Captura NAM A2 Lite
+criar.js|Modelo AIDA-X|AIDA-X model|Modelo AIDA-X
+criar.js|Arquivo JSON|JSON file|Archivo JSON
+criar.js|Arquivo desconhecido|Unknown file|Archivo desconocido
+criar.js|o download falhou|the download failed|la descarga falló
+criar.js|*canais|channels|canales
+criar.js|*unidades|units|unidades
+criartela.js|equipamento|gear|equipo
+criartela.js|*. Ex.:|. E.g.:|. Ej.:
+criartela.js|“Twin limpo”|“clean Twin”|“Twin limpio”
+criartela.js|“Klon transparente”|“transparent Klon”|“Klon transparente”
+criartela.js|Sair|Sign out|Cerrar sesión
+criartela.js|Escolher|Choose|Elegir
+criartela.js|captura A2 Lite|A2 Lite capture|captura A2 Lite
+criartela.js|*captura|capture|captura
+criartela.js|Efeito novo:|New effect:|Efecto nuevo:
+criartela.js|Timbre:|Tone:|Tono:
+criartela.js|Fonte|Source|Fuente
+criartela.js|Bloco|Block|Bloque
+criartela.js|Substitui “|Replaces “|Reemplaza “
+criartela.js|Baixando “|Downloading “|Descargando “
+criartela.js|Arquivo|File|Archivo
+criartela.js|Link|Link|Enlace
+painel.js|Entrada|Input|Entrada
+vfx.js|Efeito|Effect|Efecto
+nam_engine.js|arquitetura "|architecture "|arquitectura "
+cenas.js|*cena|scene|escena
+somtela.js|ª volta| of 5|ª vuelta
+nam_a2lite.js|: se requiere un número finito.|: a finite number is required.|: se requiere un número finito.
+nam_a2lite.js|: fuera de rango float32.|: out of float32 range.|: fuera de rango float32.
+nam_a2lite.js|no finito.|not finite.|no finito.
+nam_a2lite.js|El archivo no contiene un modelo NAM.|The file does not contain a NAM model.|El archivo no contiene un modelo NAM.
+nam_a2lite.js|Se requiere un NAM WaveNet A2 Lite.|A WaveNet A2 Lite NAM is required.|Se requiere un NAM WaveNet A2 Lite.
+nam_a2lite.js|Este motor admite modelos NAM de 48.000 Hz.|This engine supports 48,000 Hz NAM models.|Este motor admite modelos NAM de 48.000 Hz.
+nam_a2lite.js|Falta la configuración NAM.|The NAM config is missing.|Falta la configuración NAM.
+nam_a2lite.js|La arquitectura no coincide con A2 Lite: capas, canales, activaciones o conexiones.|The architecture does not match A2 Lite: layers, channels, activations or connections.|La arquitectura no coincide con A2 Lite: capas, canales, activaciones o conexiones.
+nam_a2lite.js|head_scale debe ser positivo.|head_scale must be positive.|head_scale debe ser positivo.
+nam_a2lite.js|A2 Lite requiere exactamente 1.871 pesos.|A2 Lite needs exactly 1,871 weights.|A2 Lite requiere exactamente 1.871 pesos.
+nam_a2lite.js|head_scale no coincide con el último peso.|head_scale does not match the last weight.|head_scale no coincide con el último peso.
+nam_a2lite.js|El contenedor no contiene submodelos.|The container has no submodels.|El contenedor no contiene submodelos.
+nam_a2lite.js|El contenedor tiene más de un A2 Lite compatible.|The container has more than one compatible A2 Lite.|El contenedor tiene más de un A2 Lite compatible.
+nam_a2lite.js|El contenedor no tiene un A2 Lite compatible a 48 kHz.|The container has no compatible 48 kHz A2 Lite.|El contenedor no tiene un A2 Lite compatible a 48 kHz.
+nam_a2lite.js|Cantidad incorrecta de pesos.|Wrong number of weights.|Cantidad incorrecta de pesos.
+nam_a2lite.js|Variante de motor incorrecta.|Wrong engine variant.|Variante de motor incorrecta.
+nam_a2lite.js|Error al ordenar los pesos.|Error while ordering the weights.|Error al ordenar los pesos.
+nam_a2lite.js|Se requiere un ArrayBuffer o Uint8Array.|An ArrayBuffer or Uint8Array is required.|Se requiere un ArrayBuffer o Uint8Array.
+nam_a2lite.js|La posición NAM debe estar entre 0 y 31.|The NAM position must be between 0 and 31.|La posición NAM debe estar entre 0 y 31.
+nam_a2lite.js|El nombre debe tener entre 1 y 16 letras ASCII, números, espacios, guiones o guiones bajos.|The name must have 1 to 16 ASCII letters, numbers, spaces, hyphens or underscores.|El nombre debe tener entre 1 y 16 letras ASCII, números, espacios, guiones o guiones bajos.
+nam_a2lite.js|Tamaño incorrecto de registro NAM.|Wrong NAM record size.|Tamaño incorrecto de registro NAM.
+nam_a2lite.js|Registro NAM1 incompatible o posición incorrecta.|Incompatible NAM1 record or wrong position.|Registro NAM1 incompatible o posición incorrecta.
+nam_a2lite.js|Nombre NAM incorrecto.|Wrong NAM name.|Nombre NAM incorrecto.
+nam_a2lite.js|Versión de registro NAM desconocida.|Unknown NAM record version.|Versión de registro NAM desconocida.
+nam_a2lite.js|CRC de los pesos NAM incorrecto.|Wrong NAM weights CRC.|CRC de los pesos NAM incorrecto.
+nam_a2lite.js|Esta posición NAM está vacía.|This NAM position is empty.|Esta posición NAM está vacía.
+nam_a2lite.js|El banco NAM debe contener 32 registros.|The NAM bank must hold 32 records.|El banco NAM debe contener 32 registros.
+nam_a2lite.js|Tamaño incorrecto de banco NAM.|Wrong NAM bank size.|Tamaño incorrecto de banco NAM.
+nam_a2lite.js|*Peso|Weight|Peso
+show.js|" title="Minuto:segundo"|" title="Minutes:seconds"|" title="Minutos:segundos"

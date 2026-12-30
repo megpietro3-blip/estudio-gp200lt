@@ -81,3 +81,10 @@ host/Vst.cs¦"Copiar"¦"Copy"¦"Copiar"
 host/Vst.cs¦"iniciar"¦"start"¦"iniciar"
 host/Vst.cs¦"ligar"¦"switch on"¦"encender"
 host/Vst.cs¦"processar"¦"process"¦"procesar"
+src/app.js¦(D?' O '+D.versao+'¦(D?' The '+D.versao+'¦(D?' El '+D.versao+'
+src/app.js¦<b>A</b> e <b>B</b>¦<b>A</b> and <b>B</b>¦<b>A</b> y <b>B</b>
+gp200/src/app.js¦<b>A</b> e <b>B</b>¦<b>A</b> and <b>B</b>¦<b>A</b> y <b>B</b>
+**/engine/cenas.js¦.join(' e '):'igual à Base'¦.join(' and '):'igual à Base'¦.join(' y '):'igual à Base'
+**/engine/cenas.js¦(z.act<0?'a Base':'a '+NM[z.act])¦(z.act<0?'the Base':'scene '+NM[z.act])¦(z.act<0?'la Base':'la escena '+NM[z.act])
+**/engine/efeitotela.js¦<optgroup label="Sugeridos">¦<optgroup label="Suggested">¦<optgroup label="Sugeridos">
+**/engine/efeitotela.js¦<optgroup label="Outros que servem">¦<optgroup label="Others that work">¦<optgroup label="Otros que sirven">
