@@ -12,8 +12,8 @@ Editores no oficiales para las pedaleras GP-200 y GP-200LT, en Windows y Mac. Ed
 
 | Tu pedalera | Windows | Mac |
 |---|---|---|
-| **GP-200** (común) | `GP-200-Windows-2.16.exe` | `GP-200-Mac-2.16.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.16.exe` | `GP-200LT-Mac-2.16.zip` |
+| **GP-200** (común) | `GP-200-Windows-2.17.exe` | `GP-200-Mac-2.17.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.17.exe` | `GP-200LT-Mac-2.17.zip` |
 
 Los cuatro están en **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/latest)**.
 
@@ -71,7 +71,7 @@ El de la **GP-200 común** está hecho sobre el [Custom 0.8.4 R1 de Goaltoday](h
 
 El de la **GP-200LT** tiene lugar para 8 efectos propios, hasta 8 escenas, la cadena A/B, 32 slots NAM con seis knobs calibrados con la captura, 12 SnapTones de AMP y 5 de DST, cualquier efecto en cualquier bloque, cambio de preset con el pulsador, y las luces de los pulsadores apagadas hasta que elijas un color.
 
-**¿Ya tienes nuestro firmware?** El actual es el **2.12**. Si el tuyo es anterior, crea e instala el 2.12 para tener un SnapTone mucho más ligero y el medidor de volumen, además de hasta 8 escenas, la luz de los pulsadores, el afinador nuevo y la pantalla de escenario, que llegaron con el 2.11.
+**¿Ya tienes nuestro firmware?** El actual es el **2.13**. Si el tuyo es anterior, crea e instala el 2.13. En la GP-200LT corrige el color de cada pulsador y el afinador del pulsador al encender, y las dos pedaleras aceptan efectos `.vfx`. También tendrás un SnapTone mucho más ligero y el medidor de volumen, además de hasta 8 escenas, la luz de los pulsadores, el afinador nuevo y la pantalla de escenario, que llegaron con el 2.11.
 
 ### Luz de los pulsadores, afinador y pantalla de escenario
 

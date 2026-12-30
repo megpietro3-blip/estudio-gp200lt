@@ -13,7 +13,7 @@ const PT=/[ãõáàâéêíóôúçÁÉÍÓÚÇÃÕ]|(^|\s)(de|do|da|dos|das|um|
 function acha(k0,arq,todo){ const m=/^[\s>]*/.exec(k0)[0], k=k0.slice(m.length), l=F.get(arq); let v;
   if(l){ if(!todo&&l.has('*'+k)) v=l.get('*'+k); else if(l.has(k)) v=l.get(k); }
   if(v===undefined&&G.has(k)) v=G.get(k);
-  if(v===undefined){ if(!/^(motor3d|catalog|t_|zz|lib|mock|sim|pre|cenasmock|uibase)/.test(arq)) resto.set(k,arq); if(PT.test(k)){ if(!falta.has(k)) falta.set(k,new Set()); falta.get(k).add(arq); } return k0; } usadas.add(k); return m+v; }
+  if(v===undefined){ if(!/^(estudio\.|motor3d|catalog|t_|zz|lib|mock|sim|pre|cenasmock|uibase)/.test(arq)) resto.set(k,arq); if(PT.test(k)){ if(!falta.has(k)) falta.set(k,new Set()); falta.get(k).add(arq); } return k0; } usadas.add(k); return m+v; }
 const texto=(s,arq)=>P(s,k=>acha(k,arq,k===s));
 const NOMESC={'\n':'\\n','\r':'\\r','\t':'\\t','\u00a0':'\\u00a0','\u2028':'\\u2028','\u2029':'\\u2029'};
 const aspas=(v,q)=>v.replace(/\\/g,'\\\\').replace(/[\n\r\t\u00a0\u2028\u2029]/g,c=>NOMESC[c]).split(q).join('\\'+q);
@@ -38,6 +38,6 @@ for(const f of TODOS){ const nf=nome(f), to=path.join(DEST,nf); fs.mkdirSync(pat
   if(/^(gp200\/)?(src|test)\/.*\.js$/.test(f)&&!/motor3d/.test(f)) s=js(s,b); else if(/^(src|gp200\/src|firmware)\/.*\.html$/.test(f)) s=html(s,b);
   fs.writeFileSync(to,s); }
 (function extra(d){ if(fs.existsSync(d)) for(const n of fs.readdirSync(d)){ const p=path.join(d,n); if(fs.statSync(p).isDirectory()) extra(p); else { const to=path.join(DEST,path.relative(alem,p)); if(!fs.existsSync(to)){ fs.mkdirSync(path.dirname(to),{recursive:true}); fs.copyFileSync(p,to); } } } })(alem);
-const x=process.argv.indexOf('--falta'); const fl=[...falta].filter(([,a])=>[...a].some(q=>!/^(t_|zz|lib|mock|sim|pre|cenasmock|uibase)/.test(q))); if(x>0) fs.writeFileSync(process.argv[x+1],fl.map(([k,a])=>[...a].join(',')+'|'+k.replace(/\n/g,'\\n')).join('\n'));
+const x=process.argv.indexOf('--falta'); const fl=[...falta].filter(([,a])=>[...a].some(q=>!/^(estudio\.|t_|zz|lib|mock|sim|pre|cenasmock|uibase)/.test(q))); if(x>0) fs.writeFileSync(process.argv[x+1],fl.map(([k,a])=>[...a].join(',')+'|'+k.replace(/\n/g,'\\n')).join('\n'));
 const y=process.argv.indexOf('--resto'); if(y>0) fs.writeFileSync(process.argv[y+1],[...resto].map(([k,a])=>a+'|'+k.replace(/\n/g,'\\n').slice(0,90)).join('\n'));
 console.log(L,'arquivos',TODOS.length,'textos usados',usadas.size,'sem traducao',fl.length); feitas.forEach((n,i)=>{ if(!n) console.log('  troca sem efeito:',TR[i][0],TR[i][1].slice(0,80)); });

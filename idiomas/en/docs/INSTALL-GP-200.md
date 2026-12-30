@@ -28,11 +28,11 @@ You can choose the light color of each footswitch (or no light), the tuner is la
 
 ## 2. Build the firmware
 
-In GP-200 Studio: click **Firmware**, then **Build firmware 2.12**, and choose the official `.bin`. The pedal does not need to be connected.
+In GP-200 Studio: click **Firmware**, then **Build firmware 2.13**, and choose the official `.bin`. The pedal does not need to be connected.
 
 Or with the page `GP200-firmware-gain-volume.html`, which is in [Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases): open it in Chrome, Edge or Brave, drop the official `.bin`, wait for **Done** and download.
 
-The file is called `INSTALL_GP-200_firmware-2.12.bin`. Everything happens on your computer, nothing is uploaded.
+The file is called `INSTALL_GP-200_firmware-2.13.bin`. Everything happens on your computer, nothing is uploaded.
 
 Want your own image on the screen when the pedal turns on? Before building, click **Use my own image** in the **Firmware** window (or **Choose the image** on the page). The file name will include `-my-image`.
 
@@ -40,7 +40,7 @@ Want your own image on the screen when the pedal turns on? Before building, clic
 
 1. Close GP-200 Studio.
 2. Open the Valeton program with the pedal connected over USB.
-3. Go to **Firmware Update** and choose `INSTALL_GP-200_firmware-2.12.bin`.
+3. Go to **Firmware Update** and choose `INSTALL_GP-200_firmware-2.13.bin`.
 4. Wait until it finishes. **Do not turn off the pedal or unplug the cable.**
 5. When it restarts, begin with the **volume low** and without headphones.
 

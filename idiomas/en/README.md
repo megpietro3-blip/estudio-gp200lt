@@ -12,8 +12,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | `GP-200-Windows-2.16.exe` | `GP-200-Mac-2.16.zip` |
-| **GP-200LT** | `GP-200LT-Windows-2.16.exe` | `GP-200LT-Mac-2.16.zip` |
+| **GP-200** (regular) | `GP-200-Windows-2.17.exe` | `GP-200-Mac-2.17.zip` |
+| **GP-200LT** | `GP-200LT-Windows-2.17.exe` | `GP-200LT-Mac-2.17.zip` |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -71,7 +71,7 @@ The **regular GP-200** firmware is built on [Goaltoday's Custom 0.8.4 R1](https:
 
 The **GP-200LT** firmware has room for 8 custom effects, up to 8 scenes, the A/B chain, 32 NAM slots with six knobs calibrated from the capture, 12 AMP SnapTones and 5 DST ones, any effect in any block, preset change by footswitch, and footswitch lights off until you choose a color.
 
-**Already have our firmware?** The current one is **2.12**. If yours is older, build and install 2.12 to get a much lighter SnapTone and the level meter, plus up to 8 scenes, the footswitch lights, the new tuner and the stage screen, which came with 2.11.
+**Already have our firmware?** The current one is **2.13**. If yours is older, build and install 2.13. On the GP-200LT it fixes the color of each footswitch and the footswitch tuner right after power-on, and both pedals accept `.vfx` effects. You also get a much lighter SnapTone and the level meter, plus up to 8 scenes, the footswitch lights, the new tuner and the stage screen, which came with 2.11.
 
 ### Footswitch lights, tuner and stage screen
 
