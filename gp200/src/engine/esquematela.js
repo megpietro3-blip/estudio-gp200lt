@@ -2,7 +2,7 @@
    -> pedal no motor de pedais -> ouvir (A/B no mesmo volume) -> portão de qualidade, cópia e desfazer -> pedaleira. Igual nos dois programas.
    x: {dlg,esc,toast,ls,pick,saveFile,modelo:'lt'|'gp200',ia (IATELA: cfg(), ligaCfg()),db (PACOTE.DB),instala(nome,bytes,motor,receita,esquema),guarda(receita),desfaz (texto: como voltar ao de fabrica)} */
 window.ESQUEMATELA=function(x){'use strict';
-const S=window.ESQUEMA, K=window.CIRCUITO, E=window.EFEITO, VOL=window.VOLUME, {esc}=x, ALVO={lt:'GP-200LT',gp200:'GP-200'}[x.modelo]||'GP-200LT';
+const S=window.ESQUEMA, fmt=S.fmt, K=window.CIRCUITO, E=window.EFEITO, VOL=window.VOLUME, {esc}=x, ALVO={lt:'GP-200LT',gp200:'GP-200'}[x.modelo]||'GP-200LT';
 const BL=[['drive','Drive / overdrive'],['dist','Distorção'],['fuzz','Fuzz'],['boost','Boost'],['outro','Outro tipo (não comprovado)']];
 const TIPOS=['R','C','L','D','Q','J','U','P','S'], FUNC=[['drive','Drive'],['tone','Tom'],['level','Volume'],['outro','Outro']];
 const M={passo:'foto',bloco:'drive',foto:null,img:null,rot:0,ang:0,con:1,corte:null,sel:null,leitura:null,net:null,g:null,nome:'',json:false,lib:null,ocup:''};
@@ -23,7 +23,7 @@ function mostraFoto(){ const box=q('#esf'); if(!box||!M.img) return; const cv=de
   cv.onpointerdown=e=>{ a=pt(e); cv.setPointerCapture(e.pointerId); }; cv.onpointermove=e=>{ if(a) pinta(a,pt(e)); }; cv.onpointerup=e=>{ if(!a) return; const b=pt(e); if(Math.abs(b[0]-a[0])>.03&&Math.abs(b[1]-a[1])>.03) M.sel=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])]; a=null; const z=q('#esk'); if(z) z.disabled=!M.sel; }; }
 // ---- passos
 function passoFoto(){ const ft=M.foto;
-  let h='<p>Mande a foto ou o PDF do esquema de um pedal analógico <b>que você tem</b>. O programa lê o circuito, mostra o que entendeu para você conferir e corrigir, e só depois cria o efeito.</p>'
+  let h='<p>Mande a foto ou o PDF do esquema de um pedal analógico que você tem. O programa lê o circuito, mostra o que entendeu para você conferir e corrigir, e só depois cria o efeito.</p>'
    +'<div class="row"><label>Bloco <select id="esb">'+BL.map(([v,t])=>'<option value="'+v+'"'+(M.bloco===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label></div>'
    +(M.bloco==='outro'?'<p class="warn">Só quatro tipos de circuito estão comprovados: overdrive de op-amp com diodos no retorno, distorção de op-amp com diodos para o terra, fuzz de op-amps e drive de dois transistores NPN. Com outro tipo, o programa avisa e oferece uma aproximação que você pode ajustar, ou cancelar.</p>':'')
    +'<div class="es-zona" id="esz" tabindex="0" role="button">'+(ft?esc(ft.nome):'Arraste a foto ou o PDF aqui ou <u>clique para escolher</u>')+'</div><p class="mut">PNG, JPG, WEBP ou PDF, até 20 MB. Não baixe esquemas de sites de terceiros para cá: use o seu arquivo.</p>';
@@ -31,14 +31,14 @@ function passoFoto(){ const ft=M.foto;
    +'<div class="row"><button id="esk" disabled title="Arraste na foto para marcar a parte">Recortar a parte marcada</button>'+(M.corte?'<button id="esk0">Foto inteira</button>':'')+'</div><p class="mut">Arraste na foto para marcar só o circuito; recortar também amplia a parte marcada para a leitura.</p><div id="esf" class="es-foto"></div>';
   else if(ft) h+='<p class="mut">PDF: vai inteiro para a leitura. Para girar ou recortar, abra o PDF, tire um print só do circuito e mande a imagem.</p>';
   h+='<div class="row">'+(ft?'<button id="esl" class="pri">Ler o esquema</button>':'')+'<button id="esm">Digitar a lista de peças</button><button id="esp">Abrir projeto</button><button id="esbib">Biblioteca</button></div>';
-  if(ft&&!chave()) h+='<div class="warn"><p>Para ler a foto, o programa usa a <b>sua</b> chave do Google (grátis). Sem chave, você pode digitar a lista de peças.</p></div>'+x.ia.cfg();
+  if(ft&&!chave()) h+='<div class="warn"><p>Para ler a foto, o programa usa a sua chave do Google (grátis). Sem chave, você pode digitar a lista de peças.</p></div>'+x.ia.cfg();
   return h; }
-function passoIlegivel(){ const L=M.leitura; return '<h3>Não deu para ler direito</h3><p>A leitura ficou com '+Math.round(100*(L?L.legibilidade:0))+'% de legibilidade.'+(L&&L.observacoes?' A IA disse: “'+esc(L.observacoes)+'”':'')+'</p><ul>'+S.DICAS.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>'
+function passoIlegivel(){ const L=M.leitura; return '<h3>Não deu para ler direito</h3><p>'+esc(fmt('A leitura ficou com {p}% de legibilidade.',{p:Math.round(100*(L?L.legibilidade:0))}))+(L&&L.observacoes?' '+esc(fmt('A IA disse: “{t}”',{t:L.observacoes})):'')+'</p><ul>'+S.DICAS.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>'
    +'<div class="row"><button id="esv" class="pri">Ajustar a foto e tentar de novo</button><button id="esc0">Conferir assim mesmo</button><button id="esm">Digitar a lista de peças</button></div>'; }
 const cel=(c,k,v,o)=>'<input data-c="'+c+'" data-k="'+k+'" value="'+esc(v==null?'':v)+'"'+(o||'')+'>';
 function passoConferir(){ const net=M.net, cf=S.confere(net), N=cf.N, ruim=new Set([...cf.erros,...cf.duvidas].map(e=>e.ref).filter(Boolean)), Lg=M.leitura;
-  let h='<div class="row"><button id="esv">← Foto</button></div><h3>Conferir a leitura</h3><p>Confira cada peça com o esquema. As linhas marcadas estão duvidosas ou com erro: corrija e marque <b>Conferido</b>. Nada vira pedal sem esta conferência.</p>';
-  if(Lg) h+='<p class="mut">Legibilidade da foto: '+Math.round(100*Lg.legibilidade)+'%. '+(Lg.observacoes?'A IA disse: “'+esc(Lg.observacoes)+'”':'')+'</p>';
+  let h='<div class="row"><button id="esv">← Foto</button></div><h3>Conferir a leitura</h3><p>Confira cada peça com o esquema. As linhas marcadas estão duvidosas ou com erro: corrija e marque “Conferido”. Nada vira pedal sem esta conferência.</p>';
+  if(Lg) h+='<p class="mut">'+esc(fmt('Legibilidade da foto: {p}%.',{p:Math.round(100*Lg.legibilidade)}))+(Lg.observacoes?' '+esc(fmt('A IA disse: “{t}”',{t:Lg.observacoes})):'')+'</p>';
   if(cf.erros.length) h+='<div class="err"><b>Precisa corrigir antes de gerar</b><ul>'+cf.erros.map(e=>'<li>'+esc(e.m)+'<br><small>'+esc(e.c)+'</small></li>').join('')+'</ul></div>';
   if(cf.duvidas.length) h+='<div class="warn"><b>Confira</b><ul>'+cf.duvidas.map(e=>'<li>'+esc(e.m)+'<br><small>'+esc(e.c)+'</small></li>').join('')+'</ul></div>';
   const fam=cf.erros.length?null:S.familia(N); if(fam) h+='<p>Tipo de circuito: <b>'+esc(fam.nome)+'</b>'+(fam.comprovado?'':' <span class="warn">(não comprovado)</span>')+'</p>';
@@ -52,17 +52,17 @@ function passoConferir(){ const net=M.net, cf=S.confere(net), N=cf.N, ruim=new S
   h+='<div class="row"><button id="esg" class="pri"'+(cf.erros.length||cf.duvidas.length?' disabled':'')+'>Gerar o pedal</button>'+(cf.erros.length||cf.duvidas.length?'<span class="mut">Corrija e confira as linhas marcadas para liberar.</span>':'')+'</div>';
   return h; }
 function passoNaoComprovado(){ const z=M.nc; return '<div class="row"><button id="esvc">← Conferir</button></div><h3>Circuito não comprovado</h3><p>Este esquema não é de um dos quatro tipos que o programa já comprovou.</p>'+(z.naoRec.length?'<ul>'+z.naoRec.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')
-   +'<p>Você pode gerar uma <b>aproximação</b>: só os filtros e o volume do circuito são copiados, sem a distorção nem o resto. Ela não é fiel ao pedal; ajuste de ouvido.</p><div class="row"><button id="esap" class="pri">Gerar aproximação</button><button id="esvc2">Cancelar</button></div>'; }
+   +'<p>Você pode gerar uma aproximação: só os filtros e o volume do circuito são copiados, sem a distorção nem o resto. Ela não é fiel ao pedal; ajuste de ouvido.</p><div class="row"><button id="esap" class="pri">Gerar aproximação</button><button id="esvc2">Cancelar</button></div>'; }
 const lista=(t,L,c)=>L.length?'<h4>'+esc(t)+'</h4><ul class="'+(c||'')+'">'+L.map(z=>'<li>'+esc(z)+'</li>').join('')+'</ul>':'';
 function knobsH(r){ return '<div class="efk">'+r.knobs.map((k,i)=>'<label><span>'+esc(k.nome)+'<output>'+String(k.valor).replace('.',',')+'</output></span><input type="range" aria-label="'+esc(k.nome)+'" data-kn="'+i+'" min="0" max="10" step="0.1" value="'+k.valor+'"></label>').join('')+'</div>'; }
 function passoPedal(){ const g=M.g, r=g.receita, R=g.relatorio, md=g.medidas;
   return '<div class="row"><button id="esvc">← Conferir</button></div><h3>'+esc(g.nomeFamilia)+(g.comprovado?'':' <small class="warn">aproximação não comprovada</small>')+'</h3>'
    +'<div class="row"><label>Nome <input id="esn" maxlength="16" value="'+esc(r.nome)+'"></label></div>'+knobsH(r)
    +'<div class="row"><button id="eso" class="pri">'+(A.on?'■ Parar':'▶ Ouvir')+'</button><button id="esab" '+(A.on?'':'disabled')+'>'+(A.com?'Ouvindo o pedal':'Ouvindo sem o pedal, no mesmo volume')+'</button></div><p class="mut">O som seco é o mesmo nos dois lados e o volume é igualado, para comparar só o timbre.</p>'
-   +'<p class="mut">Erro com sinal pequeno contra o circuito calculado: média de '+String(md.pequenoSinal.rms).replace('.',',')+' dB, pior ponto '+String(md.pequenoSinal.max).replace('.',',')+' dB.</p>'
+   +'<p class="mut">'+esc(fmt('Erro com sinal pequeno contra o circuito calculado: média de {m} dB, pior ponto {p} dB.',{m:String(md.pequenoSinal.rms).replace('.',','),p:String(md.pequenoSinal.max).replace('.',',')}))+'</p>'
    +lista('Fiel ao circuito',R.fiel)+lista('Aproximado',R.aproximado)+lista('Simplificado',R.simplificado,'mut')
    +'<div class="row"><button id="esw" class="pri">Colocar na pedaleira</button><button id="ess">Salvar na biblioteca</button><button id="ese">Exportar projeto</button><button id="esx">Exportar .fxlab</button></div>'; }
-function passoGravar(){ const g=M.g; return '<div class="row"><button id="esvp">← Voltar</button></div><h3>Antes de gravar</h3><table class="es-t"><tr><th>Pedaleira</th><td><b>'+esc(ALVO)+'</b> (o arquivo é montado só para ela)</td></tr><tr><th>Bloco</th><td>DST (lista de drives e distorções), como efeito seu</td></tr>'
+function passoGravar(){ const g=M.g; return '<div class="row"><button id="esvp">← Voltar</button></div><h3>Antes de gravar</h3><table class="es-t"><tr><th>Pedaleira</th><td>'+esc(fmt('{m} (o arquivo é montado só para ela)',{m:ALVO}))+'</td></tr><tr><th>Bloco</th><td>DST (lista de drives e distorções), como efeito seu</td></tr>'
    +'<tr><th>Lugar</th><td>Você escolhe na próxima tela qual efeito ele substitui. Todo preset que usa o efeito escolhido passa a tocar o novo.</td></tr><tr><th>Cópia</th><td>O projeto e o efeito ficam guardados neste computador antes de gravar.</td></tr><tr><th>Desfazer</th><td>'+esc(x.desfaz||'')+'</td></tr></table>'
    +'<p>Depois, o portão de qualidade mede o efeito e mostra o relatório antes de gravar.</p><div class="row"><button id="esgo" class="pri">Continuar</button></div>'; }
 function passoLib(){ const L=M.lib||[]; return '<div class="row"><button id="esv">← Voltar</button></div><h3>Biblioteca de pedais</h3>'+(L.length?'<table class="es-t">'+L.map((p,i)=>'<tr><td><b>'+esc(p.nome)+'</b><br><small>'+esc(new Date(p.quando).toLocaleString())+'</small></td><td>'+esc(p.relatorio?p.relatorio.nomeFamilia:'')+'</td><td><button data-lo="'+i+'" class="pri">Abrir</button><button data-le="'+i+'">Exportar</button><button data-ld="'+i+'">Apagar</button></td></tr>').join('')+'</table>':'<p>Nenhum pedal salvo ainda.</p>'); }
@@ -129,7 +129,7 @@ function liga(){ const on=(s,f)=>{ const e=q(s); if(e) e.onclick=()=>vai(f); };
   on('#esgo',async()=>{ await salva(); if(x.guarda) x.guarda(M.g.receita); const g=M.g, r=g.receita, esq=S.paraPortao(M.net,g,legivel()); fecha(null); await x.instala(r.nome,E.montar(r),'pedal',r,esq); });
   el.querySelectorAll('[data-lo]').forEach(e=>e.onclick=()=>vai(async()=>{ await abreProjeto(M.lib[e.dataset.lo]); M.passo='conferir'; tela(); }));
   el.querySelectorAll('[data-le]').forEach(e=>e.onclick=()=>{ const p=M.lib[e.dataset.le], c=Object.assign({},p); delete c.chave; x.saveFile(arq(p.nome)+'.pedal.json',new TextEncoder().encode(S.exporta(c))); x.toast('Projeto guardado em Downloads.'); });
-  el.querySelectorAll('[data-ld]').forEach(e=>e.onclick=()=>vai(async()=>{ const p=M.lib[e.dataset.ld]; await x.db.tira('arq',p.chave); M.lib=await lib(); tela(); x.toast('“'+p.nome+'” saiu da biblioteca.'); })); }
+  el.querySelectorAll('[data-ld]').forEach(e=>e.onclick=()=>vai(async()=>{ const p=M.lib[e.dataset.ld]; await x.db.tira('arq',p.chave); M.lib=await lib(); tela(); x.toast(fmt('“{n}” saiu da biblioteca.',{n:p.nome})); })); }
 /** o: {bloco} (de Criar/Importar). */
 async function abrir(o){ o=o||{}; if(o.bloco) M.bloco=BL.some(b=>b[0]===o.bloco)?o.bloco:'outro'; if(M.passo==='gravar') M.passo='pedal'; fim=false;
   await x.dlg({title:'Pela foto do esquemático',html:'<div id="esq"></div>',buttons:[['Fechar',null]],open:(bd,done)=>{ el=bd.querySelector('#esq'); fecha=done; tela(); }}); fim=true; para(); el=null; }

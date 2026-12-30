@@ -247,3 +247,27 @@ nam_a2lite.js|El banco NAM debe contener 32 registros.|The NAM bank must hold 32
 nam_a2lite.js|Tamaño incorrecto de banco NAM.|Wrong NAM bank size.|Tamaño incorrecto de banco NAM.
 nam_a2lite.js|*Peso|Weight|Peso
 show.js|" title="Minuto:segundo"|" title="Minutes:seconds"|" title="Minutos:segundos"
+esquematela.js|Conferido|Checked|Revisado
+esquematela.js|Certeza|Certainty|Certeza
+esquematela.js|Nome|Name|Nombre
+esquematela.js|Bloco|Block|Bloque
+esquematela.js|Pedaleira|Pedal|Pedalera
+esquematela.js|Biblioteca|Library|Biblioteca
+esquematela.js|Endireitar|Straighten|Enderezar
+esquematela.js|Contraste|Contrast|Contraste
+esquematela.js|Tom|Tone|Tono
+esquematela.js|Outro|Other|Otro
+esquematela.js|Peça|Part|Pieza
+esquematela.js|Ligações|Connections|Conexiones
+esquematela.js|Aproximado|Approximated|Aproximado
+esquematela.js|Simplificado|Simplified|Simplificado
+esquematela.js|Confira|Check|Revisa
+esquematela.js|← Foto|← Photo|← Foto
+esquematela.js|← Conferir|← Check|← Revisar
+circuito.js|indutor|inductor|inductor
+circuito.js|diodo|diode|diodo
+circuito.js|potenciômetro|potentiometer|potenciómetro
+circuito.js|interruptor|switch|interruptor
+circuito.js|resistor|resistor|resistencia
+circuito.js|capacitor|capacitor|condensador
+esquematela.js|Knob|Knob|Perilla

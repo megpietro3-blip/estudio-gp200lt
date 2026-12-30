@@ -58,7 +58,7 @@ const ALIAS=[[/^(GND|TERRA|0|COMUM|VSS|MASSA)$/i,'GND'],[/^(VCC|VDD|VA|V\+|\+?9V
 /** Nome de no do jeito que o programa usa: aliases conhecidos viram GND, VCC, VB, IN, OUT. */
 function no(s){ s=String(s==null?'':s).trim().replace(/\s+/g,'_').slice(0,24); for(const [re,n] of ALIAS) if(re.test(s)) return n; return s.toUpperCase(); }
 const ESPECIAIS=['GND','VCC','VB','IN','OUT'], NPINOS={R:2,C:2,L:2,D:2,Q:3,J:3,U:3,P:3,S:3};
-const TIPOS={R:'resistor',C:'capacitor',L:'indutor',D:'diodo',Q:'transistor',J:'JFET',U:'op-amp',P:'potenciômetro',S:'chave'};
+const TIPOS={R:'resistor',C:'capacitor',L:'indutor',D:'diodo',Q:'transistor',J:'JFET',U:'op-amp',P:'potenciômetro',S:'interruptor'};
 /** Copia limpa e na ordem: o mesmo esquema da sempre o mesmo texto (e os mesmos bytes no fim). */
 function normaliza(n){ n=n&&typeof n==='object'?n:{}; const L=(Array.isArray(n.componentes)?n.componentes:[]).slice(0,400).map(c=>{ c=c&&typeof c==='object'?c:{}; const t=String(c.tipo||'').toUpperCase().slice(0,1), o={ref:String(c.ref||'').trim().toUpperCase().replace(/\s+/g,'').slice(0,12),tipo:t};
     if(c.valor!=null&&c.valor!=='') o.valor=String(c.valor).trim().slice(0,40); if(c.modelo!=null&&c.modelo!=='') o.modelo=String(c.modelo).trim().slice(0,24);

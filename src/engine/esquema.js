@@ -116,7 +116,7 @@ function confere(net,o){ o=o||{}; const N=K.normaliza(net), M=K.nos(N), E=[], Dv
   for(const c of N.componentes){ const r=c.ref||'?', nm=K.TIPOS[c.tipo];
     if(!c.ref) E.push(msg('ref','Uma peça está sem nome (R1, C2...).','Dê um nome a ela.',''));
     else if(refs.has(c.ref)) E.push(msg('ref-dup',fmt('Há duas peças com o nome {r}.',{r}),'Troque o nome de uma delas.',r)); refs.add(c.ref);
-    if(!nm){ E.push(msg('tipo',fmt('Tipo de peça desconhecido em {r}.',{r}),'Escolha resistor, capacitor, diodo, transistor, op-amp, potenciômetro, indutor ou chave.',r)); continue; }
+    if(!nm){ E.push(msg('tipo',fmt('Tipo de peça desconhecido em {r}.',{r}),'Escolha resistor, capacitor, diodo, transistor, op-amp, potenciômetro, indutor ou interruptor.',r)); continue; }
     const np=K.NPINOS[c.tipo], tem=c.nos.filter(Boolean).length; if(c.nos.length<np||c.nos.some(x=>!x)) E.push(msg('pinos',fmt('{r} ({t}) precisa de {n} ligações; tem {m}.',{r,t:nm,n:np,m:tem}),fmt('Diga onde cada pino de {r} está ligado.',{r}),r));
     if(c.tipo==='R'||c.tipo==='C'||c.tipo==='L'){ if(!K.valor(c.valor)) E.push(msg('valor',c.valor?fmt('O valor de {r} ({t}) não é um valor: “{v}”.',{r,t:nm,v:c.valor}):fmt('Falta o valor de {r} ({t}).',{r,t:nm}),fmt('Digite o valor (ex.: {x}).',{x:EX[c.tipo]}),r)); }
     if(c.tipo==='P'){ const q=K.pote(c.valor); if(!q.v) E.push(msg('valor',fmt('Falta o valor de {r} ({t}).',{r,t:nm}),fmt('Digite o valor (ex.: {x}).',{x:EX.P}),r));
@@ -194,7 +194,7 @@ async function gera(net,o){ o=o||{}; const cf=confere(net), N=cf.N;
     if(r4&&c3) Rel.fiel.push(fmt('Corte de graves do estágio de ganho em {f} ({r} {rv} com {c} {cv}); o som limpo passa inteiro, como no circuito.',{f:fHz(1/(2*PI*K.valor(r4.valor)*K.valor(c3.valor))),r:r4.ref,rv:r4.valor,c:c3.ref,cv:c3.valor}));
     Rel.fiel.push(fmt('Ganho do estágio = 1 + retorno ({l}) ÷ resistência para o terra: de {a} a {b} com o knob.',{l:Rf.refs.join(' + ')||'?',a:fDb(Math.min(...SA.filter(x=>kD<0||x.s.kv.every((v,i)=>i===kD||v===.5)).map(x=>Math.max(...dbs(Hz(x)))))),b:fDb(gmax)}),
       fmt('Diodos {d} ({m}) no retorno de {u} ({o}): só o que o estágio soma ao sinal limpo é cortado, a partir de {v}.',{d:nDio(d),m:dio.nome,u:u.ref,o:u.modelo||'op-amp',v:fV(Vc*.75)}));
-    Rel.aproximado.push(fmt('Curva dos diodos copiada pela curva {c} do motor (diferença de {e} do nível de corte).',{c:cv.forma===2?'de joelho curto':'suave',e:fPct(cv.erroPct)}));
+    Rel.aproximado.push(fmt(cv.forma===2?'Curva dos diodos copiada pela curva de joelho curto do motor (diferença de {e} do nível de corte).':'Curva dos diodos copiada pela curva suave do motor (diferença de {e} do nível de corte).',{e:fPct(cv.erroPct)}));
     Rel.simplificado.push('O corte dos diodos fica depois dos filtros do estágio, não dentro do laço do op-amp.','O op-amp não chega aos trilhos com a guitarra em volume normal; esse corte não entra.');
     Md.corte={curva:cv.forma,nivelV:Vc,erroPct:cv.erroPct}; }
   else if(fm.id==='dist_dura'){ const u=fm.papel.u, x=fm.papel.no, d=fm.papel.diodos, m=Math.max(...d.map(c=>c.n)), dio=dioDe(d), opm=K.opamp(u.modelo), u1=VS/2-opm.p.margem, Rs=thevenin(N,mid.s.pos,x), cv=curvaDiodo(dio.p,m,'terra',Math.max(Rs,100),u1), Vc=cv.vc;
@@ -204,8 +204,8 @@ async function gera(net,o){ o=o||{}; const cf=confere(net), N=cf.N;
     A={Vc,no:x,kD}; const C=K.Circuito(N).el.find(e=>e.t==='U'&&e.ref===u.ref);
     Rel.fiel.push(fmt('Corte do op-amp nos trilhos: {v} para cada lado ({o} com {s} V e folga típica de {f}).',{v:fV(u1),o:u.modelo||'op-amp',s:vg(VS),f:fV(opm.p.margem)}),
       fmt('Diodos {d} ({m}) para o terra depois de {r} Ω em série: cortam a partir de {v}.',{d:nDio(d),m:dio.nome,r:Math.round(Rs),v:fV(Vc*.75)}));
-    if(C) Rel.fiel.push(fmt('Banda do op-amp: {f} de ganho × banda{c}; com o ganho no máximo, os agudos caem antes de cortar.',{f:fHz(C.gbw),c:u.nos.length>=5?' (pela compensação ligada aos pinos 1 e 8)':''}));
-    Rel.aproximado.push(fmt('Curva dos diodos copiada pela curva {c} do motor (diferença de {e} do nível de corte).',{c:cv.forma===2?'de joelho curto':'suave',e:fPct(cv.erroPct)}));
+    if(C) Rel.fiel.push(fmt(u.nos.length>=5?'Banda do op-amp: {f} de ganho × banda, pela compensação ligada aos pinos 1 e 8; com o ganho no máximo, os agudos caem antes de cortar.':'Banda do op-amp: {f} de ganho × banda; com o ganho no máximo, os agudos caem antes de cortar.',{f:fHz(C.gbw)}));
+    Rel.aproximado.push(fmt(cv.forma===2?'Curva dos diodos copiada pela curva de joelho curto do motor (diferença de {e} do nível de corte).':'Curva dos diodos copiada pela curva suave do motor (diferença de {e} do nível de corte).',{e:fPct(cv.erroPct)}));
     Rel.simplificado.push(fmt('O limite de velocidade de subida (slew rate) do {o} ({s} V/µs) não é copiado à parte: entra só o limite de banda.',{o:u.modelo||'op-amp',s:vg(opm.p.sr/1e6)}),'O limite de banda fica depois do corte nos trilhos, não dentro do laço do op-amp.');
     Md.corte={curva:cv.forma,nivelV:Vc,erroPct:cv.erroPct,trilhoV:u1}; }
   else if(fm.id==='fuzz_op'){ const u=fm.papel.u, d=fm.papel.diodos, m=Math.max(...d.map(c=>c.n)), dio=dioDe(d), outrosU=N.componentes.filter(c=>c.tipo==='U'&&c.ref!==u.ref);
@@ -220,7 +220,7 @@ async function gera(net,o){ o=o||{}; const cf=confere(net), N=cf.N;
     Rel.fiel.push(fmt('Primeiro corte: {u} ({o}) nos trilhos, {v} para cada lado.',{u:u0.ref,o:u0.modelo||'op-amp',v:fV(u1)}),
       fmt('Segundo corte: {n} fileiras de {m} diodo(s) em série ({d}) no retorno de {u}, a partir de {v}.',{n:d.length,m,d:nDio(d),u:u.ref,v:fV(Vc*.75)}),
       fmt('Ganho do estágio com diodos: retorno de {r} sobre a resistência de entrada, que muda com o knob.',{r:K.texto(Rf.r,'R')}));
-    Rel.aproximado.push(fmt('Curva dos diodos copiada pela curva {c} do motor (diferença de {e} do nível de corte).',{c:cv.forma===2?'de joelho curto':'suave',e:fPct(cv.erroPct)}),'O filtro de agudos entre o primeiro e o segundo estágio fica depois do último corte, e não antes.');
+    Rel.aproximado.push(fmt(cv.forma===2?'Curva dos diodos copiada pela curva de joelho curto do motor (diferença de {e} do nível de corte).':'Curva dos diodos copiada pela curva suave do motor (diferença de {e} do nível de corte).',{e:fPct(cv.erroPct)}),'O filtro de agudos entre o primeiro e o segundo estágio fica depois do último corte, e não antes.');
     Rel.simplificado.push(fmt('Só dois pontos de corte: {a} e {b}. Se outro op-amp chegar no trilho, esse corte não é copiado.',{a:u0.ref,b:u.ref}),fmt('O capacitor no retorno de {u} vira um filtro antes do corte.',{u:u.ref}));
     Md.corte={curva:cv.forma,nivelV:Vc,erroPct:cv.erroPct,trilhoV:u1}; }
   else if(fm.id==='npn2'){ const [qa,qb]=fm.papel.q, n2=qb.nos[1];
@@ -277,13 +277,13 @@ async function gera(net,o){ o=o||{}; const cf=confere(net), N=cf.N;
 
 // ------------------------------------------------------------- leitura pela IA (chave Google da propria pessoa)
 const MODELO_IA='gemini-3.8-flash', URL_IA='https://generativelanguage.googleapis.com/v1beta/models/'+MODELO_IA+':generateContent';
-const PEDIDO='You read the schematic of an analog guitar pedal from the image and return its netlist as JSON. Only read what is drawn; never invent parts.\n'
+const PEDIDO='You read the schematic of an analog guitar pedal from the image and return its netlist in JSON. Only read what is drawn; never invent parts.\n'
  +'- "componentes": every part of the audio path and its bias network. Skip the power jack, polarity diode, LED and supply filter parts.\n'
- +'- "ref" as printed (R1, C3, D2, Q1, U1A, RV1...). If the drawing has no refs, number them left to right: R1, R2, C1, D1, Q1, U1, P1...\n'
+ +'- "ref" exactly like the print (R1, C3, D2, Q1, U1A, RV1...). If the drawing lacks refs, number them left to right: R1, R2, C1, D1, Q1, U1, P1...\n'
  +'- "tipo": R resistor, C capacitor, L inductor, D diode, Q bipolar transistor, J JFET, U one op-amp section, P potentiometer, S switch.\n'
- +'- "valor": the value exactly as printed (4k7, 2u2, 47p, 100n, 1M, 220). For pots also the taper (100k-A, B10k). Empty for D, Q, J, U.\n'
+ +'- "valor": the value exactly like the print (4k7, 2u2, 47p, 100n, 1M, 220). For pots also the taper (100k-A, B10k). Empty for D, Q, J, U.\n'
  +'- "modelo": the part number for D, Q, J, U (1N4148, BC549, 2N5458, NE5532, 741, LM308).\n'
- +'- "nos": the net of each pin, in this order. R, C, L: the two ends. D: anode, cathode. Q: base, collector, emitter. J: gate, drain, source. U: non-inverting input, inverting input, output (LM308-like compensation pins 1 and 8 may follow as 4th and 5th). P: pin 1, wiper (pin 2), pin 3. S: common, position a, position b.\n'
+ +'- "nos": the net of each pin, in this order. R, C, L: the two ends. D: anode, cathode. Q: base, collector, emitter. J: gate, drain, source. U: non-inverting input, inverting input, output (LM308-like compensation pins 1 and 8 may follow in 4th and 5th place). P: pin 1, wiper (pin 2), pin 3. S: common, position a, position b.\n'
  +'- Net names: GND for ground, VCC for the supply (+9V, VA, V+), VB for the half supply bias (+4.5V, VREF), IN for the pedal input, OUT for the pedal output. Name every other junction N1, N2, N3... Pins on the same wire share the same net name.\n'
  +'- Pots: "funcao" is drive (gain, distortion, sustain, fuzz), tone (tone, filter), level (volume, output) or outro; "nome" is the label printed next to it; "curva" A (log), B (linear) or C.\n'
  +'- "conf" for each part: 0 to 1, how sure you are of its value and connections. Use less than 0.8 when a value or a wire is hard to see.\n'
