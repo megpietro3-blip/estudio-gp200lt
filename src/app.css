@@ -104,3 +104,6 @@ header{gap:8px}header .hb{padding:0 6px;gap:5px}header .logo{min-width:0;overflo
 header{gap:6px}header .hb button{padding:0 6px}header .hb button#d-play,header .hb button#b-cor{padding:0}#d-vol{width:56px}
 .cri-bl button{white-space:normal}
 header:has(#b-up:not(.hidden)) .logo{display:none}
+.es-zona{margin:12px 0;padding:24px 16px;border:2px dashed var(--n45);border-radius:10px;text-align:center;font-size:15px;color:var(--n78);cursor:pointer}.es-zona:hover,.es-zona:focus{border-color:var(--a6);color:var(--n100);outline:0}.es-zona.on{border-color:var(--a6);background:var(--a2);color:var(--n100)}.es-zona u{color:var(--a7)}
+.es-foto{margin:8px 0;text-align:center}.es-foto canvas{max-width:100%;display:inline-block;touch-action:none}
+.es-tab{overflow:auto;max-height:52vh;margin:8px 0}.es-t{width:100%;border-collapse:collapse;font-size:13px}.es-t th{text-align:left;font-weight:600;color:var(--n78);padding:4px 6px 4px 0;vertical-align:top}.es-t td{padding:3px 6px 3px 0;border-bottom:1px solid var(--n34);vertical-align:top}.es-t input:not([type]),.es-t select{min-width:3em;width:auto}.es-t tr.err td{background:rgba(220,60,60,.16)}.es-t tr.warn td{background:rgba(230,180,40,.16)}
