@@ -291,7 +291,7 @@ class Pedal{
       else{ await this._model(k,old,this.o.recMs||400); now=await this._read(p.pc);                        // recusa: o ID antigo de volta conserta o bloco
         const m=cur&&this.cat.model(cur.f,cur.i);
         if(m&&now.blocks[k].id===old) for(const q of m.p.slice().sort((x,y)=>(x.sy!==undefined)-(y.sy!==undefined))) if(Number.isFinite(keep[q.s])&&Math.abs(now.blocks[k].fl[q.s]-keep[q.s])>1e-4){ await this._param(k,q.s,keep[q.s]); now.blocks[k].fl[q.s]=keep[q.s]; }
-        res=now.blocks[k].id===old?{ok:false,why:'mem',msg:'Não coube: a pedaleira não tem memória para mais este efeito neste preset. O bloco voltou ao que era.'}
+        res=now.blocks[k].id===old?{ok:false,why:'mem',msg:'A pedaleira não confirmou o efeito. O bloco anterior foi restaurado. A causa não foi informada.'}
           :{ok:false,why:'lost',msg:'A pedaleira não confirmou a troca. A tela mostra o que ela tem agora.'}; }
       if(g!==this.gen) throw new PedalError('gone','a pedaleira foi desconectada no meio da troca');
       this._adopt(now); if(res.ok) this.dirty=true; return res;

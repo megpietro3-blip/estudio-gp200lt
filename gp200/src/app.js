@@ -145,7 +145,7 @@ async function change(k,f,i){ if(!ped.p) return; if(S.lib) return toast('Espere 
   try{ const r=await ped.swap(k,f,i); vt=null; drawModels(); if(!r||r.why==='trocado') return r;
     if(r.ok){ SCUI.trocou(k,velho); if(ped.p&&had!==JSON.stringify([ped.p.exp.filter(e=>e.mod===k).length,ped.p.quick.filter(e=>e.mod===k).length])) toast('A pedaleira soltou os controles (expressão / acesso rápido) que estavam neste bloco.'); return r; }
     if(r.why==='nam2'){ if(await ask('Só cabe 1 NAM por preset','<p>'+esc(r.msg)+'</p><p>Posso esvaziar o bloco '+MODS[r.at]+' e colocar o NAM no bloco '+MODS[k]+'.</p>','Mover para cá')){ await change(r.at,r.at,cat.count(r.at)); const x=ped.info(r.at).d; if(x&&x.none) return change(k,f,i); } return r; }
-    await tell(r.why==='mem'?'Não coube no preset':r.why==='fw'?'O firmware não aceita':r.why==='cena'?'Isso se muda na Base':'Troca não confirmada','<p>'+esc(r.msg)+'</p>'+(r.why==='mem'?'<p>Esvazie ou simplifique outro bloco e tente de novo.</p>':'')); return r; }catch(e){ fail(e); drawModels(); } }
+    await tell(r.why==='mem'?'Troca não confirmada':r.why==='fw'?'O firmware não aceita':r.why==='cena'?'Isso se muda na Base':'Troca não confirmada','<p>'+esc(r.msg)+'</p>'+(r.why==='mem'?'<p>Confira se o efeito foi instalado e se o firmware aceita esse bloco. Desligar um bloco não o esvazia.</p>':'')); return r; }catch(e){ fail(e); drawModels(); } }
 
 // ---------------------------------------------------------------- preset: cartao, lista, informacoes
 function drawPatch(){ drawHist(); const p=ped.p, act=document.activeElement, put=(i,v)=>{ if($(i)!==act) $(i).value=v; }; for(const i of ['pnm','pvol','ppan','ptempo','pstyle','iauthor','inote','b-set','t-as','t-out']) $(i).disabled=!p; $('t-save').disabled=!ped.isLive; $('t-undo').disabled=!(ped.isLive&&ped.undo[p.pc]); $('t-names').disabled=!ped.link; $('pprev').disabled=$('pnext').disabled=!ped.isLive;
@@ -211,7 +211,28 @@ const IA=IATELA({dlg,esc,toast,ls,cat,cor:COL,aparelho:'gp',base:()=>C.parseData
 async function fxGrava(k,b,o){ o=o||{}; const R=await PT.passa(Object.assign({nome:EFEITO.ler(b).nome,dados:b,origem:{criadoPor:o.receita?'programa':'importado'}},o.esquema?{esquema:Object.assign({receita:o.receita},o.esquema)}:{receita:o.receita||undefined}),ptx(),{onde:o.onde||'',copia:'Para ter o efeito de fábrica de volta, é preciso instalar o firmware de novo.'}); if(!R) return null;
   const g=await fxGrava0(k,b,R); await PT.depois(R,!!g,{onde:o.onde||'',conferido:!!g,nada:!!(R.gravacao&&R.gravacao.codigo==='inuse'),recupera:'Desligue e ligue a pedaleira e veja se o efeito aparece; se não, grave de novo.'}); return g; }
 async function fxGrava0(k,b,R){ if(!free()) return null; S.lib=true; draw(); try{ return await work('Gravando o efeito na pedaleira',p=>PT.grava(R,()=>ped.fxInstall(k,b,p))); }catch(e){ if(e.code==='inuse') await tell('Efeito em uso','<p>O efeito desse lugar está no bloco '+MODS[e.at]+' do preset aberto. Tire-o do bloco ou abra outro preset, e tente de novo. Nada foi gravado.</p>'); else fail(e); return null; } finally{ S.lib=false; vt=null; draw(); } }
-async function fxUsa(f,i){ if(!free()) return; const vz=k=>{ const d=ped.info(k).d; return d&&d.none; }, k=[f,...ped.p.chain].find(vz); if(k===undefined) return toast('Não há bloco vazio neste preset. Escolha um bloco e troque o efeito dele.',true); pick1(k); const r=await change(k,f,i); if(r&&r.ok&&ped.p&&!ped.p.blocks[k].on) ped.setBypass(k,true); return r; }
+async function fxUsa(f,i){
+  if(!free()||!ped.p) return;
+  const p=ped.p, foto=p.blocks.map(b=>b.id).join(), m=cat.model(f,i);
+  const op=p.chain.filter(k=>allowed(k,f,m)&&(ped.mx||k===f));
+  const vazio=op.find(k=>ped.info(k).none);
+  const lista=op.map(k=>{const x=ped.info(k); return '<option value="'+k+'"'+(vazio===k?' selected':'')+'>'+esc(MODS[k]+' — '+(x.none?'Vazio':x.m?x.m.n:'?'))+'</option>';});
+  if(!lista.length) return toast('Nenhum bloco compatível.',true);
+  const k=await dlg({small:true,title:'Escolha o bloco do preset',html:'<p>O lugar da biblioteca é separado do bloco no preset. Um efeito desligado ainda ocupa seu bloco.</p><select aria-label="Bloco">'+lista.join('')+'</select>',buttons:[['Cancelar',null],['Usar',true,'pri']],collect:bd=>Number(bd.querySelector('select').value)});
+  if(!op.includes(k)) return;
+  if(ped.p!==p||foto!==p.blocks.map(b=>b.id).join()||!free()) return;
+  const x=ped.info(k);
+  if(x.d&&x.d.f===f&&x.d.i===i){pick1(k); if(!p.blocks[k].on) ped.setBypass(k,true); return;}
+  if(!x.none&&!await ask('Substituir efeito?', '<p>'+esc(MODS[k]+' — '+(x.m?x.m.n:'?'))+'</p>','Substituir')) return;
+  if(ped.p!==p||foto!==p.blocks.map(b=>b.id).join()||!free()) return;
+  pick1(k);
+  const r=await change(k,f,i);
+  if(r&&r.ok&&ped.p&&ped.p.pc===p.pc&&!ped.p.blocks[k].on) ped.setBypass(k,true);
+  if(r&&r.why==='mem'&&!r.saved&&ped.p&&ped.p.pc===p.pc&&await ask('Tentar outro bloco?', '<p>O efeito continua na biblioteca. Não precisa gravá-lo de novo.</p>', 'Escolher bloco')){
+    if(ped.p&&ped.p.pc===p.pc) return fxUsa(f,i);
+  }
+  return r;
+}
 const FX=EFEITOTELA({vst:ST.vst?async b=>{ const r=await fetch('/api/vst',{method:'POST',headers:{'X-Token':ST.token||''},body:b}); if(/json/.test(r.headers.get('Content-Type')||'')){ const j=await r.json(); if(j.err) throw Error(j.err); return null; } if(!r.ok) throw Error('o programa não respondeu'); const a=await r.arrayBuffer(), n=new DataView(a).getUint32(0,true); return {nome:new TextDecoder().decode(new Uint8Array(a,4,n)),som:new Float32Array(a.slice(4+n))}; }:null,exeVelho:!!ST.token&&!ST.vst,trocaExe:()=>window.APP.UP.baixar(),dlg,esc,toast,ls,ia:IA,cat,cor:COL,pick,saveFile,ped,ocupado:()=>!free(),grava:fxGrava,usar:fxUsa,esquema:{abrir:o=>ESQ.abrir(o)}}); on('b-efx','click',()=>FX.abrir());
 const ESQ=ESQUEMATELA({dlg,esc,toast,ls,pick,saveFile,modelo:'gp200',ia:IA,db:PACOTE.DB,instala:(n,b,m,r,e)=>FX.instala(n,b,m,r,e),guarda:r=>FX.junta(EFEITO.curto(r)),desfaz:'Para ter o efeito de fábrica de volta, instale o firmware de novo. O efeito novo continua em “Guardados por você”.'});
 const SOM=SOMTELA({dlg,esc,toast,ls,ped,pick,ia:IA,cat,aparelho:'gp',nome:i=>S.names[i]||'',slot:i=>U.pcToSlotName(i),livre:free,sair:leave,mostra:()=>{ drawList(); showCur(); },troca:change,move}); on('t-vol','click',()=>SOM.volume()); on('t-cop','click',()=>SOM.copiar());

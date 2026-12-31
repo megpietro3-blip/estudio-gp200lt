@@ -130,17 +130,59 @@ let GUI=null; const guitarra=()=>{ if(!GUI){ const g=VOL.guitarra(44100,6); GUI=
 async function nivelar(r){ if(r.motor==='copia'){ const k=r.knobs.find(z=>z.nome==='Level'); k.valor=0; const x=guitarra(), a=VOL.mede(VOL.separa(x),44100), b=VOL.mede(VOL.separa(await tocar(r,x)),44100); if(!Number.isFinite(b.forte)||b.forte<-80) throw Error('a cópia saiu muda'); k.valor=Math.min(k.max,Math.max(k.min,Math.round(Math.min(a.forte-b.forte,-1-b.pico)*2)/2)); return r; } if(r.motor!=='livre') return r; const x=guitarra(), a=VOL.mede(VOL.separa(x),44100), b=VOL.mede(VOL.separa(await tocar(r,x)),44100); if(!Number.isFinite(b.forte)||b.forte<-60) throw Error('a IA montou um efeito que não deixa passar som'); const d=Math.min(24,Math.max(-40,a.forte-b.forte)), g=Math.round(Math.min(d,-1-b.pico)*2)/2; if(Math.abs(g)<1.5) return r;
   const n=r.pecas.length-1, u=r.pecas[n], fixa=u.t==='ganho'&&!u.mod&&u.de===0&&u.para===0&&!r.liga.some(l=>l.i===n); if(fixa) u.a.ganho=Math.min(30,Math.max(-60,u.a.ganho+g)); else if(n+1<NPC) r.pecas.push({t:'ganho',de:0,para:0,mod:0,q:0,a:{ganho:g,pan:0,modo:0}}); else for(const l of r.liga) if(l.i===n&&u.t==='ganho'&&l.c==='ganho'){ l.a=Math.min(30,Math.max(-60,l.a+g)); l.b=Math.min(30,Math.max(-60,l.b+g)); } return r; }
 // sem IA: o pedido escolhe o efeito pronto mais parecido. Os mais especificos primeiro.
-const PARECE=[[/reverso|reverse|backward|ao contrario|al reves/,'Ao Contrario'],[/shimmer|celest|angelical|(reverb|catedral|cathedral|hall) .*(oitava|octave|octava)|(oitava|octave|octava) .*(reverb|catedral)/,'Oitava Celeste'],[/ping ?pong|vai e volta/,'Vai e Volta'],[/ fita |tape|analog/,'Fita Gasta'],[/escada|pitch delay/,'Escada'],[/nuvem|cloud|borrad|smear/,'Nuvem'],
+const PARECE=[[/fuzz.*(oitava|octav)|(oitava|octav).*fuzz/,'Fuzz Oitavado'],[/reverso|reverse|backward|ao contrario|al reves/,'Ao Contrario'],[/shimmer|celest|angelical|(reverb|catedral|cathedral|hall) .*(oitava|octave|octava)|(oitava|octave|octava) .*(reverb|catedral)/,'Oitava Celeste'],[/ping ?pong|vai e volta/,'Vai e Volta'],[/ fita |tape|analog/,'Fita Gasta'],[/escada|pitch delay/,'Escada'],[/nuvem|cloud|borrad|smear/,'Nuvem'],
  [/gated|cortad| 80 |anos 80/,'Cortado 80'],[/plate|placa/,'Placa de Solo'],[/ pad |almofad|swell no reverb/,'Almofada'],[/caverna|cave/,'Caverna Suja'],[/rotary|leslie|girator/,'Caixa Giratoria'],[/dimension|dimensao/,'Coro Dimensao'],
  [/flanger| jet |aviao|turbina/,'Turbina'],[/phaser|phase |redemoinho/,'Redemoinho'],[/chorus|coro /,'Coro Largo'],[/tremolo|balanco/,'Balanco'],[/picot|slicer|stutter|fatia/,'Picote'],[/oitavador|octaver|oitava abaixo|octave down| sub /,'Subsolo'],
  [/violino|violin| arco | bow |volume swell/,'Arco'],[/ring|anel|robo|robot| sino | bell/,'Robo'],[/lofi|lo fi|radio|bitcrush/,'Radio Velho'],[/dobra|double|doubler/,'Dobra'],[/ wah|envelope|filtro/,'Boca Aberta'],
- [/compress|sustain/,'Cola'],[/fuzz|rasgad/,'Rasgado'],[/metal|distor/,'Serra Fria'],[/overdrive| drive|transparente|klon/,'Ouro Velho'],
+ [/compress/,'Cola'],[/fuzz|rasgad/,'Rasgado'],[/metal|distor/,'Serra Fria'],[/overdrive| drive|transparente|klon/,'Ouro Velho'],[/sustain/,'Cola'],
  [/delay|eco|echo/,'Eco Limpo'],[/catedral|cathedral|igreja|church| hall |enorme|huge/,'Catedral Escura'],[/reverb|reverber| sala | room |ambiente|espaco/,'Placa de Solo']];
 /** Efeito pronto mais parecido com o pedido, ja conferido e com o volume acertado. null se nada combina. */
 async function local(pedido){ const s=T.pal(pedido), a=PARECE.find(([re])=>re.test(s)), p=a&&[...PRONTOS,...PEDAIS].find(x=>x.nome===a[1]); if(!p) return null;
   const r=await nivelar(conferir(JSON.parse(JSON.stringify(p)))); montar(r); r.avisos=['Feito com as regras do programa, sem IA: é o efeito pronto mais parecido com o pedido.',...r.avisos]; return r; }
 /** o: {pedido, antes, chave, servidor, buscar, sinal}. Devolve um efeito conferido e com o volume acertado. */
-const pedir=o=>T.conversar({...o,base:base(),conferir:async r=>{ const e=await nivelar(conferir(r)); montar(e); return e; }});
+// Valide o circuito que sobreviveu ao limite de processamento, nao so o nome.
+function querDrive(s){
+  return / (drive|overdrive|distortion|distorcao|distorsion|fuzz) /.test(s)&&
+    !/ (sem|sin|without|no|tirar|remove) (o |a |the )?(drive|overdrive|distortion|distorcao|distorsion|fuzz) /.test(s);
+}
+async function pedir(o){
+  const s=T.pal(o.pedido), drive=!o.antes&&querDrive(s);
+  let tentativas=0;
+  return T.conversar({...o,base:base(),conferir:async r=>{
+    let e;
+    try{
+      const receita=conferir(r);
+      if(drive&&!(receita.motor==='pedal'||receita.motor==='copia'||(receita.pecas||[]).some(p=>p.t==='distorcao')))
+        throw Object.assign(Error('Faltou a etapa de distorção.'),{en:'Use motor livre with a distorcao stage. A compressor alone is not drive.'});
+      e=await nivelar(receita);
+      montar(e);
+    }catch(err){
+      if(!drive||++tentativas<2||err.code||o.sinal?.aborted) throw err;
+      // Nao enviar nem instalar automaticamente. Mostrar uma alternativa editavel.
+      const fuzz=/ fuzz /.test(s), forte=/distor|metal/.test(s);
+      // Preserve a segunda receita da IA se for possivel incluir o drive em serie.
+      if(r&&r.motor==='livre'&&Array.isArray(r.pecas)&&!r.pecas.some(p=>p&&p.peca==='distorcao')&&r.pecas.length<NPC){
+        const tipo=fuzz?(/oitava|octav/.test(s)?'oitava':'fuzz'):forte?'duro':'suave';
+        const pecas=r.pecas.concat(p1('distorcao','tipo='+tipo+'; ganho='+(fuzz?36:forte?30:18)+'; nivel=-12; brilho=4800'));
+        const knobs=[k1('Drive',pecas.length,'ganho',0,55,fuzz?36:forte?30:18),...(Array.isArray(r.knobs)?r.knobs:[])];
+        try{
+          const ajustado=conferir({...r,pecas,knobs});
+          if(ajustado.pecas.some(p=>p.t==='distorcao')){
+            e=await nivelar(ajustado); montar(e);
+            e.avisos.unshift('Completei a receita da IA com uma etapa de drive. Ouça antes de instalar.');
+            return e;
+          }
+        }catch(falha){ if(o.sinal?.aborted) throw falha; }
+      }
+      const modelo=fuzz?(/oitava|octav/.test(s)?'Fuzz Oitavado':'Rasgado'):forte?'Serra Fria':'Ouro Velho';
+      const baseLocal=[...PRONTOS,...PEDAIS].find(p=>p.nome===modelo);
+      e=await nivelar(conferir(JSON.parse(JSON.stringify(baseLocal))));
+      montar(e);
+      e.avisos.unshift('A IA não entregou um drive válido em duas tentativas. Alternativa local editável. Ouça antes de instalar.');
+    }
+    return e;
+  }});
+}
 
 // ------------------------------------------------------------- colecao pronta
 const k=(nome,controle,min,max,valor)=>({nome,controle,min,max,valor});

@@ -113,7 +113,7 @@ const zumbe=async(x,o)=>{const y=new Float32Array(x.length+Math.round((o.cauda||
   T(d+': preset completo passa pelo portao',/portao:async\(p,pc,nome\)=>/.test(a));
   T(d+': lista mostra os relatorios',/PT\.lista\(\)/.test(a));}
  const pac=fs.readFileSync(R+'/src/engine/pacote.js','utf8');T('preset completo: portao antes do primeiro arquivo e fim depois do save',pac.indexOf('x.portao(p,v.pc,f.name)')<pac.indexOf('let feitos=0')&&/if\(fim\) await fim\(false\); throw e;/.test(pac));
- for(const f of ['efeitotela.js']) for(const d of ['src','gp200/src']) T(d+' '+f+': manda a receita e o lugar',/x\.grava\(k,r\?E\.montar\(r,\(lv\|\|\{\}\)\.cabe\):bytes,\{receita:r\|\|null,esquema:esq\|\|null,onde:/.test(fs.readFileSync(path.join(R,d,'engine',f),'utf8')));
+ for(const f of ['efeitotela.js']) for(const d of ['src','gp200/src']) T(d+' '+f+': manda a receita e o lugar',/x\.grava\(k,final,\{receita:r\|\|null,esquema:esq\|\|null,onde:/.test(fs.readFileSync(path.join(R,d,'engine',f),'utf8')));
  T('criar/importar manda autor e licenca',/KD\.put\(s,arq,undefined,\{criadoPor:'importado',fonte:i\.fonte/.test(fs.readFileSync(R+'/src/engine/criartela.js','utf8')));
  for(const f of ['portao.js','criar.js','pacote.js','efeito.js']) T('gp200 tem a mesma copia de '+f,fs.readFileSync(R+'/src/engine/'+f,'utf8')===fs.readFileSync(R+'/gp200/src/engine/'+f,'utf8'));
  const b=fs.readFileSync(R+'/build.ps1','utf8');T('o programa do Windows leva o portao, e o da GP-200 o criar.js',/'engine\\portao\.js'/.test(b)&&/'gp200\\src' \(\$base\+@\('engine\\criar\.js'/.test(b));
