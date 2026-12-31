@@ -3,6 +3,7 @@ import re,os,zipfile,hashlib
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); rd=lambda p:open(p,encoding='utf8').read()
 VER=re.search(r"VER='([\d.]+)'",rd('mac/build.py')).group(1); LEVEL=re.search(r'const int Level = (\d+)',rd('host/Program.cs')).group(1)
 assert 'AssemblyVersion("%s.0.0")'%VER in rd('host/Program.cs'),'a versao do Program.cs e a do mac/build.py sao diferentes'
+for exe in ('EstudioLT.exe','EstudioGP200.exe'): assert ('%s.0.0'%VER).encode('utf-16-le') in open('dist/'+exe,'rb').read(),'dist/%s nao e a versao %s: rode o build.ps1 antes'%(exe,VER)
 O='dist/atualizacoes'; os.makedirs(O,exist_ok=True); ps=rd('build.ps1'); lst=lambda t:re.findall(r"'([\w.\\]+)'",t)
 base=lst(re.search(r'\$base=@\((.*?)\)\n',ps,re.S).group(1)); more,mais=map(lst,re.findall(r"\(\$base\+@\((.*?)\)\)",ps))
 def put(feed,name,b,nivel=LEVEL): open(O+'/'+name,'wb').write(b); open(O+'/'+feed,'w',newline='\n').write('%s %s %s %s\n'%(VER,nivel,name,hashlib.sha256(b).hexdigest())); print(feed,name,len(b))
