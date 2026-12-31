@@ -4,9 +4,17 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 **Idiomas:** Português · [English](https://github.com/megpietro3-blip/gp200lt-studio) · [Español](https://github.com/megpietro3-blip/estudio-gp200lt-es)
 
-**Comunidade** · [Discord](https://discord.gg/8e6azmEMV) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Tire dúvidas por voz, troque presets e acompanhe as atualizações de cada modelo.
+**Comunidade** · [Discord](https://discord.gg/8e6azmEMV) · [Instagram @gp200.studio](https://www.instagram.com/gp200.studio/) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Tire dúvidas por voz, troque presets e acompanhe as atualizações de cada modelo.
 
-![Equipamentos em 3D](docs/prints/3d-equipamentos.png)
+**Versões atuais** · App 2.30 · GP-200LT firmware 2.18.
+
+**Destaques** · Cenas, cadeia A/B, NAM/IR/SnapTone, TONE3000 via Criar/Importar na LT, efeitos VFX e IA de timbres. A versão 2.30 permite arrastar presets com Desfazer e escolher a cor do LED por função.
+
+![GP-200LT · Editor](docs/prints/lt-conectada-editor.jpg)
+
+![GP-200LT · Studio](docs/prints/lt-conectada-estudio.jpg)
+
+Captura real da GP-200LT conectada no app 2.30, com a janela inteira. Os downloads são da versão 2.30.
 
 ## Baixe o seu
 
@@ -21,7 +29,7 @@ Cada programa serve só para a sua pedaleira e recusa a outra. Nenhum serve na G
 
 > **Use por sua conta e risco.** Mesmo com os testes na GP-200LT do autor, cada pessoa instala e usa por conta própria, sem garantia. Nem todas as funções foram confirmadas em pedaleira real, e a versão da GP-200 comum só foi testada em emulador.
 >
-> Projeto de fã, sem ligação com a Valeton. Faça backup antes.
+> Editor não oficial, sem vínculo com a Valeton. Faça backup antes de gravar firmware. Use apenas arquivos do modelo correto. Arquivos da GP-200 e da GP-200LT não são intercambiáveis.
 
 ## O que faz
 
@@ -291,12 +299,12 @@ Se o navegador segurar o download, abra a lista de downloads e escolha **Manter*
 
 ### Conferir se o arquivo é o certo
 
-Cada versão traz no fim do post a lista **SHA-256** e o arquivo `SHA256SUMS.txt`. É uma impressão digital de cada arquivo: se bater, o arquivo é exatamente o que publicamos.
+A versão 2.30 informa o **SHA-256** de cada download no campo **digest** da [release no GitHub](https://api.github.com/repos/megpietro3-blip/estudio-gp200lt/releases/tags/v2.30).
 
 - **Windows:** abra o PowerShell na pasta de downloads e digite `Get-FileHash .\GP-200LT-Windows-2.30.exe` (com o nome do seu arquivo).
 - **Mac:** abra o Terminal e digite `shasum -a 256 ~/Downloads/GP-200LT-Mac-2.30.zip`.
 
-Compare o número com o do post. Se for diferente, apague o arquivo e baixe de novo desta página.
+Compare o número com o valor após sha256: no campo digest do arquivo. Se for diferente, apague o arquivo e baixe de novo desta página.
 
 ### Windows 11 não encontra a pedaleira
 
