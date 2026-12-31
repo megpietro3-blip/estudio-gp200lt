@@ -12,8 +12,8 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | [GP-200-Windows-2.29.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.29/GP-200-Windows-2.29.exe) | [GP-200-Mac-2.29.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.29/GP-200-Mac-2.29.zip) |
-| **GP-200LT** | [GP-200LT-Windows-2.29.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.29/GP-200LT-Windows-2.29.exe) | [GP-200LT-Mac-2.29.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.29/GP-200LT-Mac-2.29.zip) |
+| **GP-200** (regular) | [GP-200-Windows-2.30.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.30/GP-200-Windows-2.30.exe) | [GP-200-Mac-2.30.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.30/GP-200-Mac-2.30.zip) |
+| **GP-200LT** | [GP-200LT-Windows-2.30.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.30/GP-200LT-Windows-2.30.exe) | [GP-200LT-Mac-2.30.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.30/GP-200LT-Mac-2.30.zip) |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -42,7 +42,11 @@ Each app works only with its own pedal and refuses the other one. None of them w
 - **Scenes**: several sounds in the same preset. You choose which pedals turn on, which knobs change and which footswitch calls each scene. [How to use](#scenes).
 - **Light for each footswitch, larger tuner and stage screen** with the preset name in large letters. [How to use](#footswitch-lights-tuner-and-stage-screen).
 - **Startup image**: put your photo, a drawing or your band's name on the screen that appears when the pedal turns on. [How to use](#startup-image).
-- **A/B chain**: two parallel paths with mix, pan, polarity and delay. On the GP-200LT with firmware 2.17, you can also build the chain on the pedal itself, without the computer. [How to use it](docs/INSTALL-GP-200LT.md#ab-chain-on-the-pedal-217).
+- **Global tempo** (GP-200LT, firmware 2.18): TAP BPM carries across preset changes. **General settings → Input and output**.
+- **Drag presets to reorganize**: drop in the middle to swap two, or on the edge to insert and shift the ones between. Nothing is overwritten, and it can be undone.
+- **Footswitch LED color by function**: pick colors for boost, ambience, modulation and more, with a per-switch preview.
+- **Clear patch, CTRL with the real effect and draggable FX loop** in the chain.
+- **A/B chain**: two parallel paths with mix, pan, polarity and delay. On the GP-200LT with firmware 2.17 or newer (current: 2.18), you can also build the chain on the pedal itself, without the computer. [How to use it](docs/INSTALL-GP-200LT.md#ab-chain-on-the-pedal-217).
 - **NAM**: imports A2 Lite `.nam` files (48 kHz, 1,871 weights) into 32 slots.
 - Imports `.wav` IRs and SnapTone captures.
 - **Updates from inside the app**: when a new version comes out, it tells you and you click Update. [How it works](#updating).
@@ -76,7 +80,7 @@ The **regular GP-200** firmware is built on [Goaltoday's Custom 0.8.4 R1](https:
 
 The **GP-200LT** firmware has room for 8 custom effects, up to 8 scenes, the A/B chain, 32 NAM slots with six knobs calibrated from the capture, 12 AMP SnapTones and 5 DST ones, any effect in any block, preset change by footswitch, and footswitch lights off until you choose a color.
 
-**Already have our firmware?** The current one is **2.18** on the GP-200LT (built by the **Firmware** button in app 2.29 or newer, or by the firmware page), which lets you build the A/B chain on the pedal itself and fixes a freeze when opening the Footswitch screen. On the regular GP-200 the newest is **2.18** (built by the **Firmware** button in app 2.20 or newer): with too many effects on, the pedal pauses the heaviest ones instead of freezing, and the app shows the real load. It was only tested in an emulator ([how to go back to 2.13](docs/INSTALL-GP-200.md#going-back-to-213)). If yours is older, build and install the newest for your pedal. On the GP-200LT it fixes the color of each footswitch and the footswitch tuner right after power-on, and both pedals accept `.vfx` effects. You also get a much lighter SnapTone and the level meter, plus up to 8 scenes, the footswitch lights, the new tuner and the stage screen, which came with 2.11.
+**Already have our firmware?** The current one is **2.18** on the GP-200LT (built by the **Firmware** button in app 2.30 or newer, or by the firmware page), which lets you build the A/B chain on the pedal itself and fixes a freeze when opening the Footswitch screen. On the regular GP-200 the newest is **2.18** (built by the **Firmware** button in app 2.20 or newer): with too many effects on, the pedal pauses the heaviest ones instead of freezing, and the app shows the real load. It was only tested in an emulator ([how to go back to 2.13](docs/INSTALL-GP-200.md#going-back-to-213)). If yours is older, build and install the newest for your pedal. On the GP-200LT it fixes the color of each footswitch and the footswitch tuner right after power-on, and both pedals accept `.vfx` effects. You also get a much lighter SnapTone and the level meter, plus up to 8 scenes, the footswitch lights, the new tuner and the stage screen, which came with 2.11.
 
 ### Footswitch lights, tuner and stage screen
 

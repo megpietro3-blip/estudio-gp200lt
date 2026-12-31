@@ -1,6 +1,6 @@
 /* core.js - logica do Estudio GP-200, sem DOM: catalogo, IDs, preset, sessao com a pedaleira.
    Fonte: GP-200 Custom 0.8.2 Public Protocol 1.2.6. Usa MidiLink (engine/gp200usb.js) para portas, IR e SnapTone. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js'),require('./engine/painel.js'),require('./engine/looper.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA,root.PAINEL,root.LOOPER); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN,LP){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js'),require('./engine/painel.js'),require('./engine/looper.js'),require('./engine/ordem.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA,root.PAINEL,root.LOOPER,root.GPORDEM); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN,LP,OR){
 'use strict';
 const MODS=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'], NB=11, CAB=5, EQF=6, PEQ=6, NAM=11;
 const RD=1176, PR=1224, B0=0x78, BS=72;
@@ -401,6 +401,18 @@ class Pedal{
 }
 // ------------------------------------------------------------- cenas (Scenes): banco MBS1 (4) ou MBS2 (8). Capitulos 4, 5 e 10 da especificacao.
 SC.mixin(Pedal,PedalError); LP.mixin(Pedal,PedalError);
+// reorganizar presets (engine/ordem.js): o que so a GP-200 sabe. O aviso de substituicao sai do _write.
+Object.assign(Pedal.prototype,{
+  _ordPreflight(p,pc){ const u=unknowns(p,this.cat), onde=U.pcToSlotName(pc);
+    if(p.badChain) throw new PedalError('file','o preset em '+onde+' tem uma ordem de cadeia inválida; nada foi reorganizado');
+    if(u.length) throw new PedalError('unknown','o preset em '+onde+' tem efeito que este programa não conhece no bloco '+u.map(k=>MODS[k]).join(', ')+'; nada foi reorganizado');
+    if(!this.mx&&p.blocks.some((b,k)=>{ const x=this.cat.dec(k,b.id); return x.f!==k||x.none; })) throw new PedalError('fw','o preset em '+onde+' usa recursos do firmware Custom, que não está nesta pedaleira; nada foi reorganizado');
+    if(!this.cat.peq&&p.blocks.some((b,k)=>{ const x=this.cat.dec(k,b.id); return x.f===EQF&&x.i===PEQ; })) throw new PedalError('fw','o preset em '+onde+' usa o EQ paramétrico, que não existe neste firmware; nada foi reorganizado');
+    if(p.fx.mode&0x80&&!this.abOk) throw new PedalError('fw','o preset em '+onde+' usa a cadeia A/B, que não existe neste firmware; nada foi reorganizado'); },
+  _ordCenasOk(){ return !this.has('snap')||!!(this.scn&&!this.scn.no); },
+  _ordAntes(){}
+});
+OR.mixin(Pedal,PedalError,{parseData,slot:pc=>U.pcToSlotName(pc),SC});
 const SS=SC.SZ, X=(u)=>new DataView(u.buffer,u.byteOffset,u.byteLength), same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 const CROSS=k=>[[10,13],[10,14],[0,13],[1,13]].filter(x=>x[0]===k).map(x=>x[1]);                    // palavras da cadeia A/B, pan e afins
 { const store=Pedal.prototype._store0=Pedal.prototype._store; Pedal.prototype._store=function(){ return this.scn&&this.scn.have?this._scStore(()=>store.call(this)):store.call(this); }; }

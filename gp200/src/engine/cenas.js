@@ -67,6 +67,13 @@ function mixin(Pedal,PedalError){ const D=Pedal.prototype, wrap=(n,f)=>{ const o
   });
 }
 
+/** Marcas de segundo modelo ('slot#bloco:modelo|...') depois de reorganizar presets:
+    mapa = {slot antigo: slot novo}; quem nao esta no mapa fica onde estava. */
+function remapeiaMarcas(marcas,mapa){
+  return (marcas||[]).map(m=>{ const i=typeof m==='string'?m.indexOf('#'):-1; if(i<0) return m;
+    const pc=m.slice(0,i); return (mapa&&pc in mapa?mapa[pc]:pc)+m.slice(i); });
+}
+
 // ------------------------------------------------------------- tela
 /** c = {ped,cat,C,MODS,TL,$,ls,esc,dlg,ask,toast,fail,free,label,vals,save,change,modelsOf,perto(j,k) poe o bloco j logo depois do k} */
 function ui(c){ const {ped,cat,C,MODS,$,esc,dlg,ask,toast,fail,free,label,vals}=c, box=$('cenas'); let open=null, busy=false;
@@ -106,6 +113,8 @@ function ui(c){ const {ped,cat,C,MODS,$,esc,dlg,ask,toast,fail,free,label,vals}=
   function trocou(k,velho){ if(!ped.p||!ped.isLive) return; const de=k+':'+(velho>>>0), pa=k+':'+(ped.p.blocks[k].id>>>0); if(de===pa||vazio(k)) return; const N=daqui(ped.p.pc).filter(m=>m.split('|').includes(de)&&m.split('|').every(x=>x===de||+x.split(':')[1]===ped.p.blocks[+x.split(':')[0]].id>>>0)).map(m=>ped.p.pc+'#'+m.split('|').map(x=>x===de?pa:x).join('|')); if(N.length) poeM(marcas().concat(N)); }
   /** O preset do slot a foi gravado tambem no slot b. */
   const copiou=(a,b)=>{ if(a===b) return; const M=daqui(a); poeM(marcas().filter(m=>!m.startsWith(b+'#')).concat(M.map(m=>b+'#'+m))); };
+  /** Os presets mudaram de slot (reorganizar a lista): as marcas acompanham, todas de uma vez. */
+  const remapeia=mapa=>poeM(remapeiaMarcas(marcas(),mapa));
   /** Liga ou desliga o bloco no som aberto. Se ele divide a posicao, desliga antes os outros. */
   function liga(k,v){ if(v){ const G=grupos().find(g=>g.includes(k)); if(G) for(const y of G) if(y!==k&&ped.p.blocks[y].on) ped.setBypass(y,false); } return ped.setBypass(k,v); }
   /** Muda o liga/desliga de um bloco nas cenas guardadas; vai para a pedaleira ao gravar. */
@@ -148,6 +157,6 @@ function ui(c){ const {ped,cat,C,MODS,$,esc,dlg,ask,toast,fail,free,label,vals}=
     busy=false; const v=await dlg({small:true,title:'Chaves do pé para as cenas',html:'<p>Escolha o que cada chave faz ao pisar. Vale para a pedaleira inteira, em todos os presets.</p>'+f.map.map((x,i)=>'<div class="row"><label>'+esc(f.names[i])+'</label><select data-f="'+i+'">'+at(i).map(([a,t])=>'<option value="'+a+'" '+(a===x?'selected':'')+'>'+esc(t)+'</option>').join('')+(at(i).some(o=>o[0]===x)?'':'<option value="'+x+'" selected>Outra função</option>')+'</select></div>').join('')+'<div class="row"><label>Modo das chaves</label><select id="scm"><option value="1" '+(f.mode?'selected':'')+'>Cenas</option><option value="0" '+(f.mode?'':'selected')+'>Trocar de preset</option></select></div>'+(f.note?'<p class="mut">'+esc(f.note)+'</p>':''),buttons:[['Cancelar',null],['Aplicar',1,'pri']],collect:b=>({map:[...b.querySelectorAll('[data-f]')].map(x=>+x.value),mode:b.querySelector('#scm').value==='1'})}); if(!v) return;
     busy=true; await ped.scSetFoot(v); toast('Chaves do pé atualizadas e conferidas.'); }); }
   ped.on('cena',draw).on('state',draw).on('change',draw).on('param',()=>{ if(ped.inScene||open) draw(); }).on('warn',t=>toast(t,true)); draw();
-  return {draw,table,foot,aberta:()=>!!open,create,junta,grupos,liga,trocou,copiou,go:i=>guard(()=>go(i))}; }
-return {mixin,ui,size,val,isOn,SZ,LIM,NM,LOCK};
+  return {draw,table,foot,aberta:()=>!!open,create,junta,grupos,liga,trocou,copiou,remapeia,go:i=>guard(()=>go(i))}; }
+return {mixin,ui,size,val,isOn,SZ,LIM,NM,LOCK,remapeiaMarcas};
 });

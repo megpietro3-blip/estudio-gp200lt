@@ -1,6 +1,6 @@
 /* core.js - logica do Estudio GP-200LT, sem DOM: catalogo, IDs, preset, sessao com a pedaleira.
    Fonte: PROTOCOL.md (firmware ANLX v0.4.7 + NAM). Usa MidiLink (engine/gp200usb.js) para portas e leituras. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js').LT,require('./engine/painel.js'),require('./engine/looper.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA.LT,root.PAINEL,root.LOOPER); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN,LP){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js').LT,require('./engine/painel.js'),require('./engine/looper.js'),require('./engine/ordem.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA.LT,root.PAINEL,root.LOOPER,root.GPORDEM); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN,LP,OR){
 'use strict';
 const MODS=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'], NB=11, CAB=5, NAM=11;
 const RD=1176, PR=1224, B0=0x78, BS=72;
@@ -335,6 +335,15 @@ class Pedal{
 }
 // ------------------------------------------------------------- cenas (docs/CENAS_LT.md): mensagem 0x1003 versao 2
 SC.mixin(Pedal,PedalError); LP.mixin(Pedal,PedalError);
+// reorganizar presets (engine/ordem.js): o que so a LT sabe
+Object.assign(Pedal.prototype,{
+  _ordPreflight(p,pc){ const u=unknowns(p,this.cat);
+    if(p.badChain) throw new PedalError('file','o preset em '+U.pcToSlotName(pc)+' tem uma ordem de cadeia inválida; nada foi reorganizado');
+    if(u.length) throw new PedalError('unknown','o preset em '+U.pcToSlotName(pc)+' tem efeito que este programa não conhece no bloco '+u.map(k=>MODS[k]).join(', ')+'; nada foi reorganizado'); },
+  _ordCenasOk(){ return !!(this.scn&&!this.scn.no); },
+  _ordAntes(pc,data){ this._antes(pc,data); }
+});
+OR.mixin(Pedal,PedalError,{parseData,slot:pc=>U.pcToSlotName(pc),SC});
 const stOf=p=>{ const u=new Uint8Array(SC.SZ), v=new DataView(u.buffer); let on=0; p.blocks.forEach((b,k)=>{ for(let j=0;j<15;j++) v.setFloat32(60*k+4*j,fin(b.fl[j],0),true); if(b.on) on|=1<<k; }); v.setUint32(660,on,true); return u; };
 const ehCena=f=>f>=27&&f<=30||f>=47&&f<=50, FSL=[0,2,4,6,1,3,5,7];
 const FIRM='Para usar as cenas por aqui, instale na GP-200LT o nosso firmware (botão “Firmware”).';

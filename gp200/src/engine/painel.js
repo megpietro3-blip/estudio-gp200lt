@@ -26,10 +26,46 @@ function medidor({ped,$,ls,ouvindo}){ const b=$('vu'), L=[['e','Entrada'],['s','
   setInterval(()=>{ if(liga&&ouvindo()) ped.medPoll(); },100); return {estado,poe}; }
 /** O que pode sair do programa: leituras com tudo zerado, ou troca so com cores validas. */
 function pode(k,v){ const m=M(k); if(v.length!==16||v[0]!==V||v[1]>3||v[3]) return false; if(v[1]===2) return v[12]<2&&v.every((c,i)=>i<3||i===12||!c); for(let i=4;i<16;i++) if(v[1]===1&&i<4+m.n?v[i]>FABRICA:v[i]) return false; return true; }
+
+/** Cor pela funcao da chave (o que ela faz ao pisar), nao pela chave. A pedaleira guarda cor por
+    chave; quem traduz funcao -> cor e o programa, ao aplicar. Categorias e cor de fabrica de cada uma
+    (0 apagada, 1 a 7 cor, 8 original, como no resto deste arquivo). */
+const CATEGORIAS=[
+  {id:'boost',nome:'Boost, drive e amp',pad:1},
+  {id:'ambiencia',nome:'Ambiência (delay e reverb)',pad:4},
+  {id:'modulacao',nome:'Modulação e wah',pad:5},
+  {id:'cena',nome:'Cena',pad:6},
+  {id:'tempo',nome:'Tempo (TAP, looper, bateria)',pad:3},
+  {id:'preset',nome:'Banco e preset',pad:2},
+  {id:'mista',nome:'CTRL com funções misturadas',pad:8},
+  {id:'outra',nome:'Outra função',pad:8}];
+const FAM_CAT={0:'boost',2:'boost',3:'boost',10:'boost',11:'boost',8:'ambiencia',9:'ambiencia',1:'modulacao',7:'modulacao'};
+/** Categoria da funcao fn. ctrl = os 8 CTRL do preset aberto ({mask}); fams[k] = familia do bloco k
+    (0 PRE, 1 WAH, 2 DST, 3 AMP, 7 MOD, 8 DLY, 9 RVB, 10 VOL, 11 NAM) ou null se vazio/desconhecido. */
+function categoria(fn,ctrl,fams){
+  const ci=fn>=1&&fn<=4?fn-1:fn>=23&&fn<=26?fn-19:-1;
+  if(ci>=0){
+    const mask=ctrl&&ctrl[ci]?ctrl[ci].mask>>>0:0, cats=new Set();
+    for(let k=0;k<11;k++) if(mask>>>k&1&&fams&&FAM_CAT[fams[k]]) cats.add(FAM_CAT[fams[k]]);
+    return cats.size===1?[...cats][0]:cats.size>1?'mista':'outra';
+  }
+  if(fn>=27&&fn<=30||fn>=47&&fn<=50) return 'cena';
+  if(fn===5||fn===6||fn===8||fn===18||fn===19) return 'tempo';
+  if(fn>=9&&fn<=17) return 'preset';
+  return 'outra';
+}
+/** Cores das chaves a partir das funcoes ao pisar. escolha = {categoria: cor}; o que faltar ou
+    estiver fora de 0..8 usa a cor de fabrica da categoria. */
+function coresPorFuncao(fns,ctrl,fams,escolha){
+  return (fns||[]).map(fn=>{
+    const cat=categoria(fn,ctrl,fams), c=escolha&&escolha[cat];
+    return Number.isInteger(c)&&c>=0&&c<=FABRICA?c:CATEGORIAS.find(x=>x.id===cat).pad;
+  });
+}
 /** Tabela para a tela de ajustes. null = o firmware da pedaleira ainda nao tem isto. */
 function html(cor,versao){ const t='<h4>Cor da luz de cada chave</h4>'; if(!cor) return t+'<p class="mut">Para escolher a cor, instale o nosso firmware '+versao+' na pedaleira (botão <b>Firmware</b>).</p>';
   const L=NOMES.map((n,i)=>[i,n]), op=c=>L.map(([i,n])=>'<option value="'+i+'" '+(i===c?'selected':'')+'>'+n+'</option>').join('');
   return t+'<table>'+cor.map((c,i)=>'<tr><td>Chave '+(i+1)+'</td><td><i style="display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:9px;vertical-align:-2px;border:1px solid #8a8178;background:'+(TOM[c]||'conic-gradient(#ff3b30,#ffd60a,#2fd158,#28e0e0,#3b82ff,#ff3bd4,#ff3b30)')+'"></i><select data-luz="'+i+'">'+op(c)+'</select></td></tr>').join('')+'<tr><td>Todas de uma vez</td><td><select data-luz="t"><option value="" selected>Escolher…</option>'+L.map(([i,n])=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></td></tr></table><p class="mut">A luz acende na cor escolhida quando a função da chave está ligada. “Apagada” deixa a chave sempre sem luz.</p>'; }
 const htmlPalco=(liga,versao)=>'<h4>Tela de palco</h4><p class="mut">Troca a tela inicial da pedaleira pelo número, o nome do preset e a cena, bem grandes, para ler em pé no palco. Fica guardada na pedaleira.</p>'+(liga===null?'<p class="mut">Para usar, instale o nosso firmware '+versao+' na pedaleira (botão <b>Firmware</b>).</p>':'<div class="row"><label>Tela de palco</label><select data-palco="1"><option value="0">Desligada</option><option value="1"'+(liga?' selected':'')+'>Ligada</option></select></div>');
-return {TIPO,FABRICA,NOMES,medir,pico,medidor,ler,trocar,resposta,pode,html,palco,htmlPalco,quantas:k=>M(k).n};
+return {TIPO,FABRICA,NOMES,CATEGORIAS,categoria,coresPorFuncao,medir,pico,medidor,ler,trocar,resposta,pode,html,palco,htmlPalco,quantas:k=>M(k).n};
 });
