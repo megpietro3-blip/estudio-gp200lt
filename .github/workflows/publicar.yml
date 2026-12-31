@@ -12,6 +12,13 @@ jobs:
       # sem isto o Windows troca os finais de linha e o abridor do Mac deixa de funcionar
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
+      # na 2.30 faltou a nota e a publicacao parou no meio, sem liberar a atualizacao pelo programa. Agora para antes de montar
+      - name: Conferir etiqueta e nota
+        shell: pwsh
+        run: |
+          $v = $env:GITHUB_REF_NAME.TrimStart('v'); $c = [regex]::Match((Get-Content mac/build.py -Raw), "VER='([\d.]+)'").Groups[1].Value
+          if ($c -ne $v) { throw "a etiqueta e $v, mas o codigo e ${c}. A etiqueta foi criada no commit errado" }
+          if (-not (Test-Path "docs/versoes/$($env:GITHUB_REF_NAME).md")) { throw "falta docs/versoes/$($env:GITHUB_REF_NAME).md" }
       # com erro em qualquer teste, nada e montado nem publicado
       - name: Testar antes de publicar
         shell: pwsh
