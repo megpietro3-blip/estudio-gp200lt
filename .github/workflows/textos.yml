@@ -16,5 +16,12 @@ jobs:
         run: |
           for f in docs/versoes/v*.md; do
             v=$(basename "$f" .md)
-            if gh release view "$v" >/dev/null 2>&1; then gh release edit "$v" --notes-file "$f"; fi
+            if gh release view "$v" >/dev/null 2>&1; then
+              # os SHA-256 sao postos pela publicacao e nao estao na nota: sem repor, esta rotina apagava eles
+              n=$(mktemp); d=$(mktemp -d); cat "$f" > "$n"
+              if gh release download "$v" -p SHA256SUMS.txt -D "$d" 2>/dev/null; then
+                { printf '\n## SHA-256\n\n```\n'; cat "$d/SHA256SUMS.txt"; printf '```\n'; } >> "$n"
+              fi
+              gh release edit "$v" --notes-file "$n"
+            fi
           done
