@@ -20,8 +20,16 @@ def build(LT,S,NAME,ASCII,FILE,ZIP,BID,EXE):
     h=re.sub(r'<script(?: type="module")? src="/([\w.]+)"></script>',js,h)
     left=re.findall(r'(?:src|href)="/[^"]*"',h); assert not left,left
     open('dist/'+FILE,'w',encoding='utf8',newline='\n').write(h); hb=h.encode()
-    ic=io.BytesIO(); big=im.resize((1024,1024),Image.LANCZOS); big.save(ic,'ICNS')
-    pl=plistlib.dumps({'CFBundleName':NAME,'CFBundleDisplayName':NAME,'CFBundleIdentifier':BID,'CFBundleVersion':VER,'CFBundleShortVersionString':VER,'CFBundlePackageType':'APPL','CFBundleExecutable':EXE,'CFBundleIconFile':'icon','CFBundleInfoDictionaryVersion':'6.0','LSMinimumSystemVersion':'11.0','LSArchitecturePriority':['arm64','x86_64'],'LSRequiresNativeExecution':True,'LSUIElement':True,'NSHighResolutionCapable':True})
+    def chunk(tag,data):
+        return tag.encode('ascii')+(8+len(data)).to_bytes(4,'big')+data
+    sizes={'icp4':16,'icp5':32,'ic11':32,'ic12':64,'ic07':128,'ic08':256,'ic13':256,'ic09':512,'ic14':512,'ic10':1024}
+    icons=[]
+    for tag,n in sizes.items():
+        png=io.BytesIO()
+        im.resize((n,n),Image.LANCZOS).save(png,'PNG')
+        icons.append(chunk(tag,png.getvalue()))
+    ic=io.BytesIO(chunk('icns',b''.join(icons)))
+    pl=plistlib.dumps({'CFBundleName':NAME,'CFBundleDisplayName':NAME,'CFBundleIdentifier':BID,'CFBundleVersion':VER,'CFBundleShortVersionString':VER,'CFBundlePackageType':'APPL','CFBundleExecutable':EXE,'CFBundleIconFile':'icon.icns','CFBundleInfoDictionaryVersion':'6.0','LSMinimumSystemVersion':'11.0','LSArchitecturePriority':['arm64','x86_64'],'LSRequiresNativeExecution':True,'LSUIElement':False,'NSHighResolutionCapable':True})
     A=ASCII+'.app/'
     with zipfile.ZipFile('dist/'+ZIP,'w',zipfile.ZIP_DEFLATED) as z:
         def put(n,b,mode):
