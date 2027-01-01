@@ -4,16 +4,24 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 **Languages:** English · [Português](https://github.com/megpietro3-blip/estudio-gp200lt) · [Español](https://github.com/megpietro3-blip/estudio-gp200lt-es)
 
-**Community** · [Discord](https://discord.gg/vvaMM2WB5S) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Get help in voice chat, share presets and follow updates for your model.
+**Community** · [Discord](https://discord.gg/8e6azmEMV) · [Instagram @gp200.studio](https://www.instagram.com/gp200.studio/) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Get help in voice chat, share presets and follow updates for your model.
 
-![Gear in 3D](docs/prints/3d-equipamentos.png)
+**Current versions** · App 2.31 · GP-200LT firmware 2.18.
+
+**Highlights** · Scenes, A/B routing, NAM/IR/SnapTone, TONE3000 via Create/Import on the LT, VFX effects and AI tone building. Version 2.31 supports dragging presets with Undo and setting LED colors by function.
+
+![GP-200LT · Editor](docs/prints/lt-conectada-editor.jpg)
+
+![GP-200LT · Studio](docs/prints/lt-conectada-estudio.jpg)
+
+Full-window screenshots of the connected GP-200LT in app 2.30. Downloads below are version 2.31.
 
 ## Download yours
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | [GP-200-Windows-2.30.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.30/GP-200-Windows-2.30.exe) | [GP-200-Mac-2.30.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.30/GP-200-Mac-2.30.zip) |
-| **GP-200LT** | [GP-200LT-Windows-2.30.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.30/GP-200LT-Windows-2.30.exe) | [GP-200LT-Mac-2.30.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.30/GP-200LT-Mac-2.30.zip) |
+| **GP-200** (regular) | [GP-200-Windows-2.31.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.31/GP-200-Windows-2.31.exe) | [GP-200-Mac-2.31.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.31/GP-200-Mac-2.31.zip) |
+| **GP-200LT** | [GP-200LT-Windows-2.31.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.31/GP-200LT-Windows-2.31.exe) | [GP-200LT-Mac-2.31.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.31/GP-200LT-Mac-2.31.zip) |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -21,7 +29,7 @@ Each app works only with its own pedal and refuses the other one. None of them w
 
 > **Use at your own risk.** Even though the author tests on their own GP-200LT, everyone installs and uses this at their own risk, with no warranty. Not every feature has been confirmed on a real pedal, and the regular GP-200 version was only tested in an emulator.
 >
-> Fan project, not affiliated with Valeton. Make a backup first.
+> Unofficial editor, unaffiliated with Valeton. Back up before flashing firmware. GP-200 and GP-200LT files are not interchangeable. Use only files for your exact model.
 
 ## What it does
 
@@ -290,12 +298,12 @@ If the browser holds the download, open the download list and choose **Keep**.
 
 ### Check that the file is the right one
 
-Every release lists the **SHA-256** at the end of the post and in the `SHA256SUMS.txt` file. It is a fingerprint of each file: if it matches, the file is exactly the one we published.
+Version 2.31 lists the **SHA-256** of each download in the **digest** field of the [GitHub release](https://api.github.com/repos/megpietro3-blip/gp200lt-studio/releases/tags/v2.31).
 
 - **Windows:** open PowerShell in your Downloads folder and type `Get-FileHash .\` followed by the name of your file.
 - **Mac:** open Terminal and type `shasum -a 256 ~/Downloads/` followed by the name of your file.
 
-Compare the number with the one in the post. If it is different, delete the file and download it again from this page.
+Compare the number with the value after sha256: in the digest field. If it is different, delete the file and download it again from this page.
 
 ### Windows 11 does not find the pedal
 

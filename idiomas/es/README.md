@@ -4,16 +4,24 @@ Editores no oficiales para las pedaleras GP-200 y GP-200LT, en Windows y Mac. Ed
 
 **Idiomas:** Español · [Português](https://github.com/megpietro3-blip/estudio-gp200lt) · [English](https://github.com/megpietro3-blip/gp200lt-studio)
 
-**Comunidad** · [Discord](https://discord.gg/vvaMM2WB5S) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Resuelve dudas por voz, comparte presets y sigue las actualizaciones de tu modelo.
+**Comunidad** · [Discord](https://discord.gg/8e6azmEMV) · [Instagram @gp200.studio](https://www.instagram.com/gp200.studio/) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Resuelve dudas por voz, comparte presets y sigue las actualizaciones de tu modelo.
 
-![Equipos en 3D](docs/prints/3d-equipamentos.png)
+**Versiones actuales** · App 2.31 · Firmware de la GP-200LT 2.18.
+
+**Funciones destacadas** · Escenas, cadena A/B, NAM/IR/SnapTone, TONE3000 desde Crear/Importar en la LT, efectos VFX e IA de tonos. La versión 2.31 permite arrastrar presets con Deshacer y elegir el color del LED por función.
+
+![GP-200LT · Editor](docs/prints/lt-conectada-editor.jpg)
+
+![GP-200LT · Studio](docs/prints/lt-conectada-estudio.jpg)
+
+Capturas reales de la GP-200LT conectada, con la ventana completa de la app 2.30. Las descargas son de la versión 2.31.
 
 ## Descarga el tuyo
 
 | Tu pedalera | Windows | Mac |
 |---|---|---|
-| **GP-200** (común) | [GP-200-Windows-2.30.exe](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/download/v2.30/GP-200-Windows-2.30.exe) | [GP-200-Mac-2.30.zip](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/download/v2.30/GP-200-Mac-2.30.zip) |
-| **GP-200LT** | [GP-200LT-Windows-2.30.exe](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/download/v2.30/GP-200LT-Windows-2.30.exe) | [GP-200LT-Mac-2.30.zip](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/download/v2.30/GP-200LT-Mac-2.30.zip) |
+| **GP-200** (común) | [GP-200-Windows-2.31.exe](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/download/v2.31/GP-200-Windows-2.31.exe) | [GP-200-Mac-2.31.zip](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/download/v2.31/GP-200-Mac-2.31.zip) |
+| **GP-200LT** | [GP-200LT-Windows-2.31.exe](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/download/v2.31/GP-200LT-Windows-2.31.exe) | [GP-200LT-Mac-2.31.zip](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/download/v2.31/GP-200LT-Mac-2.31.zip) |
 
 Los cuatro están en **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt-es/releases/latest)**.
 
@@ -21,7 +29,7 @@ Cada programa solo funciona con su propia pedalera y rechaza la otra. Ninguno si
 
 > **Úsalo bajo tu propio riesgo.** Aunque el autor lo prueba en su propia GP-200LT, cada persona lo instala y lo usa bajo su propio riesgo, sin garantía. No todas las funciones se confirmaron en una pedalera real, y la versión de la GP-200 común solo se probó en un emulador.
 >
-> Proyecto de un fan, sin relación con Valeton. Haz una copia de seguridad antes.
+> Editor no oficial, sin relación con Valeton. Haz una copia de seguridad antes de instalar el firmware. Los archivos de la GP-200 y la GP-200LT no son intercambiables. Usa solo archivos del modelo exacto.
 
 ## Qué hace
 
@@ -290,12 +298,12 @@ Si el navegador retiene la descarga, abre la lista de descargas y elige **Conser
 
 ### Comprobar que el archivo es el correcto
 
-Cada versión trae al final de la publicación la lista **SHA-256** y el archivo `SHA256SUMS.txt`. Es una huella de cada archivo: si coincide, el archivo es exactamente el que publicamos.
+La versión 2.31 indica el **SHA-256** de cada descarga en el campo **digest** de la [publicación en GitHub](https://api.github.com/repos/megpietro3-blip/estudio-gp200lt-es/releases/tags/v2.31).
 
 - **Windows:** abre PowerShell en la carpeta de descargas y escribe `Get-FileHash .\` seguido del nombre de tu archivo.
 - **Mac:** abre la Terminal y escribe `shasum -a 256 ~/Downloads/` seguido del nombre de tu archivo.
 
-Compara el número con el de la publicación. Si es distinto, borra el archivo y descárgalo de nuevo desde esta página.
+Compara el número con el valor que sigue a sha256: en el campo digest del archivo. Si es distinto, borra el archivo y descárgalo de nuevo desde esta página.
 
 ### Windows 11 no encuentra la pedalera
 

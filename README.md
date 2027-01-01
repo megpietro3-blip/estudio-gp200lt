@@ -6,22 +6,22 @@ Editores não oficiais para as pedaleiras GP-200 e GP-200LT, no Windows e no Mac
 
 **Comunidade** · [Discord](https://discord.gg/8e6azmEMV) · [Instagram @gp200.studio](https://www.instagram.com/gp200.studio/) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Tire dúvidas por voz, troque presets e acompanhe as atualizações de cada modelo.
 
-**Versões atuais** · App 2.30 · GP-200LT firmware 2.18.
+**Versões atuais** · App 2.31 · GP-200LT firmware 2.18.
 
-**Destaques** · Cenas, cadeia A/B, NAM/IR/SnapTone, TONE3000 via Criar/Importar na LT, efeitos VFX e IA de timbres. A versão 2.30 permite arrastar presets com Desfazer e escolher a cor do LED por função.
+**Destaques** · Cenas, cadeia A/B, NAM/IR/SnapTone, TONE3000 via Criar/Importar na LT, efeitos VFX e IA de timbres. A versão 2.31 permite arrastar presets com Desfazer e escolher a cor do LED por função.
 
 ![GP-200LT · Editor](docs/prints/lt-conectada-editor.jpg)
 
 ![GP-200LT · Studio](docs/prints/lt-conectada-estudio.jpg)
 
-Captura real da GP-200LT conectada no app 2.30, com a janela inteira. Os downloads são da versão 2.30.
+Captura real da GP-200LT conectada no app 2.30, com a janela inteira. Os downloads são da versão 2.31.
 
 ## Baixe o seu
 
 | Sua pedaleira | Windows | Mac |
 |---|---|---|
-| **GP-200** (comum) | [GP-200-Windows-2.30.exe](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.30/GP-200-Windows-2.30.exe) | [GP-200-Mac-2.30.zip](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.30/GP-200-Mac-2.30.zip) |
-| **GP-200LT** | [GP-200LT-Windows-2.30.exe](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.30/GP-200LT-Windows-2.30.exe) | [GP-200LT-Mac-2.30.zip](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.30/GP-200LT-Mac-2.30.zip) |
+| **GP-200** (comum) | [GP-200-Windows-2.31.exe](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.31/GP-200-Windows-2.31.exe) | [GP-200-Mac-2.31.zip](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.31/GP-200-Mac-2.31.zip) |
+| **GP-200LT** | [GP-200LT-Windows-2.31.exe](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.31/GP-200LT-Windows-2.31.exe) | [GP-200LT-Mac-2.31.zip](https://github.com/megpietro3-blip/estudio-gp200lt/releases/download/v2.31/GP-200LT-Mac-2.31.zip) |
 
 Os quatro arquivos estão em **[Releases](https://github.com/megpietro3-blip/estudio-gp200lt/releases/latest)**.
 
@@ -299,10 +299,10 @@ Se o navegador segurar o download, abra a lista de downloads e escolha **Manter*
 
 ### Conferir se o arquivo é o certo
 
-A versão 2.30 informa o **SHA-256** de cada download no campo **digest** da [release no GitHub](https://api.github.com/repos/megpietro3-blip/estudio-gp200lt/releases/tags/v2.30).
+A versão 2.31 informa o **SHA-256** de cada download no campo **digest** da [release no GitHub](https://api.github.com/repos/megpietro3-blip/estudio-gp200lt/releases/tags/v2.31).
 
-- **Windows:** abra o PowerShell na pasta de downloads e digite `Get-FileHash .\GP-200LT-Windows-2.30.exe` (com o nome do seu arquivo).
-- **Mac:** abra o Terminal e digite `shasum -a 256 ~/Downloads/GP-200LT-Mac-2.30.zip`.
+- **Windows:** abra o PowerShell na pasta de downloads e digite `Get-FileHash .\GP-200LT-Windows-2.31.exe` (com o nome do seu arquivo).
+- **Mac:** abra o Terminal e digite `shasum -a 256 ~/Downloads/GP-200LT-Mac-2.31.zip`.
 
 Compare o número com o valor após sha256: no campo digest do arquivo. Se for diferente, apague o arquivo e baixe de novo desta página.
 

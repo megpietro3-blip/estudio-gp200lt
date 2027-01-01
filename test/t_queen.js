@@ -10,7 +10,7 @@ for(const dir of ['src','gp200/src']){
  const raw={nome:'Queen Solo',blocos:[{tipo:'AMP',modelo:'Foxy 30N',ajustes:'Volume=99'},{tipo:'EQ',modelo:'Guitar EQ 1',ajustes:'Level=1'},{tipo:'DLY',modelo:'Pure',ajustes:''},{tipo:'RVB',modelo:'Hall',ajustes:''}]};
  const tone=s=>T.respeita(cat,T.conferir(cat,raw,s),s);
  const b=tone(pedido).blocos;
- assert.equal(b.find(x=>x.f===6).fl[b.find(x=>x.f===6).m.p.find(q=>q.n==='Volume').s],50);
+ assert.equal(b.find(x=>x.f===6).fl[b.find(x=>x.f===6).m.p.find(q=>/^Volume$/.test(q.n)).s],50);
  assert.ok(!b.some(x=>x.f>=8));
  assert.ok(!tone('solo sem delay nem reverb').blocos.some(x=>x.f>=8));
  assert.ok(tone(pedido+' com delay').blocos.some(x=>x.f===8));
@@ -21,7 +21,7 @@ for(const dir of ['src','gp200/src']){
  let chamadas=0;
  const busca=async()=>{chamadas++;return {ok:true,json:async()=>({texto:JSON.stringify(E.PRONTOS.find(p=>p.nome==='Cola'))})}};
  const drive=await E.pedir({pedido:'drive com timbre do Brian May',servidor:'https://s.test',buscar:busca});
- assert.equal(chamadas,2); assert.ok(drive.pecas.some(p=>p.t==='distorcao')); assert.ok(drive.pecas.some(p=>p.t==='compressor')); assert.ok(drive.avisos.some(a=>a.includes('Completei')));
+ assert.equal(chamadas,2); assert.ok(drive.pecas.some(p=>p.t==='distorcao')); assert.ok(drive.pecas.some(p=>p.t==='compressor')); assert.ok(drive.avisos.some(a=>/drive/i.test(a)));
  assert.ok(E.montar(drive).length>1040);
  // Teste sem MIDI: preset cheio, recusa, escolha de outro bloco e cancelamento.
  const app=require('fs').readFileSync(require('path').join(__dirname,'..',dir,'app.js'),'utf8');
