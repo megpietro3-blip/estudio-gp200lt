@@ -1,5 +1,5 @@
 // NAM, IR, SnapTone, memoria cheia, silencio, firmware original
-const {C,U,M,t,boot,liveOf,same,done,sleep}=require('./lib.js');const X=require('../src/engine/nam_a2lite.js'),NM=X.create?X:(globalThis.REXXELNamModels||X);const fs=require('fs');
+const {C,U,M,t,boot,liveOf,same,done,sleep}=require('./lib.js');const X=require('../../common/engine/nam_a2lite.js'),NM=X.create?X:(globalThis.REXXELNamModels||X);const fs=require('fs');
 process.on('unhandledRejection',e=>{console.log('REJEITADO',e.stack);process.exit(3);});
 const mkRec=(i,name)=>{const u=new Uint8Array(7552),d=new DataView(u.buffer);d.setUint32(0,0x314D414E,true);d.setUint32(4,i,true);d.setUint32(12,0x41324C31,true);for(let k=0;k<name.length;k++)u[16+k]=name.charCodeAt(k);for(let k=0;k<1871;k++)d.setFloat32(64+4*k,k===1870?.02:Math.sin(k*1.7+i)*.5,true);d.setUint32(8,C.G.crc32(u.subarray(64,7548)),true);return u;};
 const snapBlob=()=>U.buildSnapBlob({pre:[1,0,0,0,0],firA:[1,.5,.25],nl:[1,1,1,1],post:[1,0,0,0,0],firB:[1,.3]});

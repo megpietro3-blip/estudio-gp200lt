@@ -1,6 +1,6 @@
 // Um limite so para o pedido da IA: 400 na IA gratis do programa (o servidor corta em 400), 2000 com a chave ou a IA da propria pessoa. Sem internet: respostas falsas.
 'use strict';
-const T=require('../src/engine/timbre.js');
+const T=require('../common/engine/timbre.js');
 let ok=0,ko=0;const t=(n,c,x)=>{if(c)ok++;else{ko++;console.log('FALHOU',n,x===undefined?'':JSON.stringify(x));}};
 t('servidor: 400',T.maxp({})===400&&T.maxp(null)===400&&T.maxp({ia:{prov:'google'}})===400);
 t('chave do Google: 2000',T.maxp({chave:'k'})===2000);

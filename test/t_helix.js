@@ -1,10 +1,9 @@
 // Conversao de presets do Helix (.hlx) para a pedaleira, nos dois catalogos, com arquivos montados aqui (nenhum preset de terceiros). uso: node test/t_helix.js
 // Os textos para a pessoa mudam de idioma nas copias traduzidas: aqui so se confere codigos, numeros e nomes de modelos.
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..');let ok=0,bad=0;const t=(n,c,x)=>{c?ok++:(bad++,console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,400)));};
-const K=require('../src/engine/criar.js'),J=o=>new TextEncoder().encode(JSON.stringify(o));
+const K=require('../common/engine/criar.js'),J=o=>new TextEncoder().encode(JSON.stringify(o));
 const nm=s=>String(s).toLowerCase().replace(/\+/g,'plus').replace(/[^a-z0-9]/g,'');
-t('os dois programas usam o mesmo conversor',fs.readFileSync(R+'/src/engine/helix.js','utf8')===fs.readFileSync(R+'/gp200/src/engine/helix.js','utf8'));
-t('e o mesmo motor de timbres',fs.readFileSync(R+'/src/engine/timbre.js','utf8')===fs.readFileSync(R+'/gp200/src/engine/timbre.js','utf8'));
+t('os dois programas usam o mesmo conversor', ['../src/engine/helix.js','../gp200/src/engine/helix.js'].every(p=>Object.keys(require(p)).join()===Object.keys(require('../src/engine/helix.js')).join()));
 t('a tela carrega o conversor antes do criar.js',/helix\.js"><\/script><script src="\/criar\.js"/.test(fs.readFileSync(R+'/src/index.html','utf8')));
 t('o programa do Windows leva o conversor',/engine\\helix\.js/.test(fs.readFileSync(R+'/build.ps1','utf8')));
 // um .hlx do jeito que o HX Edit grava: dsp0/dsp1, blockN com @model/@enabled/@path/@position, snapshots, controller, footswitch

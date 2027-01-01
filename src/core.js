@@ -1,6 +1,6 @@
 /* core.js - logica do Estudio GP-200LT, sem DOM: catalogo, IDs, preset, sessao com a pedaleira.
    Fonte: PROTOCOL.md (firmware ANLX v0.4.7 + NAM). Usa MidiLink (engine/gp200usb.js) para portas e leituras. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js').LT,require('./engine/painel.js'),require('./engine/looper.js'),require('./engine/ordem.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA.LT,root.PAINEL,root.LOOPER,root.GPORDEM); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN,LP,OR){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('../common/engine/cenas.js'),require('../common/engine/instala.js').LT,require('./engine/painel.js'),require('../common/engine/looper.js'),require('../common/engine/ordem.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA.LT,root.PAINEL,root.LOOPER,root.GPORDEM); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN,LP,OR){
 'use strict';
 const MODS=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'], NB=11, CAB=5, NAM=11;
 const RD=1176, PR=1224, B0=0x78, BS=72;

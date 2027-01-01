@@ -1,5 +1,5 @@
 // Aba "Pedais novos": nada muda sozinho; ouvir, instalar no lugar escolhido, aparecer na lista, tirar.  uso: node t_ui_pedais.js lt|gp8 [exe]
-const V=process.argv[2]||'gp8',E=require('../src/engine/efeito.js');
+const V=process.argv[2]||'gp8',E=require('../common/engine/efeito.js');
 (async()=>{const X=await require('./uibase.js')(V,process.argv[3]==='exe','pedais'),{T,m,js,until,idle,click,btn,txt,shot,sleep}=X;
  if(V==='lt')await js(`(()=>{const l=APP.ped.link,f=l.readCurrentPatch;l.readCurrentPatch=function(o){return f.call(this,Object.assign({timeoutMs:25000},o));};APP.ped.confirmMs=25000;})()`);
  const own=()=>js('(APP.ped.fxs||[]).map(e=>[e.k,e.nome])'),cat0=await js('JSON.stringify(APP.cat?APP.cat.f.map(g=>g.models.map(x=>x.n)):0)');T('comeca sem nenhum pedal novo na pedaleira',(await own()).length===0);

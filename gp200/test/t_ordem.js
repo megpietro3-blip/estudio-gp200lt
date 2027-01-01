@@ -1,6 +1,6 @@
 // Reorganizar presets arrastando (engine/ordem.js) na GP-200 simulada: troca, inserir empurrando,
 // cenas junto, recusa antes de gravar e volta atras se falhar no meio. uso: node gp200/test/t_ordem.js
-const {C,t,boot,done}=require('./lib.js'),O=require('../src/engine/ordem.js');
+const {C,t,boot,done}=require('./lib.js'),O=require('../../common/engine/ordem.js');
 const nome=(m,pc)=>{ const b=new Uint8Array(1176); b.set([0,0,4,0,1,0,pc,0]); b.set(m.slots[pc],8); return C.parseData(b).name; };
 const nomes=(m,a,b)=>{ const r=[]; for(let i=a;i<=b;i++) r.push(nome(m,i)); return r; };
 (async()=>{

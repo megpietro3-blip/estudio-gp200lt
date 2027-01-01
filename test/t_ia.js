@@ -1,5 +1,5 @@
 // As IAs do programa (timbres, efeitos, banda) com respostas de mentira: consertos, palavras da pessoa, regras sem IA e a conversa pela rede. uso: node test/t_ia.js
-const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),T=require('../src/engine/timbre.js'),E=require('../src/engine/efeito.js'),B=require('../src/engine/banda.js');
+const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),T=require('../common/engine/timbre.js'),E=require('../common/engine/efeito.js'),B=require('../common/engine/banda.js');
 let ok=0,bad=0;const t=(n,c,x)=>{c?ok++:(bad++,console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,400)));};
 const lanca=async f=>{try{await f();return null;}catch(e){return e;}};
 const resp=(st,j)=>({ok:st<400,status:st,json:async()=>j}),srv=o=>resp(200,{texto:JSON.stringify(o)});
@@ -71,7 +71,7 @@ for(const [ap,dir] of [['lt','src'],['gp','gp200/src']]){const C=require('../'+d
 {const C=require('../src/core.js'),cat=new C.Catalog(require('../src/catalog.json'));
  const no=()=>{const o={_h:'',_q:new Map(),value:'',textContent:'',disabled:false,classList:{toggle(){},add(){},remove(){}},set innerHTML(h){o._h=h;o._q.clear();},get innerHTML(){return o._h;},
   querySelector(q){if(q.startsWith('#')&&!o._h.includes('id="'+q.slice(1)+'"'))return null;if(!o._q.has(q)){const e=no();if(q==='#iap'){const m=/<textarea id="iap"[^>]*>([^<]*)</.exec(o._h);e.value=m?m[1]:'';}o._q.set(q,e);}return o._q.get(q);},querySelectorAll(){return [];},append(){},focus(){}};return o;};
- global.window=globalThis;global.document={createElement:no};window.TIMBRE=T;window.PROVEDORES=require('../src/engine/provedores.js');require('../src/engine/iatela.js');const el=no(),bd={querySelector:()=>el,parentNode:{querySelector:()=>no()}},av=[];let done,usado=null;
+ global.window=globalThis;global.document={createElement:no};window.TIMBRE=T;window.PROVEDORES=require('../common/engine/provedores.js');require('../common/engine/iatela.js');const el=no(),bd={querySelector:()=>el,parentNode:{querySelector:()=>no()}},av=[];let done,usado=null;
  const ia=window.IATELA({dlg:o=>new Promise(r=>{done=r;o.open(bd,r);}),esc:String,toast:m=>av.push(m),ls:{d:{},get(k,v){return this.d[k]??v;},set(k,v){this.d[k]=v;}},cat,cor:[],aparelho:'lt',base:()=>C.parseData(C.fromPrst(T.branco()).data),livre:()=>true,usar:async p=>{usado=p;},servidor:'https://s.test'});
  const aberta=ia.abrir('metal pesado e definido');global.fetch=async()=>resp(429,{cota:'minuto'});await el.querySelector('#iav').onclick();
  t('janela: IA sem cota oferece montar sem IA',/id="ial"/.test(el.innerHTML)&&av.some(m=>/seguidos/.test(m))&&ia.M.txt==='metal pesado e definido',av);el.querySelector('#ial').onclick();
@@ -81,7 +81,7 @@ for(const [ap,dir] of [['lt','src'],['gp','gp200/src']]){const C=require('../'+d
  global.fetch=async()=>srv({nome:'Menos Agudo',explicacao:'x',blocos:[{tipo:'AMP',modelo:'Mess DualM',ajustes:'Treble=40'}]});await el.querySelector('#iav').onclick();t('janela: IA de volta muda o timbre',ia.M.t.nome==='Menos Agudo'&&ia.M.hist.length===1);
  done('usar');await aberta;t('janela: usar grava o timbre',usado&&usado.name==='Menos Agudo');delete global.fetch;delete global.document;}
 // ---- os dois programas com os mesmos arquivos, e o que o servidor aceita nao mudou
-for(const a of ['timbre.js','iatela.js','efeito.js','banda.js'])t('igual nos dois programas: '+a,fs.readFileSync(R+'/src/engine/'+a,'utf8')===fs.readFileSync(R+'/gp200/src/engine/'+a,'utf8'));
+for(const a of ['timbre.js','iatela.js','efeito.js','banda.js'])t('fonte comum: '+a,fs.existsSync(R+'/common/engine/'+a)&&!fs.existsSync(R+'/src/engine/'+a)&&!fs.existsSync(R+'/gp200/src/engine/'+a));
 const h=s=>require('crypto').createHash('sha256').update(s).digest('hex'),C1=require('../src/core.js'),C2=require('../gp200/src/core.js');
 // so na fonte em portugues: as versoes em ingles e espanhol tem assinaturas proprias
 if(fs.existsSync(R+'/idiomas/gera.js'))t('o servidor aceita os mesmos textos',[h(T.base(new C1.Catalog(require('../src/catalog.json')))),h(T.base(new C2.Catalog(require('../gp200/src/catalog.json')))),h(E.base()),h(B.base())].join()==='4aebc7776ac2ad3d0a9a4d13d055c61aa9de1bf6153e5122adfdf281d103f568,2affafa088cb4be92a083acd35a36269cd249b5eb32e3d93d09e164d3d57125e,d3f1240d3c1276a431be92a5ba5503f503f1903739ac54ca3e305d2ef32d19e6,9dc29f8cced2963f2eb11edfbc5c1a25dec5365542edc7feace1f342719f1fe9');

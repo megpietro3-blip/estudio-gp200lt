@@ -1,5 +1,5 @@
 // Falhas achadas na revisao da 2.12, para nao voltarem: pe + tela, volume do efeito guardado, lugar 0 da LT, foco.  node t_ui_achados.js gp8|gp|lt [exe] [silencio]
-const V=process.argv[2]||'gp8',EXE=process.argv.includes('exe'),SIL=process.argv.includes('silencio'),SC=require('../src/engine/cenas.js'),EF=require('../src/engine/efeito.js');
+const V=process.argv[2]||'gp8',EXE=process.argv.includes('exe'),SIL=process.argv.includes('silencio'),SC=require('../common/engine/cenas.js'),EF=require('../common/engine/efeito.js');
 (async()=>{const K=await require('./uibase.js')(V,EXE,'achados'+(SIL?'s':''),SIL?{silent:true}:{}),{T,js,until,click,btn,set,bank,foot,sleep,txt}=K;
 const quieto=async()=>{await sleep(300);await until('!APP.ped.run&&!APP.ped.q.length&&!APP.ped.busy',30000);await sleep(150);};if(V==='lt')await js('(APP.ped.o.abMs=25000,APP.ped.confirmMs=25000,0)');
 if(await js('!APP.ped.info(3).m')){await js('APP.change(3,3,5),0');await quieto();}if(!await js('!!APP.ped.p.blocks[3].on'))await js('APP.ped.setBypass(3,true)');await quieto();await js('APP.save(APP.ped.p.pc)');await quieto();

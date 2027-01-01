@@ -28,7 +28,7 @@ class Sim{
     if(k===4){this.tx=null;if(!t||t.at!==len||q.b!==991||q.r!==t.r)return L_({status:3});const x=t.d;try{this.valid(x);}catch(e){this.bad.push('banco '+e.message);return L_({status:2});}const c=this.snapOf(wide),n=wide?8:4,eq=(a,z)=>{for(let i=a;i<z;i++)if(x[i]!==c[i])return false;return true;};if(!eq(66,160)||!eq(16,20))return L_({status:4});if(!eq(160+664*(n+1),len))return L_({status:5});if(wide&&!eq(5472,6800)){this.bad.push('mudou a BASE em 7/4');return L_({status:4});}
       const d=dv(x),pres=d.getUint32(24,true),act=d.getUint32(28,true);if(!pres){this.bank=null;return L_();}const nb={st:[...Array(pres===255?8:4)].map((_,i)=>x.slice(160+664*i,824+664*i)),base:x.slice(160+664*n,824+664*n),act:act===255?-1:act};if(this.size(nb)>380&&!this.o.noLimit)return L_({status:7});this.bank=nb;this.scMode=d.getUint32(20,true);this.puts=(this.puts||0)+1;return L_();}
     throw Error('cenas '+q.service+'/'+k);}
-  size(b){return require('../src/engine/cenas.js').size(this.masks(),b.base,b.st.slice(0,4));}
+  size(b){return require('../../common/engine/cenas.js').size(this.masks(),b.base,b.st.slice(0,4));}
   quick(v,d){const no=w=>{throw Error('cena rapida '+w);};if(v[0]!==10||v[2]||v[3])no('formato');if(this.ids(this.live)[10]!==d.getUint32(4,true))no('id');if(v[10]!==0x43||v[11]!==0x53||v[9]!==this.cur)no('slot');const c=v[8],b=this.bank;if(c===1)this.scMode=0;else if(c===2)this.scMode=3;else if(c>=3&&c<=6){if(!b)no('sem banco');this.play(b.st[c-3]);b.act=c-3;}else if(c)no('comando '+c);const o=Uint8Array.from(v);o[8]=this.scMode!==3?4:b&&b.act>=0?b.act:5;return this.echo(tlv(5,o));}
   /** Pisar na chave da cena i. */
   foot(i){const b=this.bank;if(!b)return;const off=b.act===i;this.play(off?b.base:b.st[i]);b.act=off?-1:i;if(!this.o.silent)for(let m=0;m<11;m++){const k=this.at(this.live,20,v=>v[0]===m);this.reply(tlv(21,[m,k[1],0,0]));}}
@@ -41,7 +41,7 @@ class Sim{
   offs(b){const o=[];let i=0;while(i<b.length){const t=b[i]|b[i+1]<<8,n=b[i+2]|b[i+3]<<8;o.push([t,i+4,n]);i+=4+n;}return o;}
   at(b,t,pred=()=>true){for(const [ty,o,n] of this.offs(b))if(ty===t&&pred(b.subarray(o,o+n)))return b.subarray(o,o+n);return null;}
   ids(b){return [...Array(11).keys()].map(m=>dv(this.at(b,20,v=>v[0]===m)).getUint32(4,true));}
-  who(m,id){try{const r=this.res(m,id),fv=this.fxm&&this.fxm.size&&!r.none?require('../src/engine/instala.js').VAGAS.find(v=>v.f===r.family&&v.i===r.ordinal):null,fx=fv&&this.fxm.get(fv.k);if(fx)return {f:r.family,i:r.ordinal,none:false,p:fx.kn.map((x,i)=>({index:i,default:x.valor}))};return {f:r.family,i:r.ordinal,none:r.none,p:r.parameters};}catch(e){return null;}}
+  who(m,id){try{const r=this.res(m,id),fv=this.fxm&&this.fxm.size&&!r.none?require('../../common/engine/instala.js').VAGAS.find(v=>v.f===r.family&&v.i===r.ordinal):null,fx=fv&&this.fxm.get(fv.k);if(fx)return {f:r.family,i:r.ordinal,none:false,p:fx.kn.map((x,i)=>({index:i,default:x.valor}))};return {f:r.family,i:r.ordinal,none:r.none,p:r.parameters};}catch(e){return null;}}
   send(cmd,bytes){for(const f of L.frames(cmd,bytes))for(const s of [...this.sinks])s(f);}
   reply(bytes){this.send(0x12,bytes);}
   recv(f){this.log.push(f);let ms;try{ms=this.rx.feed(f);}catch(e){this.bad.push('quadro '+e.message);return;}for(const m of ms)try{this.msg(m);}catch(e){this.bad.push(e.message+' '+Buffer.from(m.bytes.slice(0,24)).toString('hex'));}}
@@ -116,7 +116,7 @@ class Sim{
     if(q.service===6)return this.fxs(q,L_,u);
     throw Error('MXE1 '+k);}
   // ---- servico 6, escrito a partir da leitura do receptor do firmware (as respostas foram conferidas com ele emulado)
-  fxs(q,L_,u){if(this.o.nofx)return;const T=require('../src/engine/instala.js').VAGAS,k=q.op,p=q.payload,s=this.fxst,F=this.fxm=this.fxm||new Map(),D=x=>dv(x);if(q.r===undefined)throw Error('6');
+  fxs(q,L_,u){if(this.o.nofx)return;const T=require('../../common/engine/instala.js').VAGAS,k=q.op,p=q.payload,s=this.fxst,F=this.fxm=this.fxm||new Map(),D=x=>dv(x);if(q.r===undefined)throw Error('6');
     if(k===9){if(q.r||q.a||q.b||p.length)return L_({status:5});return L_({a:0x52333238,b:124});}
     if(k===0)return L_({a:57344,payload:nul(32)});
     if(k===8){const o=nul(96),d=D(o),nm=(t)=>{for(let i=0;i<t.length&&i<31;i++)o[0x40+i]=t.charCodeAt(i);};d.setUint32(0,0x31435846,true);if(q.a===0){d.setUint32(4,1,true);d.setUint32(16,124,true);for(const [c] of F)o[0x28+(c-1>>3)]|=1<<(c-1&7);return L_({payload:o});}
@@ -126,7 +126,7 @@ class Sim{
     if(!s)return L_({status:2});
     if(k===2){if(q.r!==s.r||q.b!==s.tok||q.a!==s.at||!p.length||p.length>1024||q.a+p.length>s.d.length)return L_({status:2});s.d.set(p,q.a);s.at+=p.length;if(this.o.fxCai&&s.at>2000)return;return L_({r:q.r,a:s.at,b:s.tok});}
     if(k===3){if(q.r!==s.r||q.b!==s.tok||s.at!==s.d.length||q.a)return L_({status:2});if(L.crc32(s.d)!==q.r)return L_({status:5});s.ok=1;return L_({r:q.r,a:s.d.length});}
-    if(k===6){if(!s.ok||q.r!==s.r||q.b||!T[q.a-1])return L_({status:5});const v=T[q.a-1],e=require('../src/engine/efeito.js').ler(s.d);if(this.ids(this.live).some((id,m)=>(w=>w&&!w.none&&w.f===v.f&&w.i===v.i)(this.who(m,id))))return L_({status:4});if(e.ocupa>v.cabe)return L_({status:5});F.set(q.a,{nome:e.nome,kn:e.knobs,d:s.d});this.fxst=null;this.fxn=(this.fxn||0)+1;if(this.o.fxMudo)return;return L_({r:q.r,a:s.d.length,b:9});}
+    if(k===6){if(!s.ok||q.r!==s.r||q.b||!T[q.a-1])return L_({status:5});const v=T[q.a-1],e=require('../../common/engine/efeito.js').ler(s.d);if(this.ids(this.live).some((id,m)=>(w=>w&&!w.none&&w.f===v.f&&w.i===v.i)(this.who(m,id))))return L_({status:4});if(e.ocupa>v.cabe)return L_({status:5});F.set(q.a,{nome:e.nome,kn:e.knobs,d:s.d});this.fxst=null;this.fxn=(this.fxn||0)+1;if(this.o.fxMudo)return;return L_({r:q.r,a:s.d.length,b:9});}
     throw Error('MXE1 6/'+k);}
   access(name='GP-200'){const self=this,mk=(id,x)=>Object.assign({id,name,state:'connected',connection:'open',open:async()=>{},close:async()=>{}},x),inp=mk('i',{onmidimessage:null}),out=mk('o',{send(b){setImmediate(()=>self.recv(Uint8Array.from(b)));}});this.sinks.add(f=>setImmediate(()=>{if(inp.onmidimessage)inp.onmidimessage({data:f});}));return {inputs:new Map([['i',inp]]),outputs:new Map([['o',out]]),onstatechange:null};}
 }

@@ -1,7 +1,7 @@
 // Reorganizar presets (arrastar na lista) e cor de LED por funcao: logica pura e a operacao
 // inteira numa pedaleira falsa em memoria, com o mesmo contrato dos dois core.js.
 // uso: node test/t_ordem.js
-const O=require('../src/engine/ordem.js'),SC=require('../src/engine/cenas.js');
+const O=require('../common/engine/ordem.js'),SC=require('../common/engine/cenas.js');
 const PL=require('../src/engine/painel.js'),PG=require('../gp200/src/engine/painel.js');
 let ok=0,bad=0; const t=(n,c,x)=>{ if(c)ok++; else{ bad++; console.log('FALHOU',n,x===undefined?'':JSON.stringify(x)); } };
 // ---- plano: troca x inserir empurrando

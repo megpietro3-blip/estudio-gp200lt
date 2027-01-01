@@ -1,6 +1,6 @@
 /* core.js - logica do Estudio GP-200, sem DOM: catalogo, IDs, preset, sessao com a pedaleira.
    Fonte: GP-200 Custom 0.8.2 Public Protocol 1.2.6. Usa MidiLink (engine/gp200usb.js) para portas, IR e SnapTone. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('./engine/cenas.js'),require('./engine/instala.js'),require('./engine/painel.js'),require('./engine/looper.js'),require('./engine/ordem.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA,root.PAINEL,root.LOOPER,root.GPORDEM); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN,LP,OR){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/gp200usb.js'),require('./guard.js'),require('../../common/engine/cenas.js'),require('../../common/engine/instala.js'),require('./engine/painel.js'),require('../../common/engine/looper.js'),require('../../common/engine/ordem.js')); else root.GPCORE=f(root.GP200USB,root.GPGUARD,root.GPCENAS,root.INSTALA,root.PAINEL,root.LOOPER,root.GPORDEM); })(typeof self!=='undefined'?self:this,function(U,G,SC,IN,PN,LP,OR){
 'use strict';
 const MODS=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'], NB=11, CAB=5, EQF=6, PEQ=6, NAM=11;
 const RD=1176, PR=1224, B0=0x78, BS=72;
@@ -387,8 +387,12 @@ class Pedal{
   }
   /** Salva no slot pc. Slot aberto: grava o som atual. Outro slot, ou o.data: troca o slot inteiro. */
   save(pc,o={}){ return this.job(null,async()=>{ this._need(); if(!(Number.isInteger(pc)&&pc>=0&&pc<256)) throw new PedalError('arg','slot inválido'); if(!o.data&&this.isLive&&pc===this.p.pc) return this._store();
-      const src=o.data?Uint8Array.from(o.data):buildData(this.p,this.cat); parseData(src); let r;
-      try{ r=await this._write(pc,src); }catch(e){ if(e.code!=='gone'&&!this.live&&this.link){ this.orig=null; await this._load().catch(()=>null); } throw e; } this._adoptAll(r.now); this.dirty=false; return r; }); }
+      const src=o.data?Uint8Array.from(o.data):buildData(this.p,this.cat); parseData(src); const g=this.gen; let r;
+      try{ r=await this._write(pc,src); }catch(e){ if(e.code==='gone'||this.live||!this.link||g!==this.gen) throw e;
+        this.orig=null;
+        try{ if(!await this._load()||!this.isLive) throw Error('conexão perdida'); }
+        catch(read){ throw new PedalError('verify',e.message+'. Não foi possível reler: '+read.message+'. Reconecte antes de editar.'); }
+        throw new PedalError(e.code||'verify',e.message+'. Gravação não confirmada. A tela mostra a releitura da pedaleira.'); } this._adoptAll(r.now); this.dirty=false; return r; }); }
 
   // ----- NAM (servicos 3 e 5)
   namCatalog(prog){ return this.job(null,async()=>{ if(!this.has('names')) throw new PedalError('nonam','este firmware não tem NAM'); const L=[]; for(let i=0;i<32;i++){ L.push(await this._namName(i)); if(prog) prog(i+1,32); } return L; }); }

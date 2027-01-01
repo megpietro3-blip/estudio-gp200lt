@@ -1,5 +1,5 @@
 // Aba "Copiar um som": plugin (resposta de mentira do programa), gravacao, som de teste, nome. uso: node t_ui_copiar.js lt|gp8 exe
-const E=require('../src/engine/efeito.js'),C=require('../src/engine/copia.js');(async()=>{const X=await require('./uibase.js')(process.argv[2]||'gp8',process.argv.includes('exe'),'copiar'),{T,js,until,click,btn,txt,shot,J,sleep}=X;
+const E=require('../common/engine/efeito.js'),C=require('../common/engine/copia.js');(async()=>{const X=await require('./uibase.js')(process.argv[2]||'gp8',process.argv.includes('exe'),'copiar'),{T,js,until,click,btn,txt,shot,J,sleep}=X;
  const st=await js(`fetch('/api/status').then(r=>r.json()).then(j=>j.vst).catch(()=>null)`);T('o programa diz que abre plugin',!process.argv.includes('exe')||st===true,st);
  // o endereco do plugin exige a chave da sessao
  T('sem chave: recusa',await js(`fetch('/api/vst',{method:'POST',body:new Uint8Array(8)}).then(r=>r.status).catch(()=>0)`)!==200);

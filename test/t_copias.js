@@ -6,7 +6,7 @@ global.IDBKeyRange={bound:(a,b)=>({a,b})};
 const store={get:k=>pede(M.get(k)),put:(v,k)=>{M.set(k,v);return pede(k);},delete:k=>{M.delete(k);return pede();},getAllKeys:()=>pede([...M.keys()].sort()),getAll:r=>pede([...M.keys()].sort().filter(k=>k>=r.a&&k<=r.b).map(k=>M.get(k)))};
 const dbx={transaction(){if(quebra)throw Error('sem banco');const t={objectStore:()=>store};setTimeout(()=>t.oncomplete(),0);return t;}};
 const idb={open(){const q={result:dbx};setTimeout(()=>q.onsuccess(),0);return q;}};
-(async()=>{for(const d of ['src','gp200/src']){M.clear();quebra=false;const src=fs.readFileSync(path.join(R,d,'engine/pacote.js'),'utf8'),win={};
+(async()=>{for(const d of ['src','gp200/src']){M.clear();quebra=false;const src=fs.readFileSync(path.join(R,'common/engine/pacote.js'),'utf8'),win={};
   // carrega como na janela do programa
   new Function('module','self','window','indexedDB','File',src)(undefined,win,win,idb,class{});const P=win.PACOTE;t(d+' carrega',!!(P&&P.copias));if(!P||!P.copias)continue;
   const D=n=>new Uint8Array(1168).fill(n&255);let T=1e12;

@@ -1,5 +1,5 @@
 // efeitos proprios: porteiro, gravacao, lista e uso no preset, com a pedaleira simulada
-const {C,M,t,boot,liveOf,same,done}=require('./lib.js');const E=require('../src/engine/efeito.js'),I=require('../src/engine/instala.js'),T=require('../src/engine/timbre.js'),G=C.G||require('../src/guard.js');
+const {C,M,t,boot,liveOf,same,done}=require('./lib.js');const E=require('../../common/engine/efeito.js'),I=require('../../common/engine/instala.js'),T=require('../../common/engine/timbre.js'),G=C.G||require('../src/guard.js');
 const fx=n=>E.montar(E.conferir(E.PRONTOS.find(p=>p.nome===n)));const falha=async p=>{try{await p;return null;}catch(e){return e;}};
 (async()=>{const {m,cat,ped}=await boot();const b0=T.base(cat.fabrica());t('reconhece',ped.fx===true&&!ped.fxs.length);const vz=async()=>{for(let k=0;k<11;k++)await ped.swap(k,k,cat.count(k));};await vz();
  // o porteiro recusa tudo que nao foi pedido

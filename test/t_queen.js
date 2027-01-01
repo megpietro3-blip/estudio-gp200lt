@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 (async()=>{
 for(const dir of ['src','gp200/src']){
- const C=require('../'+dir+'/core'),T=require('../'+dir+'/engine/timbre'),E=require('../'+dir+'/engine/efeito'),cat=new C.Catalog(require('../'+dir+'/catalog.json'));
+ const C=require('../'+dir+'/core'),T=require('../common/engine/timbre'),E=require('../common/engine/efeito'),cat=new C.Catalog(require('../'+dir+'/catalog.json'));
  const pedido='Solo de Bohemian Rhapsody', t=T.local(cat,pedido);
  assert.equal(t.blocos.some(b=>b.f===8||b.f===9),false);
  assert.ok(t.blocos.some(b=>b.f===3&&/Foxy 30/.test(b.m.n)));
@@ -35,7 +35,7 @@ for(const dir of ['src','gp200/src']){
  assert.deepEqual(trocas,[0,1]); assert.equal(preset.blocks[0].on,false); assert.equal(preset.blocks[1].on,true);
  const fonte=require('fs').readFileSync(require('path').join(__dirname,'..',dir,'engine','efeitotela.js'),'utf8');
  const inst=fonte.slice(fonte.indexOf('async function instala('),fonte.indexOf('function pesados('));
- const IN=dir==='src'?require('../src/engine/instala').LT:require('../gp200/src/engine/instala');
+ const IN=dir==='src'?require('../common/engine/instala.js').LT:require('../common/engine/instala.js');
  const bytes=E.montar(drive), info=E.ler(bytes), vagas=IN.lugares(drive.motor,info.ocupa);
  const escolha=vagas[1], emUso=vagas[0];let gravado,backup;
  const x={ped:{isLive:true,fx:true,p:{blocks:[{}]},info:()=>({d:emUso})},lugares:dir==='src'?IN:null,

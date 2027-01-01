@@ -1,6 +1,6 @@
 /* guard.js - porteiro: a UNICA passagem para a porta MIDI. Tudo que nao esta nesta lista e recusado, leituras inclusive.
    Fonte: GP-200 Custom 0.8.2 Public Protocol 1.2.6 (capitulos 1 a 7). */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/instala.js'),require('./engine/efeito.js'),require('./engine/painel.js'),require('./engine/looper.js')); else root.GPGUARD=f(root.INSTALA,root.EFEITO,root.PAINEL,root.LOOPER); })(typeof self!=='undefined'?self:this,function(IN,EF,PN,LP){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('../../common/engine/instala.js'),require('../../common/engine/efeito.js'),require('./engine/painel.js'),require('../../common/engine/looper.js')); else root.GPGUARD=f(root.INSTALA,root.EFEITO,root.PAINEL,root.LOOPER); })(typeof self!=='undefined'?self:this,function(IN,EF,PN,LP){
 'use strict';
 // ajustes globais (0x1008): seletor -> [min,max,posicao nos 72 bytes da leitura 0x1007,largura]
 const SET={1:[-20,20,6],2:[0,2,8],3:[0,1,10],4:[0,1,12],5:[-20,20,14],6:[0,1,16],7:[0,1,18],8:[0,1,20],9:[-20,20,22],12:[0,2,45,1],14:[0,2,28],15:[0,16,30],16:[0,16,32],17:[-1,16,34],18:[-1,16,36],19:[0,4,38],20:[0,1,40],21:[0,1,42],

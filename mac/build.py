@@ -2,6 +2,10 @@
 import json,os,re,base64,zipfile,io,plistlib,hashlib,sys,time
 from PIL import Image
 VER='2.34'; os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs('dist',exist_ok=True); rd=lambda p:open(p,encoding='utf8').read()
+def source(model, name):
+    shared=os.path.join("common",name)
+    return shared if os.path.isfile(shared) else os.path.join(model,name)
+
 def build(LT,S,NAME,ASCII,FILE,ZIP,BID,EXE):
     h=rd(S+'index.html'); safe=lambda s:s.replace('</script','<\\/script').replace('<!--','<\\!--')
     css=rd(S+'app.css'); icon=open('mac/pkg/icon.png','rb').read()
@@ -10,13 +14,13 @@ def build(LT,S,NAME,ASCII,FILE,ZIP,BID,EXE):
     csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'wasm-unsafe-eval\'; style-src \'unsafe-inline\'; img-src data: blob:; worker-src blob:; media-src blob:; connect-src https://estudio-timbres.cantinho-rp.workers.dev https://generativelanguage.googleapis.com; form-action \'none\'; base-uri \'none\'">'
     h=h.replace('<meta charset="utf-8">','<meta charset="utf-8">'+csp,1)
     h=h.replace('<link rel="stylesheet" href="/app.css">','<style>\n'+css+'\n</style>',1)
-    data={'ver':VER,'catalog':json.loads(rd(S+'catalog.json')),'drums':json.loads(rd(S+'drums.json'))}
-    if LT: data['template']=rd(S+'template.txt').strip()
-    data.update(worker=rd(S+'engine/kmodel.js')+'\n'+rd(S+'engine/calworker.js'),firmware=json.loads(rd(S+'firmware.json')))
+    data={'ver':VER,'catalog':json.loads(rd(S+'catalog.json')),'drums':json.loads(rd(source(S,'drums.json')))}
+    if LT: data['template']=rd(source(S,'template.txt')).strip()
+    data.update(worker=rd(source(S,'engine/kmodel.js'))+'\n'+rd(source(S,'engine/calworker.js')),firmware=json.loads(rd(S+'firmware.json')))
     h=h.replace('<!--DATA-->','<script>window.APPDATA='+safe(json.dumps(data,ensure_ascii=False,separators=(',',':')))+';</script>',1)
     def js(m):
         n=m.group(1); p=S+n if n in('app.js','core.js','guard.js') else S+'engine/'+n
-        return '<script'+(' type="module"' if 'type="module"' in m.group(0) else '')+'>\n'+safe(rd(p))+'\n</script>'
+        return '<script'+(' type="module"' if 'type="module"' in m.group(0) else '')+'>\n'+safe(rd(source(S,p[len(S):])))+'\n</script>'
     h=re.sub(r'<script(?: type="module")? src="/([\w.]+)"></script>',js,h)
     left=re.findall(r'(?:src|href)="/[^"]*"',h); assert not left,left
     open('dist/'+FILE,'w',encoding='utf8',newline='\n').write(h); hb=h.encode()

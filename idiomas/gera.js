@@ -35,7 +35,7 @@ const nome=f=>TR.reduce((x,t)=>t[0]==='*'?x.split(t[1]).join(t[2+I]):x,f); // ar
 for(const f of TODOS){ const nf=nome(f), to=path.join(DEST,nf); fs.mkdirSync(path.dirname(to),{recursive:true}); const over=path.join(alem,nf); if(fs.existsSync(over)){ fs.copyFileSync(over,to); continue; }
   if(!/\.(js|mjs|html|css|cs|sh|py|ps1|yml|md)$/.test(f)){ fs.copyFileSync(path.join(R,f),to); continue; }
   let s=passa(f,fs.readFileSync(path.join(R,f),'utf8')); if(/(^|\/)test\//.test(f)) s=regras(s); const b=path.basename(f);
-  if(/^(gp200\/)?(src|test)\/.*\.js$/.test(f)&&!/motor3d/.test(f)) s=js(s,b); else if(/^(src|gp200\/src|firmware)\/.*\.html$/.test(f)) s=html(s,b);
+  if(/^(gp200\/)?(src|test|common)\/.*\.js$/.test(f)&&!/motor3d/.test(f)) s=js(s,b); else if(/^(src|gp200\/src|firmware)\/.*\.html$/.test(f)) s=html(s,b);
   fs.writeFileSync(to,s); }
 (function extra(d){ if(fs.existsSync(d)) for(const n of fs.readdirSync(d)){ const p=path.join(d,n); if(fs.statSync(p).isDirectory()) extra(p); else { const to=path.join(DEST,path.relative(alem,p)); if(!fs.existsSync(to)){ fs.mkdirSync(path.dirname(to),{recursive:true}); fs.copyFileSync(p,to); } } } })(alem);
 const x=process.argv.indexOf('--falta'); const fl=[...falta].filter(([,a])=>[...a].some(q=>!/^(estudio\.|t_|zz|lib|mock|sim|pre|cenasmock|uibase)/.test(q))); if(x>0) fs.writeFileSync(process.argv[x+1],fl.map(([k,a])=>[...a].join(',')+'|'+k.replace(/\n/g,'\\n')).join('\n'));

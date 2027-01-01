@@ -8,7 +8,7 @@ const V=process.argv[2]||'lt',EXE=process.argv[3]==='exe',base=require('./uibase
  T('sem login: procurar no site e arrastar',await q('#cbs')&&await q('#cbz')&&!(await q('#cbb')));await shot('nome');
  await clica('[data-modo=link]');await js("document.querySelector('#cbl').value='https://evil.com/tones/1';document.querySelector('#cbl').oninput()");await clica('#cbk');T('link de outro site recusado',await until("/TONE3000/.test(document.querySelector('#toast').textContent)",3000));
  // captura A2 Lite de verdade (a mesma dos outros testes de tela), com os dados de quem fez
- const X=require('../src/engine/nam_a2lite.js'),rec=require('./emu/u4.js').recs[0],pad=new Uint8Array(X.recordBytes);pad.set(rec);const mod=Object.assign(X.unpackRecord(pad,0).model,{metadata:{gear_type:'amp_cab',gear_make:'Teste',gear_model:'Limpo',modeled_by:'Ana'}});
+ const X=require('../common/engine/nam_a2lite.js'),rec=require('./emu/u4.js').recs[0],pad=new Uint8Array(X.recordBytes);pad.set(rec);const mod=Object.assign(X.unpackRecord(pad,0).model,{metadata:{gear_type:'amp_cab',gear_make:'Teste',gear_model:'Limpo',modeled_by:'Ana'}});
  const nam='new TextEncoder().encode('+JSON.stringify(JSON.stringify(mod))+')';
  await js(`APP.CRI.abreBytes('limpo.nam',${nam})`);T('conferir',await until("/Conferir antes de gravar/.test(document.querySelector('#cri').textContent)",30000));const t=await txt();
  T('mostra o que e, autor e destino',/A2 Lite/.test(t)&&/Ana/.test(t)&&/Amplificador/.test(t)&&/NAM \d/.test(t),t.slice(0,300));T('avisa a caixa embutida',/já inclui a caixa/.test(t));T('escolhe o slot',await q('#csl'));await shot('conferir');

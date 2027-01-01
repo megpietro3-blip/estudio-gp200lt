@@ -1,5 +1,5 @@
 // Banda do Estudio: ouvir a gravacao (andamento, tom, acordes), montar bateria/baixo/teclado, riffs, som, MIDI e IA conferida. Sem rede.  uso: node test/t_banda.js
-const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),B=require('../src/engine/banda.js'),E=require('../src/engine/estudio.js');let ok=0,bad=0;const t=(n,c,x)=>{c?ok++:(bad++,console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,300)));};
+const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),B=require('../common/engine/banda.js'),E=require('../common/engine/estudio.js');let ok=0,bad=0;const t=(n,c,x)=>{c?ok++:(bad++,console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,300)));};
 const SR=44100,mf=m=>440*Math.pow(2,(m-69)/12);let sd=7;const rnd=()=>((sd=Math.imul(sd,1103515245)+12345|0)>>>8)/16777216;
 // cliques de metronomo (o primeiro de cada 4 mais forte)
 function cliques(bpm,seg,ini,sr=SR){const n=Math.round(seg*sr),x=new Float32Array(n),bt=60/bpm;for(let k=0;;k++){const i0=Math.round((ini+k*bt)*sr);if(i0>=n)break;const a=k%4===0?.9:.5;for(let i=0;i<Math.round(.03*sr)&&i0+i<n;i++){const tt=i/sr;x[i0+i]+=a*(Math.sin(2*Math.PI*1500*tt)*.6+(rnd()-.5)*.8)*Math.exp(-tt/.006);}}return x;}
@@ -229,7 +229,7 @@ async function tela(){const no=()=>{const o={value:'',textContent:'',disabled:fa
 
 function fim(){
  // ---- programa: copias iguais e arquivos ligados
- const le=f=>fs.readFileSync(path.join(R,f));t('banda igual nas duas pedaleiras',le('src/engine/banda.js').equals(le('gp200/src/engine/banda.js')));t('estudio igual nas duas pedaleiras',le('src/engine/estudio.js').equals(le('gp200/src/engine/estudio.js')));
+ const le=f=>fs.readFileSync(path.join(R,f));t('banda igual nas duas pedaleiras',fs.existsSync(path.join(R,'common/engine/banda.js')));t('estudio igual nas duas pedaleiras',fs.existsSync(path.join(R,'common/engine/estudio.js')));
  for(const d of ['src','gp200/src']){const h=le(d+'/index.html').toString(),a=le(d+'/app.js').toString();t(d+' carrega a banda antes do estudio',/banda\.js"><\/script><script src="\/estudio\.js"/.test(h));t(d+' liga a banda no estudio',/BANDA\.ui\(/.test(a)&&/extra:BAND/.test(a));}
  t('o programa do Windows leva a banda',/engine\\banda\.js/.test(le('build.ps1').toString()));t('o servidor da IA conhece a banda',/banda\.js/.test(le('servidor/assina.js').toString()));
  console.log(tempos.join(' | '));console.log('banda: passou '+ok+', falhou '+bad);process.exit(bad?1:0);}

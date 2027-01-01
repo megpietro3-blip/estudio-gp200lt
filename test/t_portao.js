@@ -1,7 +1,7 @@
 // Portao de qualidade: arquivos bons e ruins de cada tipo, feitos aqui mesmo (nada de audio guardado), as medidas guardadas, a quarentena,
 // o aviso que pede confirmacao e o que fazer quando a gravacao para no meio. Confere tambem que nenhum caminho de gravacao dos dois programas passa por fora. uso: node test/t_portao.js
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),R=path.join(__dirname,'..');
-const P=require('../src/engine/portao.js'),E=require('../src/engine/efeito.js'),V=require('../src/engine/vfx.js'),A=require('../src/engine/nam_a2lite.js'),C=require('../src/core.js'),TB=require('../src/engine/timbre.js');
+const P=require('../src/engine/portao.js'),E=require('../common/engine/efeito.js'),V=require('../common/engine/vfx.js'),A=require('../common/engine/nam_a2lite.js'),C=require('../src/core.js'),TB=require('../common/engine/timbre.js');
 const cat=new C.Catalog(JSON.parse(fs.readFileSync(R+'/src/catalog.json')));
 let ok=0;const bad=[];const T=(n,c,d)=>{if(c)ok++;else{bad.push(n);console.log('FALHA '+n,d===undefined?'':JSON.stringify(d).slice(0,600));}};
 const enc=o=>new TextEncoder().encode(typeof o==='string'?o:JSON.stringify(o)), num=v=>typeof v==='number'&&Number.isFinite(v);
@@ -17,7 +17,7 @@ const irBom=wav(44100,1,900,i=>.25*Math.exp(-i/70)*Math.cos(i*.35)), irLongo=wav
 const rec=o=>E.conferir(JSON.parse(JSON.stringify(o))), pr=n=>[...E.PRONTOS,...E.PEDAIS].find(p=>p.nome===n);
 /** .fxlab grande demais para a GP-200LT: o mesmo efeito com o codigo crescido (o arquivo continua no formato). */
 function fxGrande(b,extra){const n=b.length+extra,o=new Uint8Array(n);o.set(b);const v=new DataView(o.buffer);v.setUint32(4,n,true);v.setUint32(20,n-16,true);v.setUint32(28,n-1040,true);return o;}
-const branco=()=>C.parseData(C.fromPrst(TB.branco()).data), TPL=Uint8Array.from(Buffer.from(fs.readFileSync(R+'/src/template.txt','utf8').trim(),'base64'));
+const branco=()=>C.parseData(C.fromPrst(TB.branco()).data), TPL=Uint8Array.from(Buffer.from(fs.readFileSync(R+'/common/template.txt','utf8').trim(),'base64'));
 /** Efeitos de mentira para os testes de som: um que explode e um que fica soando sozinho (ressonador sem perda). */
 const explode=async(x,o)=>{const y=new Float32Array(x.length+Math.round((o.cauda||0)*44100));let z=0;for(let i=0;i<y.length;i++){z=(x[i]||0)+1.002*z;y[i]=.01*z;}return y;};
 const zumbe=async(x,o)=>{const y=new Float32Array(x.length+Math.round((o.cauda||0)*44100)),d=new Float32Array(151);for(let i=0;i<y.length;i++){const v=Math.max(-1,Math.min(1,(x[i]||0)+d[i%151]));d[i%151]=v;y[i]=.5*v;}return y;};   // eco sem perda: nunca para
@@ -112,10 +112,10 @@ const zumbe=async(x,o)=>{const y=new Float32Array(x.length+Math.round((o.cauda||
   T(d+': efeito proprio passa pelo portao',/async function fxGrava\(k,b,o\)\{ o=o\|\|\{\}; const R=await PT\.passa\(/.test(a)&&/grava:fxGrava/.test(a));
   T(d+': preset completo passa pelo portao',/portao:async\(p,pc,nome\)=>/.test(a));
   T(d+': lista mostra os relatorios',/PT\.lista\(\)/.test(a));}
- const pac=fs.readFileSync(R+'/src/engine/pacote.js','utf8');T('preset completo: portao antes do primeiro arquivo e fim depois do save',pac.indexOf('x.portao(p,v.pc,f.name)')<pac.indexOf('let feitos=0')&&/if\(fim\) await fim\(false\); throw e;/.test(pac));
+ const pac=fs.readFileSync(R+'/common/engine/pacote.js','utf8');T('preset completo: portao antes do primeiro arquivo e fim depois do save',pac.indexOf('x.portao(p,v.pc,f.name)')<pac.indexOf('let feitos=0')&&/if\(fim\) await fim\(false\); throw e;/.test(pac));
  for(const f of ['efeitotela.js']) for(const d of ['src','gp200/src']) T(d+' '+f+': manda a receita e o lugar',/x\.grava\(k,final,\{receita:r\|\|null,esquema:esq\|\|null,onde:/.test(fs.readFileSync(path.join(R,d,'engine',f),'utf8')));
  T('criar/importar manda autor e licenca',/KD\.put\(s,arq,undefined,\{criadoPor:'importado',fonte:i\.fonte/.test(fs.readFileSync(R+'/src/engine/criartela.js','utf8')));
- for(const f of ['portao.js','criar.js','pacote.js','efeito.js']) T('gp200 tem a mesma copia de '+f,fs.readFileSync(R+'/src/engine/'+f,'utf8')===fs.readFileSync(R+'/gp200/src/engine/'+f,'utf8'));
+ for(const f of ['portao.js','criar.js','pacote.js','efeito.js']) T('fonte comum de '+f,fs.existsSync(R+'/common/engine/'+f));
  const b=fs.readFileSync(R+'/build.ps1','utf8');T('o programa do Windows leva o portao, e o da GP-200 o criar.js',/'engine\\portao\.js'/.test(b)&&/'gp200\\src' \(\$base\+@\('engine\\criar\.js'/.test(b));
  console.log('portao: passou '+ok+', falhou '+bad.length);process.exit(bad.length?1:0);
 })().catch(e=>{console.log(e.stack);process.exit(2);});

@@ -1,5 +1,6 @@
 # arquivos da atualizacao pelo proprio programa, para o ramo "atualizacoes". Rode depois do mac/build.py.  uso: python mac/pacotes.py
 import re,os,zipfile,hashlib
+from pathlib import Path
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); rd=lambda p:open(p,encoding='utf8').read()
 VER=re.search(r"VER='([\d.]+)'",rd('mac/build.py')).group(1); LEVEL=re.search(r'const int Level = (\d+)',rd('host/Program.cs')).group(1)
 assert 'AssemblyVersion("%s.0.0")'%VER in rd('host/Program.cs'),'a versao do Program.cs e a do mac/build.py sao diferentes'
@@ -11,7 +12,8 @@ for feed,S,files,name in (('lt-win.txt','src/',base+more,'lt-win-%s.zip'),('gp20
     p=O+'/tmp'
     with zipfile.ZipFile(p,'w',zipfile.ZIP_DEFLATED) as z:
         for f in files+['icon.png']:
-            b=open('host/icon.png' if f=='icon.png' else S+f.replace('\\','/'),'rb').read(); z.writestr(zipfile.ZipInfo(f.split('\\')[-1],(2026,1,1,0,0,0)),b,zipfile.ZIP_DEFLATED)
+            path=Path('common',f.replace('\\','/')); path=path if path.is_file() else Path(S,f.replace('\\','/'))
+            b=(Path('host/icon.png') if f=='icon.png' else path).read_bytes(); z.writestr(zipfile.ZipInfo(f.split('\\')[-1],(2026,1,1,0,0,0)),b,zipfile.ZIP_DEFLATED)
     b=open(p,'rb').read(); os.remove(p); put(feed,name%VER,b)
 for feed,exe,name in (('lt-win-exe.txt','EstudioLT.exe','lt-win-exe-%s.zip'),('gp200-win-exe.txt','EstudioGP200.exe','gp200-win-exe-%s.zip')):   # o programa inteiro, para quem ja tem a 2.17 ou mais nova
     p=O+'/tmp'

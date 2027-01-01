@@ -1,5 +1,5 @@
 // cenas da GP-200LT com o firmware novo emulado. uso: EMU2=<pasta> node t_cenas.js [a|b|c|8]  (8 = firmware 2.11 ou mais novo)
-const parte=process.argv[2]||'abc';const {SceneMock,F}=require('./cenasmock.js');const C=require('../src/core.js'),U=require('../src/engine/gp200usb.js'),SC=require('../src/engine/cenas.js');const cat=new C.Catalog(require('../src/catalog.json'));
+const parte=process.argv[2]||'abc';const {SceneMock,F}=require('./cenasmock.js');const C=require('../src/core.js'),U=require('../src/engine/gp200usb.js'),SC=require('../common/engine/cenas.js');const cat=new C.Catalog(require('../src/catalog.json'));
 let pass=0,fail=0;const t=(n,c,x)=>{if(c)pass++;else{fail++;console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,300));}};const near=(a,b)=>Math.abs(a-b)<1e-3,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 process.on('unhandledRejection',e=>{console.log('REJEITADO',e.stack);process.exit(3);});
 (async()=>{const m=new SceneMock();const L=new U.MidiLink({chunkDelay:0});L.attach(m.access());L.select(L.findGp200());await L.open();const ped=new C.Pedal(cat,{gap:1,selMs:5,extMs:5,capMs:5,confirmMs:300,recMs:200});await ped.attach(L);await ped.load();

@@ -1,5 +1,5 @@
 // IAs com a chave da propria pessoa: cada uma recebe o pedido no formato dela e a resposta volta como texto. Sem internet (fetch simulado).
-const P=require('../src/engine/provedores.js'), T=require('../src/engine/timbre.js'), S=require('../src/engine/esquema.js');
+const P=require('../common/engine/provedores.js'), T=require('../common/engine/timbre.js'), S=require('../common/engine/esquema.js');
 let ok=0, ruim=0; const v=(c,m)=>{ if(c) ok++; else { ruim++; console.log('FALHOU: '+m); } };
 const RESP={google:{candidates:[{content:{parts:[{text:'{"a":1}'}]}}]},openai:{choices:[{message:{content:'{"a":1}'}}]},grok:{choices:[{message:{content:'{"a":1}'}}]},local:{choices:[{message:{content:'{"a":1}'}}]},
   claude:{content:[{type:'text',text:'{"a":1}'}]},perplexity:{output:[{type:'search_results',results:[]},{type:'message',content:[{type:'output_text',text:'{"a":1}'}]}]}};
@@ -40,7 +40,7 @@ const falso=(prov,st,corpo,log)=>async(u,o)=>{ log.push({u,o,b:JSON.parse(o.body
   const lido=await S.ler({prov:'claude',chave:'c'.repeat(30),mime:'image/png',b64:'iVBORw0KGgo=',buscar:async()=>({ok:true,status:200,json:async()=>({content:[{type:'text',text:JSON.stringify({legibilidade:.9,componentes:(ref.componentes||[]).map(c=>Object.assign({conf:.9},c))})}]})})}).catch(e=>e);
   v(lido&&lido.net&&lido.net.componentes.length===(ref.componentes||[]).length,'esquema: leitura pelo Claude vira netlist '+(lido&&lido.message||''));
   // a chave de outra IA nunca sai como chave do Google (efeito, copiar som e banda usam ia.chave())
-  { global.window=globalThis; window.TIMBRE=T; window.PROVEDORES=P; global.document=global.document||{createElement:()=>({})}; require('../src/engine/iatela.js'); const mm=new Map([['iaProv','openai'],['iaChave.openai','sk-'+'x'.repeat(30)],['iaMinha',true]]), l2={get:(k,d)=>mm.has(k)?mm.get(k):d,set:(k,x)=>mm.set(k,x)};
+  { global.window=globalThis; window.TIMBRE=T; window.PROVEDORES=P; global.document=global.document||{createElement:()=>({})}; require('../common/engine/iatela.js'); const mm=new Map([['iaProv','openai'],['iaChave.openai','sk-'+'x'.repeat(30)],['iaMinha',true]]), l2={get:(k,d)=>mm.has(k)?mm.get(k):d,set:(k,x)=>mm.set(k,x)};
     const W=window.IATELA({dlg:async()=>null,esc:String,toast(){},ls:l2,cat:{},cor:[],aparelho:'lt',servidor:'https://srv.example/'}); v(W.chave()===''&&W.ia()&&W.ia().prov==='openai','iatela: chave() so do Google, ia() leva a OpenAI');
     mm.set('iaProv','google'); mm.set('iaChave','g'.repeat(30)); v(W.chave()==='g'.repeat(30)&&W.ia()===null,'iatela: Google continua pela chave'); }
   console.log(ruim?ruim+' falhas, '+ok+' ok':'provedores: '+ok+' conferencias ok'); process.exit(ruim?1:0);

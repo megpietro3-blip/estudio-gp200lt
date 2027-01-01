@@ -1,5 +1,5 @@
 // Copia de um som: som de teste, medida, motor da pedaleira e receitas estragadas. uso: node test/t_copia.js
-const C=require('../src/engine/copia.js'),E=require('../src/engine/efeito.js'),I=require('../src/engine/instala.js'),V=require('../src/engine/vfx.js');let ok=0,bad=0;const t=(n,c,x)=>{if(c)ok++;else{bad++;console.log('FALHOU',n,x===undefined?'':x);}};
+const C=require('../common/engine/copia.js'),E=require('../common/engine/efeito.js'),I=require('../common/engine/instala.js'),V=require('../common/engine/vfx.js');let ok=0,bad=0;const t=(n,c,x)=>{if(c)ok++;else{bad++;console.log('FALHOU',n,x===undefined?'':x);}};
 const tocar=(r,x)=>E.tocar(E.conferir(r),x),duplo=x=>{const o=new Float32Array(2*x.length);for(let i=0;i<x.length;i++)o[2*i]=o[2*i+1]=x[i];return o;},volta=async(r,atraso)=>{const y=await tocar(r,duplo(C.sinal())),m=new Float32Array(y.length/2+atraso);for(let i=0;i<y.length/2;i++)m[i+atraso]=.5*(y[2*i]+y[2*i+1]);return m;};
 (async()=>{const x=C.sinal();t('som de teste',x.length===Math.round(C.DUR*44100)&&x.every(v=>Math.abs(v)<=1));const w=C.wav();t('wav',(w.length||w.byteLength||w.size)>x.length*3);
  // distorcao simples, com atraso

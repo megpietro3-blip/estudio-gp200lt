@@ -1,5 +1,5 @@
 // contas de "volume igual" e "copiar som", sem navegador e sem pedaleira
-const X=require('../src/engine/escuta.js'),V=require('../src/engine/volume.js'),E=require('../src/engine/efeito.js');let ok=0,bad=0;const t=(n,c,x)=>{c?ok++:(bad++,console.log('FALHA',n,x===undefined?'':JSON.stringify(x)));};
+const X=require('../common/engine/escuta.js'),V=require('../common/engine/volume.js'),E=require('../common/engine/efeito.js');let ok=0,bad=0;const t=(n,c,x)=>{c?ok++:(bad++,console.log('FALHA',n,x===undefined?'':JSON.stringify(x)));};
 const sr=44100,g=V.guitarra(sr,6),st=y=>V.separa(y);(async()=>{const tom=(f,a=.3)=>Float32Array.from({length:sr*3},(_,i)=>a*Math.sin(2*Math.PI*f*i/sr));
  X.BANDAS.slice(1,9).forEach((f,i)=>{const m=X.mede([tom(f)],sr);t('tom de '+f+' cai na banda certa',m.bandas.indexOf(Math.max(...m.bandas))===i+1,m.bandas);});t('silencio nao quebra',X.mede([new Float32Array(sr)],sr)===null);
  const limpo=X.mede([g],sr);console.log(X.frase(limpo));t('frase cabe no pedido',X.frase(limpo).length<230);

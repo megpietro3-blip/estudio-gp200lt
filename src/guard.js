@@ -1,6 +1,6 @@
 /* guard.js - porteiro: a UNICA passagem para a porta MIDI. Tudo que nao esta nesta lista e recusado, leituras inclusive.
    Fontes: PROTOCOL.md, APP_MIDI.md (secoes 1-6), DUALCHAIN_PROTOCOL.md. */
-(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('./engine/instala.js').LT,require('./engine/efeito.js'),require('./engine/painel.js'),require('./engine/looper.js')); else root.GPGUARD=f(root.INSTALA.LT,root.EFEITO,root.PAINEL,root.LOOPER); })(typeof self!=='undefined'?self:this,function(IN,EF,PN,LP){
+(function(root,f){ if(typeof module==='object'&&module.exports) module.exports=f(require('../common/engine/instala.js').LT,require('../common/engine/efeito.js'),require('./engine/painel.js'),require('../common/engine/looper.js')); else root.GPGUARD=f(root.INSTALA.LT,root.EFEITO,root.PAINEL,root.LOOPER); })(typeof self!=='undefined'?self:this,function(IN,EF,PN,LP){
 'use strict';
 // ajustes globais (0x1008): id -> [min,max,posicao dentro dos 72 bytes da tabela 0x1007]
 const SET={1:[-20,20,6],2:[0,2,8],3:[0,1,0xA],4:[0,1,0xC],5:[-20,20,0xE],6:[0,1,0x10],7:[0,1,0x12],8:[0,1,0x14],9:[-20,20,0x16],0x24:[0,1,0x46],0x28:[0,2,0x39],

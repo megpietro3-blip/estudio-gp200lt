@@ -1,6 +1,6 @@
 // cenas na GP-200 simulada (4 e 8). uso: node t_cenas.js [8] [drop] [c128]
 const A=process.argv.slice(2),O={eight:A.includes('8'),modelDrop:A.includes('drop'),chunk:A.includes('c128')?128:1024};
-const {C,U,M,t,boot,liveOf,same,done,sleep}=require('./lib.js'),SC=require('../src/engine/cenas.js');process.on('unhandledRejection',e=>{console.log('REJEITADO',e.stack);process.exit(3);});
+const {C,U,M,t,boot,liveOf,same,done,sleep}=require('./lib.js'),SC=require('../../common/engine/cenas.js');process.on('unhandledRejection',e=>{console.log('REJEITADO',e.stack);process.exit(3);});
 (async()=>{const {m,cat,ped}=await boot(O);ped.o.capMs=5;ped.o.extMs=5;const n=O.eight?8:4,W=[];ped.on('warn',x=>W.push(x));const clean=x=>{t(x+': sim sem erro',!m.bad.length,m.bad.slice(0,3));t(x+': guarda sem recusa',!ped.guard.refused.length,ped.guard.refused.slice(0,3));m.bad.length=0;ped.guard.refused.length=0;t(x+': tela = pedaleira',same(ped,liveOf(m)));};
  const rej=p=>p.then(()=>'passou',e=>e.code),settle=async()=>{await sleep(30);await ped.idle();await sleep(30);await ped.idle();},lv=(k,s)=>C.parseData(liveOf(m)).blocks[k].fl[s];
  t('le: tem cenas possiveis',ped.scn&&!ped.scn.no&&!ped.scn.have&&ped.scn.max===n,ped.scn);

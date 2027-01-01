@@ -1,10 +1,10 @@
 // Envio de efeito proprio: cada pedido cabe em um quadro (a pedaleira le 512 bytes de USB por vez) e uma resposta perdida nao estraga a gravacao. Sem MIDI.
 'use strict';
-const R=__dirname+'/../src/engine/',U=require(R+'gp200usb.js'),IN=require(R+'instala.js'),E=require(R+'efeito.js'),fs=require('fs');
+const R=__dirname+'/../src/engine/',U=require(R+'gp200usb.js'),IN=require('../common/engine/instala.js'),E=require('../common/engine/efeito.js'),fs=require('fs');
 let ok=0,bad=0;const t=(n,c,x='')=>{if(c)ok++;else{bad++;console.log('ERRO',n,x);}};
 const crc32=(u,c=~0)=>{for(const x of u){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xEDB88320&-(c&1));}return ~c>>>0;};
 const usb=fr=>fr.reduce((s,f)=>s+4*Math.ceil(f.length/3),0);
-const B=fs.readFileSync(R+'instala.js','utf8').match(/BLOCO=(\d+), BLOCO_LT=(\d+)/);t('tamanhos no codigo',!!B);
+const B=fs.readFileSync(require.resolve('../common/engine/instala.js'),'utf8').match(/BLOCO=(\d+), BLOCO_LT=(\d+)/);t('tamanhos no codigo',!!B);
 t('LT: um quadro',U.encodeRecords(0x11,[{type:0x1003,value:new Uint8Array(16+ +B[2])}]).length===1);t('GP-200: um quadro',U.encodeRecords(0x11,[{type:0x1009,value:new Uint8Array(32+ +B[1])}]).length===1);
 t('cabe em uma leitura',usb(U.encodeRecords(0x11,[{type:0x1003,value:new Uint8Array(16+ +B[2])}]))<=512&&usb(U.encodeRecords(0x11,[{type:0x1009,value:new Uint8Array(32+ +B[1])}]))<=512);
 t('NAM na GP-200: um quadro',/const c=Math\.min\(this\.mx\.chunk,128\)/.test(fs.readFileSync(__dirname+'/../gp200/src/core.js','utf8')));

@@ -1,5 +1,5 @@
 // Calibracao dos knobs: vetores do KNOBS.md, rede igual ao motor de referencia, e o bloco aceito pelo firmware emulado.
-const fs=require('fs'),K=require('../src/engine/kmodel.js'),R=require('../src/engine/record.js'),W=require('../src/engine/calworker.js'),C=require('../src/core.js'),U=require('../src/engine/gp200usb.js'),X=require('../src/engine/nam_a2lite.js');
+const fs=require('fs'),K=require('../common/engine/kmodel.js'),R=require('../src/engine/record.js'),W=require('../common/engine/calworker.js'),C=require('../src/core.js'),U=require('../src/engine/gp200usb.js'),X=require('../common/engine/nam_a2lite.js');
 let pass=0,fail=0;const ck=(n,c,x)=>{if(c)pass++;else{fail++;console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,300));}};
 const V=JSON.parse(fs.readFileSync(__dirname+'/../../gp200_nam_knobs/vectors.json'));
 const nets={clean:x=>Float32Array.from(x,v=>.5*v),crunch:x=>Float32Array.from(x,v=>.4*Math.tanh(4*v)),high:x=>Float32Array.from(x,v=>.3*Math.tanh(60*v))};

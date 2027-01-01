@@ -1,5 +1,5 @@
 // Criar/Importar: leitura de arquivos pelo conteudo, TONE3000 (com um servidor de mentira) e conferencia antes de gravar. uso: node t_criar.js
-const K=require('../src/engine/criar.js'),PAC=require('../src/engine/pacote.js'),E=require('../src/engine/efeito.js'),{webcrypto}=require('crypto');
+const K=require('../common/engine/criar.js'),PAC=require('../common/engine/pacote.js'),E=require('../common/engine/efeito.js'),{webcrypto}=require('crypto');
 let ok=0,bad=0;const t=(n,c,x)=>{if(c)ok++;else{bad++;console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,300));}};
 const J=o=>new TextEncoder().encode(JSON.stringify(o));
 const wav=(rate,frames,ch=1,bits=24)=>{const al=ch*bits/8,b=Buffer.alloc(44+frames*al);b.write('RIFF',0);b.writeUInt32LE(36+frames*al,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(ch,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*al,28);b.writeUInt16LE(al,32);b.writeUInt16LE(bits,34);b.write('data',36);b.writeUInt32LE(frames*al,40);b[44]=1;return new Uint8Array(b);};

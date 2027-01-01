@@ -1,5 +1,5 @@
 // Dois modelos na mesma posicao, um por cena.  uso: node t_ui_dupla.js lt|gp|gp8 [exe]
-const V=process.argv[2]||'gp8',base=require('./uibase.js'),SC=require('../src/engine/cenas.js');
+const V=process.argv[2]||'gp8',base=require('./uibase.js'),SC=require('../common/engine/cenas.js');
 (async()=>{const K=await base(V,process.argv[3]==='exe','dupla'),{T,js,until,idle,click,btn,set,shot,bank,foot,live,fim}=K;
  const linhas=()=>js("document.querySelectorAll('#sct .sc1 tr').length"),quieto=()=>until('!APP.ped.run&&!APP.ped.q.length&&!APP.ped.busy',30000),ids=()=>js("APP.ped.p.blocks.map(b=>b.id>>>0)");
  if(V==='lt')await js('(APP.ped.o.abMs=25000,APP.ped.confirmMs=25000,0)');// o emulador demora a traduzir cada modelo novo; a pedaleira nao

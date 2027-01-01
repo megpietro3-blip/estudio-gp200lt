@@ -2,7 +2,7 @@
 // mesmos bytes para o mesmo projeto, projeto exportado e aberto de novo, e as 4 listas conferidas a mao (test/esquemas). Nao guarda fotos nem esquemas de terceiros.
 // uso: node test/t_esquema.js   (VERBOSE=1 mostra as medidas)
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),R=path.join(__dirname,'..');
-const S=require('../src/engine/esquema.js'),K=require('../src/engine/circuito.js'),E=require('../src/engine/efeito.js'),P=require('../src/engine/portao.js'),V=require('../src/engine/vfx.js'),IN=require('../src/engine/instala.js'),VOL=require('../src/engine/volume.js');
+const S=require('../common/engine/esquema.js'),K=require('../common/engine/circuito.js'),E=require('../common/engine/efeito.js'),P=require('../src/engine/portao.js'),V=require('../common/engine/vfx.js'),IN=require('../common/engine/instala.js'),VOL=require('../common/engine/volume.js');
 let ok=0,ruim=0; const T=(n,c,x)=>{ if(c) ok++; else { ruim++; console.log('FALHA',n,x===undefined?'':JSON.stringify(x).slice(0,400)); } };
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex'), fix=n=>JSON.parse(fs.readFileSync(path.join(__dirname,'esquemas',n+'.json'),'utf8')), copia=o=>JSON.parse(JSON.stringify(o));
 const CASOS=[['od_diodos','od_suave',['Overdrive','Tone','Level']],['dist_diodos','dist_dura',['Distortion','Filter','Volume']],['fuzz_opamp','fuzz_op',['Sustain','Tone','Volume']],['drive_2npn','npn2',['Level','Drive']]];
@@ -82,12 +82,12 @@ function leituraRuim(net,n){ const L=copia(net.componentes).map(c=>Object.assign
    let e=null; try{ await S.gera(net); }catch(x){ e=x; } T('pede escolha',e&&e.code==='naoComprovado'&&e.familia.naoRec.length>0);
    const g=await S.gera(net,{aproximar:true}); T('aproximacao declarada',!g.comprovado&&g.familia==='desconhecida'&&g.relatorio.aproximado.length>=2&&g.relatorio.simplificado.some(t=>t.includes('PT2399'))&&g.receita.ajustes.forma1===0&&g.receita.ajustes.forma2===0,g.relatorio); }
  // ---- a tela de conferencia monta sem erro e marca o duvidoso
- { global.window={ESQUEMA:S,CIRCUITO:K,EFEITO:E,VOLUME:VOL}; new Function('window',fs.readFileSync(R+'/src/engine/esquematela.js','utf8'))(global.window); const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ { global.window={ESQUEMA:S,CIRCUITO:K,EFEITO:E,VOLUME:VOL}; new Function('window',fs.readFileSync(R+'/common/engine/esquematela.js','utf8'))(global.window); const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
    const W=window.ESQUEMATELA({dlg:async()=>null,esc,toast:()=>{},ls:{get:(k,d)=>d,set(){}},pick:async()=>[],saveFile(){},modelo:'gp200',ia:{cfg:()=>'',ligaCfg(){}},db:null,instala:async()=>{},desfaz:''});
    const net=fix('dist_diodos'); net.componentes.find(c=>c.ref==='R4').conf=.5; W.M.net=net; const h=W.passoConferir(); T('tela conferir',/<tr class="warn">/.test(h)&&/id="esg" class="pri" disabled/.test(h)&&(h.match(/<tr/g)||[]).length===net.componentes.length+1);
    W.muda(net.componentes.findIndex(c=>c.ref==='R4'),'conferido',true); T('tela libera',/id="esg" class="pri">/.test(W.passoConferir())); }
  // ---- os dois programas: arquivos iguais e nas listas de montagem
- for(const f of ['circuito.js','esquema.js','esquematela.js','provedores.js']) T('igual nos dois '+f,fs.readFileSync(R+'/src/engine/'+f,'utf8')===fs.readFileSync(R+'/gp200/src/engine/'+f,'utf8'));
+ for(const f of ['circuito.js','esquema.js','esquematela.js','provedores.js']) T('fonte comum de '+f,fs.existsSync(R+'/common/engine/'+f));
  const ps=fs.readFileSync(R+'/build.ps1','utf8'); for(const f of ['circuito.js','esquema.js','esquematela.js']){ T('build.ps1 '+f,ps.includes("'engine\\"+f+"'")); for(const d of ['src','gp200/src']) T(d+' index '+f,fs.readFileSync(R+'/'+d+'/index.html','utf8').includes('<script src="/'+f+'">')); }
  for(const n of Object.keys(acerto)) console.log('acerto '+n+': pecas '+acerto[n].pecas+'%, valores '+acerto[n].valores+'%, ligacoes '+acerto[n].ligacoes+'% (de '+acerto[n].total+')');
  for(const n of Object.keys(rel)) log(n,JSON.stringify(rel[n]));

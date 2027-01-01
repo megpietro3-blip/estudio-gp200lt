@@ -1,5 +1,5 @@
 // Janela "Efeitos": criar com IA (resposta de mentira), ouvir, guardar, exportar e gravar na pedaleira simulada.  uso: [PARTE=1|2] node t_ui_efeito.js lt|gp8 [exe]
-const LTV=process.argv[2]!=='gp8',E=require('../src/engine/efeito.js');(async()=>{const X=await require('./uibase.js')(process.argv[2]||'gp8',process.argv.includes('exe'),'efeito'),{T,m,js,until,idle,click,btn,txt,shot,J,live,sleep}=X;
+const LTV=process.argv[2]!=='gp8',E=require('../common/engine/efeito.js');(async()=>{const X=await require('./uibase.js')(process.argv[2]||'gp8',process.argv.includes('exe'),'efeito'),{T,m,js,until,idle,click,btn,txt,shot,J,live,sleep}=X;
  const R1=E.curto(E.conferir(E.PRONTOS.find(p=>p.nome==='Boca Aberta')));R1.nome='Wah da Mao';const R2=JSON.parse(J(R1));R2.nome='Wah Lento';
  // a politica da pagina deixa falar so com os dois enderecos da IA; aqui nada sai para a internet
  await js(`(window.__csp=[],document.addEventListener('securitypolicyviolation',e=>__csp.push(e.effectiveDirective+' '+e.blockedURI)),0)`);await js(`fetch('https://example.invalid/').catch(()=>0)`);await sleep(100);T('politica barra outros enderecos',(await js('__csp.length'))===1,await js('__csp'));await js(`Promise.all([fetch(TIMBRE.SERVIDOR+'nada',{method:'OPTIONS',signal:AbortSignal.abort()}).catch(()=>0)])`);

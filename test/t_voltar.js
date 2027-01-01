@@ -1,5 +1,5 @@
 // desfazer, refazer e voltar ao gravado, contra o firmware emulado (lt) ou a pedaleira simulada (gp).  uso: node t_voltar.js lt|gp
-const LT=process.argv[2]!=='gp',R=LT?'../src/':'../gp200/src/',C=require(R+'core.js'),U=require(R+'engine/gp200usb.js'),V=require('../src/engine/voltar.js'),J=JSON.stringify;const cat=new C.Catalog(require(R+'catalog.json'));
+const LT=process.argv[2]!=='gp',R=LT?'../src/':'../gp200/src/',C=require(R+'core.js'),U=require(R+'engine/gp200usb.js'),V=require('../common/engine/voltar.js'),J=JSON.stringify;const cat=new C.Catalog(require(R+'catalog.json'));
 let ok=0,bad=0;const t=(n,c,x)=>{if(c)ok++;else{bad++;console.log('FALHA',n,x===undefined?'':J(x).slice(0,400));}};process.on('unhandledRejection',e=>{console.log('REJEITADO',e.stack);process.exit(3);});
 let s=7;const rnd=n=>{s=Math.imul(s,1103515245)+12345>>>0;return Math.floor(s/4294967296*n);},sleep=x=>new Promise(r=>setTimeout(r,x));
 (async()=>{let m,live;if(LT){const {SceneMock}=require('./cenasmock.js');m=new SceneMock({quente:1});live=()=>C.parseData(Uint8Array.from(m.edit()));}else{const M=require('../gp200/test/sim.js');await M.load();m=new M.Sim({});live=()=>{const b=new Uint8Array(1176);b.set([0,0,4,0,0,0,m.cur,0]);b.set(m.live,8);return C.parseData(b);};}
