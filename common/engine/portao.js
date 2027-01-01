@@ -221,7 +221,7 @@ function biblioteca(db){ const M=new Map(), B=db||{le:async k=>M.get(k),poe:asyn
       try{ await B.poe(P+R.sha256,v); }catch(x){ console.warn('relatório não guardado',x); v.naoGuardado=true; } return v; },
     async lista(){ try{ const L=[]; for(const k of await B.chaves()) if(String(k).startsWith(P)){ const v=await B.le(k); if(v) L.push(v); } return L.sort((a,b)=>b.quando-a.quando); }catch(x){ return []; } },
     async quarentena(){ return (await this.lista()).filter(v=>v.estado==='bloqueado'); },
-    async tira(h){ try{ if(B.tira) await B.tira(P+h); }catch(x){} }}; }
+    async tira(h){ try{ if(B.tira) await B.tira(P+h); }catch(x){ if(globalThis.AVISOS) AVISOS.erro('Não consegui remover o relatório local.',x); else console.warn('Não consegui remover o relatório local.',x); } }}; }
 // ------------------------------------------------------------- tela
 /* x: {dlg,esc,toast,work (opcional),modelo,db}. passa() antes de gravar; grava() em volta da gravacao; depois() com o resultado. */
 const ESTADO={aprovado:'Aprovado',aviso:'Aprovado com aviso',bloqueado:'Bloqueado'};

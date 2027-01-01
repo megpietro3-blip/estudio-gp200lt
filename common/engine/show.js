@@ -50,7 +50,7 @@ const tecla=e=>{ if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target
 async function abrir(){ if(ped.isLive){ if(!x.livre()||!await x.sair()) return; } M.L=L(); M.sel=Math.min(M.sel,Math.max(0,M.L.length-1)); vivo=true; novo=true; quer=0; feito=null; falhou=''; let tr=null; document.addEventListener('keydown',tecla,true); if(navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>{ if(vivo) tr=w; else w.release(); }).catch(()=>0);
   await x.dlg({title:'Modo show',lock:true,html:'<div id="show"></div>',buttons:[['Fechar',null]],open:bd=>{ el=bd.querySelector('#show'); bd.parentNode.classList.add('larga'); if(navigator.mediaDevices) saidas0().then(desenha); desenha(); laco(); }}); vivo=false; M.toca=false; el=null; solta(); if(tr) tr.release().catch(()=>0); document.removeEventListener('keydown',tecla,true); x.mostra(); }
 /** So lista se o navegador ja conta os nomes; nao pede permissao sozinho. */
-async function saidas0(){ try{ const L=await navigator.mediaDevices.enumerateDevices(); if(L.some(d=>d.kind==='audiooutput'&&d.label)) await saidas(); }catch(e){} }
+async function saidas0(){ try{ const L=await navigator.mediaDevices.enumerateDevices(); if(L.some(d=>d.kind==='audiooutput'&&d.label)) await saidas(); }catch(e){ AVISOS.erro('Não consegui listar as saídas de áudio do modo Show.',e); } }
 return {abrir,M,toca,para}; }
 return {hora,segs,vale,ordena,limpa,tela};
 });

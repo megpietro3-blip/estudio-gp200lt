@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const criar=require('../common/engine/avisos');
+let n=0;const logs=[],tela=[],erro=Error('USB');
+const avisos=criar((...a)=>logs.push(a),()=>n);
+avisos.configurar((...a)=>tela.push(a));
+avisos.erro('Falha MIDI',erro);
+avisos.erro('Falha MIDI',erro);
+avisos.erro('Falha no áudio',erro);
+assert.deepEqual(logs,[['Falha MIDI',erro],['Falha no áudio',erro]]);
+assert.deepEqual(tela,[['Falha MIDI',true],['Falha no áudio',true]]);
+n=10000;
+avisos.erro('Falha MIDI',erro);
+assert.equal(logs.length,3);assert.equal(tela.length,3);
+console.log('aviso na tela, registro e repetição controlada OK');

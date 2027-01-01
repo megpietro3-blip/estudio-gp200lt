@@ -84,7 +84,7 @@ async function le(){ if(!chave()) return x.toast('Escolha a sua IA, cole a chave
 function muda(i,k,v){ const c=M.net.componentes[i]; if(!c) return; if(k==='nos') c.nos=String(v).split(/[,;\s]+/).filter(Boolean); else if(k==='conferido') c.conferido=!!v; else if(k==='tipo'){ c.tipo=v; } else c[k]=v; if(k!=='conferido') c.conferido=true; }
 // ---- ouvir: o mesmo som seco nos dois lados, no mesmo volume
 const A={ctx:null,a:null,b:null,on:false,com:true,t:0,g:0};
-function para(){ A.on=false; for(const n of [A.a,A.b]) if(n) try{ n.s.stop(); }catch(e){} A.a=A.b=null; }
+function para(){ A.on=false; for(const n of [A.a,A.b]) if(n) try{ n.s.stop(); }catch(e){ if(e.name!=='InvalidStateError') AVISOS.erro('Não consegui parar o áudio.',e); } A.a=A.b=null; }
 function no(y,vol,em){ const c=A.ctx, n=y.length>>1, B=c.createBuffer(2,n,44100); for(let ch=0;ch<2;ch++){ const d=B.getChannelData(ch); for(let i=0;i<n;i++) d[i]=y[2*i+ch]; } const s=c.createBufferSource(), g=c.createGain(); s.buffer=B; s.loop=true; g.gain.value=vol; s.connect(g).connect(c.destination); s.start(0,em); return {s,g}; }
 async function toca(){ const z=++A.g; if(!A.ctx) A.ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:44100}); if(A.ctx.state==='suspended') A.ctx.resume();
   const seco=E.guitarra(), y=await E.tocar(M.g.receita,seco), Lw=VOL.mede(VOL.separa(y),44100).forte, Ld=VOL.mede(VOL.separa(seco),44100).forte, k=Number.isFinite(Lw)&&Number.isFinite(Ld)?Math.pow(10,(Lw-Ld)/20):1, d=new Float32Array(seco.length);

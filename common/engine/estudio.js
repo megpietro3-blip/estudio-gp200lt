@@ -37,7 +37,7 @@ const CTX=()=>{ if(!ctx) ctx=new AudioContext({sampleRate:SR,latencyHint:'intera
 const dur=()=>F.reduce((m,f)=>Math.max(m,f.ini+f.buf.length),0)/SR, larg=()=>Math.max(30,dur()*1.08,rec?agora()*1.15:0,cur*1.05);
 
 // ---- entrada
-async function lista(){ if(x.som){ try{ const j=await (await pede('/api/som/lista')).json(); if(j.ok) listas=j; }catch(e){} }
+async function lista(){ if(x.som){ try{ const j=await (await pede('/api/som/lista')).json(); if(j.ok) listas=j; else AVISOS.erro('Não consegui listar os dispositivos de áudio.',Error(j.err||'áudio indisponível')); }catch(e){ AVISOS.erro('Não consegui listar os dispositivos de áudio.',e); } }
   else{ const d=await navigator.mediaDevices.enumerateDevices().catch(()=>[]); const v=k=>d.filter(i=>i.kind===k&&i.deviceId!=='default'&&i.deviceId!=='communications').map(i=>({id:i.deviceId,nome:i.label||'Entrada de som',padrao:false})); listas={entradas:v('audioinput'),saidas:v('audiooutput')}; } }
 const escolhida=()=>listas.entradas.find(d=>d.id===cfg.ent)||listas.entradas.find(d=>EHPED.test(d.nome));
 function chega(b,falhou,idade){ const n=b.length/2; ent.rel.poe(ent.q,performance.now(),idade>=0?idade:n*1000/ent.sr); if(rec&&rec.ent===ent){ if(!rec.ped.length) rec.q0=ent.q; rec.ped.push(b); if(falhou) rec.falhas++; } ent.q+=n; let l=0,r=0; for(let i=0;i<b.length;i+=2){ const a=Math.abs(b[i]), c=Math.abs(b[i+1]); if(a>l) l=a; if(c>r) r=c; } nivel=[Math.max(nivel[0],l),Math.max(nivel[1],r)]; if(l>=.9999||r>=.9999) topo=performance.now(); }
@@ -67,7 +67,7 @@ function monta(c,de,t0){ const nos=[]; for(const f of soam()){ const fim=(f.ini+
 function clique(c,t,forte){ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=forte?1600:1050; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(forte?.5:.3,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.05); o.connect(g).connect(c.destination); o.start(t); o.stop(t+.06); return o; }
 async function comeca(gravando){ if(toca) await para(); const c=CTX(); await c.resume(); if(toca) await para(); const b=60/cfg.bpm, espera=gravando&&cfg.cont?4*b:0, t0=c.currentTime+.15+espera, de=cur; toca={t0,de,nos:monta(c,de,t0),cl:[],bat:Math.ceil(de/b-1e-6),met:cfg.met,bpm:cfg.bpm}; if(espera) for(let i=0;i<4;i++) toca.cl.push(clique(c,t0-(4-i)*b,i===0)); anda(); }
 async function grava(){ if(rec) return para(); if(!ent||!ent.rel){ toast(erro||'Ligue a entrada de som primeiro.',true); return; } if(toca) await para(); const e=ent; await comeca(true); if(ent!==e){ await para(); return; } rec={ent:e,ped:[],q0:0,falhas:0}; pinta(); }
-async function para(){ const t=toca, r=rec, fim=agora(); if(!t) return; toca=null; for(const n of t.nos) try{ n.s.stop(); }catch(e){} for(const o of t.cl) try{ o.stop(); }catch(e){}
+async function para(){ const t=toca, r=rec, fim=agora(); if(!t) return; toca=null; for(const n of t.nos) try{ n.s.stop(); }catch(e){ if(e.name!=='InvalidStateError') AVISOS.erro('Não consegui parar o áudio.',e); } for(const o of t.cl) try{ o.stop(); }catch(e){ if(e.name!=='InvalidStateError') AVISOS.erro('Não consegui parar o áudio.',e); }
   if(r){ if(ent===r.ent) await new Promise(q=>setTimeout(q,260)); rec=null; } // o fim do que foi tocado ainda esta chegando
   if(r&&r.ped.length&&fim>t.de){ const sr=r.ent.sr, a=Math.round((naTela(t.t0)+cfg.fino-r.ent.rel.zero())*sr/1000), n=Math.round((fim-t.de)*sr), [L,R]=recorta(r.ped,r.q0,a,a+n); let buf=junta([L,R],sr); if(sr!==SR) buf=await muda(buf); poe('Gravação '+seq,buf,Math.round(t.de*SR),cfg.cont||cfg.met?{bpm:t.bpm,contou:!!cfg.cont}:null); if(r.falhas) toast('Faltou som em '+r.falhas+' ponto(s) desta gravação. O computador estava muito ocupado; grave de novo para garantir.',true); }
   if(!r) cur=Math.min(fim,Math.max(dur(),t.de)); pinta(); }
@@ -82,7 +82,7 @@ const nb=(d,m,f)=>new Promise((r,j)=>{ const t=d.transaction('som',m), q=f(t.obj
 /** Ate a 2.23 as faixas ficavam no banco 'estudio', o mesmo nome do cofre de presets (pacote.js): quem abria primeiro deixava o outro sem lugar. Traz as faixas e, se o banco era so do Estudio, devolve o nome ao cofre. */
 async function traz(d){ try{ if(!indexedDB.databases||!(await indexedDB.databases()).some(b=>b.name==='estudio')) return; const v=await abreBd('estudio'), so=v.objectStoreNames.length===1;
   try{ if(!v.objectStoreNames.contains('som')) return; for(const k of await nb(v,'readonly',s=>s.getAllKeys())){ const c=await nb(v,'readonly',s=>s.get(k)); if(c) await nb(d,'readwrite',s=>s.put(c,k)); } }finally{ v.close(); }
-  if(so) indexedDB.deleteDatabase('estudio'); }catch(e){} }
+  if(so) indexedDB.deleteDatabase('estudio'); }catch(e){ AVISOS.erro('Não consegui recuperar as faixas antigas do Estúdio.',e); } }
 let bd=null; const banco=()=>bd||(bd=abreBd('estudio-faixas',1,d=>d.createObjectStore('som')).then(async d=>{ await traz(d); return d; }).catch(e=>{ bd=null; throw e; }));
 const no=async(m,f)=>nb(await banco(),m,f);
 const som=f=>{ salvou=salvou.then(()=>no('readwrite',s=>s.put([f.buf.getChannelData(0),f.buf.getChannelData(1)],f.id))).catch(()=>toast('Não consegui guardar esta faixa no computador. Salve ela em arquivo antes de fechar.',true)); };

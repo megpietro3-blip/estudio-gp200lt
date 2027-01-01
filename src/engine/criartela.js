@@ -11,7 +11,7 @@ async function acesso(){ const s=sessao(); if(!s) return null; if(s.vence-60000>
   try{ const n=await T.token(fx,{chave:chave(),refresh:s.refresh}); x.ls.set('t3k',n); return n.access; }catch(e){ x.ls.set('t3k',null); return null; } }
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 /* Abre um endereco do TONE3000 no navegador. No programa do Windows quem abre e o proprio programa; no Mac (sem o programa por tras), uma aba nova. */
-const abreSite=async u=>{ if(await x.site(u)) return true; try{ window.open(u,'_blank','noopener'); }catch(e){} return true; };
+const abreSite=async u=>{ if(await x.site(u)) return true; try{ window.open(u,'_blank','noopener'); }catch(e){ AVISOS.erro('Não consegui abrir o site no navegador.',e); } return true; };
 /** Login so onde o programa pode receber a volta do TONE3000 (no Mac nao pode: fica o caminho de baixar e arrastar). */
 const podeEntrar=()=>!!chave()&&x.podeEntrar!==false;
 /** Login no navegador do sistema. O programa abre a pagina do TONE3000 e espera a volta em /t3k/volta. */

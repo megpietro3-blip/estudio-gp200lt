@@ -334,3 +334,23 @@ Não consegui abrir |Could not open |No pude abrir
 faixa(s) guardada(s).|saved track(s).|pista(s) guardada(s).
 . Se continuar, use “Montar sem IA”|. If it keeps happening, use “Build without AI”|. Si continúa, usa “Armar sin IA”
 . Tente de novo em alguns minutos|. Try again in a few minutes|. Inténtalo de nuevo en unos minutos
+
+A cor mudou, mas não consegui guardar o tema.|The color changed, but the theme could not be saved.|El color cambió, pero no se pudo guardar el tema.
+Não consegui parar o áudio.|Could not stop audio playback.|No se pudo detener el audio.
+Não consegui guardar a preferência do painel 3D.|Could not save the 3D panel preference.|No se pudo guardar la preferencia del panel 3D.
+Não consegui remover o relatório local.|Could not remove the local report.|No se pudo eliminar el informe local.
+Não consegui listar as saídas de áudio do modo Show.|Could not list audio outputs for Show mode.|No se pudieron listar las salidas de audio del modo Show.
+Não consegui ler os ajustes locais. Usei o valor padrão.|Could not read local settings. Used the default value.|No se pudieron leer los ajustes locales. Se usó el valor predeterminado.
+Não consegui guardar os ajustes neste computador.|Could not save settings on this computer.|No se pudieron guardar los ajustes en esta computadora.
+Não consegui conferir as portas MIDI.|Could not check the MIDI ports.|No se pudieron comprobar los puertos MIDI.
+Não consegui fechar a porta MIDI. Se a conexão falhar, reconecte o USB.|Could not close the MIDI port. Reconnect USB if the connection fails.|No se pudo cerrar el puerto MIDI. Si falla la conexión, reconecte el USB.
+A janela perdeu contato com o aplicativo. Se persistir, reabra o Estúdio.|The window lost contact with the app. If this continues, reopen Studio.|La ventana perdió contacto con la aplicación. Si persiste, vuelva a abrir el Estudio.
+Não consegui confirmar a abertura para o atualizador do Mac.|Could not confirm startup to the Mac updater.|No se pudo confirmar el inicio al actualizador de Mac.
+Diagnóstico do Windows|Windows diagnostics|Diagnóstico de Windows
+Não consegui identificar a versão do Windows.|Could not identify the Windows version.|No se pudo identificar la versión de Windows.
+Diagnóstico MIDI|MIDI diagnostics|Diagnóstico MIDI
+Não consegui consultar a permissão MIDI.|Could not check MIDI permission.|No se pudo consultar el permiso MIDI.
+Não consegui abrir o site no navegador.|Could not open the website in the browser.|No se pudo abrir el sitio en el navegador.
+Não consegui listar os dispositivos de áudio.|Could not list audio devices.|No se pudieron listar los dispositivos de audio.
+áudio indisponível|audio unavailable|audio no disponible
+Não consegui recuperar as faixas antigas do Estúdio.|Could not recover older Studio tracks.|No se pudieron recuperar las pistas antiguas del Estudio.

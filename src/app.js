@@ -5,7 +5,7 @@ const esc=HTMLUI.esc, on=(i,e,f)=>$(i).addEventListener(e,f), rng=n=>[...Array(n
 // no Windows os quatro arquivos do comeco vem do servidor local ao mesmo tempo, nao um depois do outro
 const [CJ,DR,ST,TJ]=DATA?[DATA.catalog,DATA.drums,{art:[]},DATA.template]:await Promise.all([J('/catalog.json'),J('/drums.json'),J('/api/status').catch(()=>({art:[]})),fetch('/template.txt').then(r=>r.text())]);
 const cat=new C.Catalog(CJ), TPL=Uint8Array.from(atob(TJ.trim()),c=>c.charCodeAt(0));
-const ls={get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }};
+const ls={get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ AVISOS.erro('Não consegui ler os ajustes locais. Usei o valor padrão.',e); return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ AVISOS.erro('Não consegui guardar os ajustes neste computador.',e); } }};
 const S={sel:3,names:Array(256).fill(null),nam:Array(32).fill(null),ir:Array(20).fill(null),snap:{},read:{},lib:false};
 // Espera que nao depende da janela estar visivel: minimizada, o navegador reduz os setTimeout a 1 por segundo e depois 1 por minuto, no meio de uma gravacao.
 const SLEEP=(()=>{ const W={}; let n=0, w=null; try{ w=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'],{type:'text/javascript'}))); w.onmessage=e=>{ const f=W[e.data]; delete W[e.data]; if(f) f(); }; w.onerror=()=>{ w=null; }; }catch(e){ w=null; }
@@ -17,6 +17,7 @@ const SNAPS=[...rng(5).map(i=>[i,'AMP '+(i+1)]),...rng(7).map(i=>[10+i,'AMP '+(i
 
 // ---------------------------------------------------------------- avisos e janelas
 function toast(t,bad){ const d=document.createElement('div'); d.textContent=t; if(bad) d.className='e'; $('toast').append(d); while($('toast').children.length>2) $('toast').firstChild.remove(); setTimeout(()=>d.remove(),bad?6500:3200); }
+AVISOS.configurar(toast);
 /** So mexe na tela quando o conteudo mudou. */
 const poe=(e,h)=>{ if(e._h!==h){ e._h=h; HTMLUI.montar(e, h); } };
 const fail=e=>{ if(e&&e.why==='trocado') return; toast('Erro: '+(e&&e.message||e),true); };
@@ -414,9 +415,9 @@ let midi=null, reTry=null;
 /* Diagnostico de conexao (2.27): o que o programa ve do MIDI, para a pessoa copiar e mandar quando nao conecta. So nomes de porta, sistema e erro: nada pessoal. */
 const CON={falha:null};
 async function diagTexto(){ const L=['Estúdio GP-200LT '+((DATA||ST).ver||''),'Data: '+new Date().toISOString()], nav=navigator;
-  let so=nav.platform||'?'; try{ const h=nav.userAgentData&&await nav.userAgentData.getHighEntropyValues(['platform','platformVersion']); if(h&&h.platform){ so=h.platform+' '+h.platformVersion; if(h.platform==='Windows') so+=+String(h.platformVersion).split('.')[0]>=13?' (Windows 11)':' (Windows 10)'; } }catch(e){}
+  let so=nav.platform||'?'; try{ const h=nav.userAgentData&&await nav.userAgentData.getHighEntropyValues(['platform','platformVersion']); if(h&&h.platform){ so=h.platform+' '+h.platformVersion; if(h.platform==='Windows') so+=+String(h.platformVersion).split('.')[0]>=13?' (Windows 11)':' (Windows 10)'; } }catch(e){ console.warn('Diagnóstico do Windows',e); L.push('Não consegui identificar a versão do Windows.'); }
   L.push('Sistema: '+so,'Navegador: '+nav.userAgent,'MIDI no navegador: '+(U.MidiLink.supported()?'sim':'NÃO'));
-  try{ const q=nav.permissions&&await nav.permissions.query({name:'midi',sysex:true}); if(q) L.push('Permissão MIDI com SysEx: '+q.state); }catch(e){}
+  try{ const q=nav.permissions&&await nav.permissions.query({name:'midi',sysex:true}); if(q) L.push('Permissão MIDI com SysEx: '+q.state); }catch(e){ console.warn('Diagnóstico MIDI',e); L.push('Não consegui consultar a permissão MIDI.'); }
   if(!midi) L.push('Acesso MIDI: ainda não pedido (clique em Conectar uma vez)'); else{ const ls=(m,t)=>{ L.push(t+':'); let n=0; m.forEach(p=>{ n++; L.push('  - "'+(p.name||'')+'" | fabricante "'+(p.manufacturer||'')+'" | '+p.state+' | '+(p.connection||'')); }); if(!n) L.push('  (nenhuma)'); };
     ls(midi.outputs,'Saídas MIDI'); ls(midi.inputs,'Entradas MIDI');
     try{ const id=C.findLT(midi), o=midi.outputs.get(id); L.push('Saída escolhida: "'+(o&&o.name)+'"'); const e=C.inputLT(o,midi.inputs); L.push('Entrada que combina: '+(e?'"'+e.name+'"':'NENHUMA')); }catch(e){ L.push('Escolha da porta: '+e.message); } }
@@ -425,13 +426,13 @@ async function diagTexto(){ const L=['Estúdio GP-200LT '+((DATA||ST).ver||''),'
 async function diag(){ const t=await diagTexto(); await dlg({title:'Diagnóstico de conexão',html:'<p>Se a pedaleira não conecta, copie este texto e mande para nós junto com o modelo e o firmware da pedaleira. Ele mostra só o sistema, o navegador e as portas MIDI que o programa vê.</p><textarea id="dg-t" readonly style="width:100%;height:300px;font:12px monospace">'+esc(t)+'</textarea><p class="mut">Nunca desligue o antivírus para usar o programa.</p>',buttons:[['Fechar',null],['Copiar','c','pri']],collect:b=>{ const x=b.querySelector('#dg-t'); x.select(); (nav=>nav.clipboard?nav.clipboard.writeText(x.value):Promise.reject())(navigator).then(()=>toast('Copiado.'),()=>{ document.execCommand('copy'); toast('Copiado.'); }); return false; }}); }
 async function connect(auto){ if(ped.link) return; try{ if(!midi){ if(!U.MidiLink.supported()) throw Error('este navegador não tem MIDI. Abra no Chrome, no Edge ou no Brave'); $('stxt').textContent='Pedindo permissão para usar MIDI…'; midi=await U.MidiLink.request(); }
     const l=new U.MidiLink({loose:!!DATA,sleep:SLEEP}); l.attach(midi); l.out=midi.outputs.get(C.findLT(midi)); l.inp=C.inputLT(l.out,midi.inputs); if(!l.inp) throw Error('Saída encontrada: '+l.out.name+'. Entrada MIDI da LT ausente. Feche outros editores, reconecte o USB e permita MIDI.'); await l.open(); if(l.blind) throw Error('a pedaleira não abriu a entrada MIDI. Feche o programa da Valeton e tente de novo');
-    midi.onstatechange=()=>{ let s=false; try{ s=!!C.findLT(midi); }catch(e){} if(ped.link===l&&!s){ disconnect(); toast('A pedaleira foi desconectada.',true); } else if(!ped.link&&s){ clearTimeout(reTry); reTry=setTimeout(()=>connect(true),1200); } };
+    midi.onstatechange=()=>{ let s=false; try{ s=!!C.findLT(midi); }catch(e){ if(ped.link===l&&e.code!=='noport') AVISOS.erro('Não consegui conferir as portas MIDI.',e); } if(ped.link===l&&!s){ disconnect(); toast('A pedaleira foi desconectada.',true); } else if(!ped.link&&s){ clearTimeout(reTry); reTry=setTimeout(()=>connect(true),1200); } };
     if(S.file&&ped.p&&!ped.live&&!await ask('Conectar','<p>O preset aberto de arquivo sai da tela. Exporte antes se fez mudanças.</p>','Conectar')){ status(); return; }
     S.file=false; /* pode ser outra pedaleira: nada do que foi lido da anterior vale */ ped.undo={}; S.read={}; S.names.fill(null); S.nam.fill(null); S.ir.fill(null); S.snap={}; LOOP.zera(); await ped.attach(l); await ped.load(); await sameAsStored(); drawList(); showCur(); warn(); await ped.readDrum().catch(()=>null); drawDrum(); let erroGeral; try{ await ped.readGlobals(); }catch(e){ erroGeral=e; ped.glob=null; } if(erroGeral) toast('Conectada, mas os ajustes gerais não foram lidos. Tente novamente em Ajustes. '+erroGeral.message,true); else toast('Conectada.'); CON.falha=null; fwDot(); readNames();
   }catch(e){ CON.falha={quando:new Date().toISOString(),erro:(e&&e.name||'Erro')+': '+(e&&e.message||e)}; if(ped.link) disconnect(); if(!auto) toast((e.name==='NotAllowedError'||e.name==='SecurityError'?'O uso de MIDI foi bloqueado. '+(DATA?'Clique no ícone ao lado do endereço, libere MIDI e clique em Conectar.':'Libere MIDI para 127.0.0.1 nas permissões da janela.'):'Não conectou: '+e.message+'.'),true); if(e.name==='NotAllowedError') midi=null; } status(); }
 /** O preset tocando ja tinha mudancas nao salvas (feitas na pedaleira ou antes de o cabo sair)? */
 async function sameAsStored(){ const a=ped.p, b=C.parseData(ped.orig.data), v=x=>JSON.stringify([x.name,x.pvol,x.pan,x.tempo,x.chain,x.fx,x.exp,x.quick,x.ctrl,x.blocks.map((b,k)=>[b.id,b.on,b.fl.map((f,s)=>x.exp.some(e=>e.mod===k&&e.par===s)?0:f)])]); if(ped.p===a&&v(a)!==v(b)){ ped.dirty=true; drawPatch(); } }
-function disconnect(){ const l=ped.link; if(!l) return; ped.detach(); try{ if(l.close) l.close(); else{ l.closeInput(); if(l.out&&l.out.close) l.out.close(); } }catch(e){} draw(); }
+function disconnect(){ const l=ped.link; if(!l) return; ped.detach(); try{ if(l.close) l.close(); else{ l.closeInput(); if(l.out&&l.out.close) l.out.close(); } }catch(e){ AVISOS.erro('Não consegui fechar a porta MIDI. Se a conexão falhar, reconecte o USB.',e); } draw(); }
 let rn=0; async function readNames(force){ const my=++rn; if(force) S.names.fill(null); for(let i=0;i<256;i++){ if(my!==rn||!ped.link) return; if(S.names[i]!=null) continue; while(S.lib||ped.busy){ await new Promise(r=>setTimeout(r,200)); if(my!==rn||!ped.link) return; } try{ S.names[i]=await ped.nameOf(i); }catch(e){ if(e.code==='gone') return; S.names[i]=null; } const x=$('plist').querySelector('[data-pc="'+i+'"]'); if(x) HTMLUI.montar(x, '<b>'+U.pcToSlotName(i)+'</b>'+esc(S.names[i]==null?'…':S.names[i])); } }
 on('b-diag','click',()=>diag());
 on('conn','click',async()=>{ if(!ped.link) return connect(); if(S.lib||ped.busy) return toast('Espere terminar a operação em andamento.',true); if(await leave()) disconnect(); });
@@ -473,10 +474,10 @@ PAINEL.medidor({ped,$,ls,ouvindo:()=>!S.lib&&document.visibilityState==='visible
 setInterval(()=>{ if(!held&&!S.lib&&(!ovClose||SCUI.aberta())&&document.visibilityState==='visible') ped.scPoll(); },1800);
 addEventListener('beforeunload',e=>{ if(ped.isLive&&ped.dirty){ e.preventDefault(); e.returnValue=''; } });
 // sinal de vida: o programa .exe se encerra quando esta conexao cai
-if(!DATA) (async function alive(){ for(;;){ try{ const r=(await fetch('/api/alive')).body.getReader(); while(!(await r.read()).done); }catch(e){} await new Promise(r=>setTimeout(r,1000)); } })();
+if(!DATA) (async function alive(){ let falhas=0; for(;;){ try{ const r=(await fetch('/api/alive')).body.getReader(); falhas=0; while(!(await r.read()).done); }catch(e){ if(++falhas===3) AVISOS.erro('A janela perdeu contato com o aplicativo. Se persistir, reabra o Estúdio.',e); } await new Promise(r=>setTimeout(r,1000)); } })();
 window.APP={executarOrdem,CRI,EST,LOOP,HIST,ABER,SCUI,showGlobals,abGo,setAB,ped,cat,S,C,U,change,save,open,connect,disconnect,openPrst,IA,FX,SOM,PAC,SHO,showFw,makeFw,showLib,cloOk,restore,backup,KIND,move,checkFw};
 if(DATA) await artLoad().catch(()=>null); draw(); window.__ready=true; if(!DATA) window.APP.UP=GPUP.start({token:ST.token,dlg,toast,leave,disconnect,post,esc,box:$('b-glob').parentNode}); connect(true);
-/* no Mac, o abridor procura esta marca para saber que a versao baixada abriu direito */ if(DATA) try{ localStorage.setItem('estudio-ok','EstudioOK:'+DATA.ver+';'); }catch(e){}
+/* no Mac, o abridor procura esta marca para saber que a versao baixada abriu direito */ if(DATA) try{ localStorage.setItem('estudio-ok','EstudioOK:'+DATA.ver+';'); }catch(e){ AVISOS.erro('Não consegui confirmar a abertura para o atualizador do Mac.',e); }
 ped.on('antes',a=>PACOTE.copias.poe(a.pc,a.data));
 })().catch(e=>{ document.getElementById('stxt').textContent='Falha ao iniciar: '+e.message; });
 addEventListener('palco',()=>{ if(ped.p) drawChain(); });

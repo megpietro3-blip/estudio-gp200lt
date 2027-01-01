@@ -32,7 +32,7 @@ async function volume(){ if(!x.livre()||!await x.sair()) return; try{ if(!await 
 
 // ---------------------------------------------------------------- copiar som
 const Q=['Limpo','Drive leve','Distorcido','Muito distorcido']; let ctx=null, toca=null, dorme=false;
-const parar=()=>{ if(toca){ try{ toca.stop(); }catch(e){} toca=null; } };
+const parar=()=>{ if(toca){ try{ toca.stop(); }catch(e){ if(e.name!=='InvalidStateError') AVISOS.erro('Não consegui parar o áudio.',e); } toca=null; } };
 const trecho=()=>{ const a=Math.round(M.ini*44100), n=Math.round(M.dur*44100); return M.y.map(c=>c.subarray(a,a+n)); };
 async function abreMusica(f){ if(f.size>120e6) throw Error('este arquivo é grande demais'); const c=new OfflineAudioContext(2,44100,44100), B=await c.decodeAudioData(await f.arrayBuffer()).catch(()=>{ throw Error('não consegui abrir este áudio. Use MP3, WAV, M4A, FLAC ou OGG'); }); if(B.duration<2) throw Error('este áudio é curto demais'); M.y=[B.getChannelData(0),B.getChannelData(B.numberOfChannels>1?1:0)]; M.nm=f.name; M.ini=0; M.dur=Math.min(8,B.duration); M.ref=null; if(!M.mao||!M.txt) M.mao=false, M.txt=f.name.replace(/\.\w+$/,'').replace(/[_-]+/g,' ').replace(/^\d+[ .]+/,'').trim().slice(0,120); }
 function onda(cv){ const g=cv.getContext('2d'), W=cv.width, H=cv.height, y=M.y[0], n=y.length, s=n/W, a=M.ini*44100/s, b=(M.ini+M.dur)*44100/s; g.clearRect(0,0,W,H); g.fillStyle=CORES.v('a4t'); g.fillRect(a,0,Math.max(2,b-a),H); for(let i=0;i<W;i++){ let m=0; for(let j=Math.floor(i*s),e=Math.min(n,(i+1)*s),p=Math.max(1,Math.floor(s/60));j<e;j+=p) m=Math.max(m,Math.abs(y[j])); g.fillStyle=i>=a&&i<=b?CORES.v('a7'):CORES.v('n52'); g.fillRect(i,H/2-m*H/2,1,Math.max(1,m*H)); } }
