@@ -1,5 +1,7 @@
 # GP-200 / GP-200LT Studio
 
+**Windows apps are unsigned.** Check the SHA-256 in SHA256SUMS.txt before opening. If you see a security alert, stop and report it on Discord.
+
 **Unsigned Windows apps.** Check SHA-256 before opening. If you see a security alert, stop and report it on Discord. Use at your own risk.
 
 Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit presets, import NAM captures, control the parallel A/B chain and create tones and effects with AI, for free.

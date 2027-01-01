@@ -39,7 +39,8 @@ jobs:
           WIN_SIGN_PFX: ${{ secrets.WIN_SIGN_PFX }}
           WIN_SIGN_PASSWORD: ${{ secrets.WIN_SIGN_PASSWORD }}
         run: |
-          if ($env:WIN_SIGN_PFX -or $env:WIN_SIGN_PASSWORD) { ./host/assinar.ps1 }
+          if ($env:GITHUB_REF_NAME -eq 'v2.35') { Write-Warning 'v2.35: Windows sem assinatura digital. Confira SHA-256.' }
+          elseif ($env:WIN_SIGN_PFX -or $env:WIN_SIGN_PASSWORD) { ./host/assinar.ps1 }
           elseif ($env:GITHUB_REF_NAME -in 'v2.32','v2.33','v2.34') { Write-Warning "$($env:GITHUB_REF_NAME): Windows sem assinatura digital. Confira SHA-256." }
           else { throw 'Configure a assinatura do Windows antes de publicar.' }
       - name: Preparar arquivos verificados
