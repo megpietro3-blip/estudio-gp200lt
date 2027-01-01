@@ -16,4 +16,5 @@ const a=acesso([porta('a','GP 200 MIDI Out 2')],[porta('x','GP 200LT MIDI In 2')
 t('par numerado',gp.findPorts(a).inp.id==='z');
 t('LT com espaço',lt.findLT(acesso([porta('o','GP 200 LT')],[]))==='o');
 try{gp.findPorts(acesso([porta('a','GP-200')],[porta('x','GP200 In 1'),porta('y','GP200 In 2')]));t('ambíguo',false)}catch(e){t('ambíguo',e.code==='noport')}
+t('LT ignora comum e porta desconectada',lt.inputLT(porta('o','GP-200LT MIDI Out'),[porta('a','GP-200 MIDI In'),{...porta('b','GP-200LT MIDI In'),state:'disconnected'},porta('c','Valeton GP 200 LT Entrada')]).id==='c');
 console.log('conexao:',ok,'ok,',ko,'falhas');if(ko)process.exitCode=1;

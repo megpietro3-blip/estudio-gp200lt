@@ -102,6 +102,7 @@ function pairInput(out,inputs,valid){
     if(group.length>1) throw new PedalError('noport','Mais de uma entrada MIDI compatível. Deixe só uma pedaleira conectada e tente novamente.');
   }
 }
+function inputLT(out,inputs){ return pairInput(out,inputs,n=>/gp[ _-]?200[\s_-]*lt(?![a-z])/i.test(n)); }
 function findLT(acc){ const O=[]; acc.outputs.forEach(p=>{ if(p.state!=='disconnected') O.push(p); }); const L=O.filter(p=>/gp[ _-]?200[\s_-]*lt/i.test(p.name||'')), o=L.find(p=>!/subdevice/i.test(p.name))||L[0];
   if(!o){ if(O.some(p=>/gp-?200/i.test(p.name||''))) throw new PedalError('model','esta pedaleira é uma GP-200 comum ou JR. Este programa é só para a GP-200LT'); throw new PedalError('noport','não encontrei a GP-200LT. Confira o cabo USB e se ela está ligada'); } return o.id; }
 
@@ -441,5 +442,5 @@ function clean(x){ const d=Uint8Array.from(x), v=new DataView(d.buffer); for(let
 function frames(cmd,p){ const fr=[]; for(let off=0;off<p.length;off+=183){ const c=Math.min(183,p.length-off), f=new Uint8Array(14+2*c); f[0]=0xF0; f.set(U.NUX_ID,1); f[8]=cmd; f[9]=p.length&127; f[10]=p.length>>7; f[11]=off&127; f[12]=off>>7; for(let i=0;i<c;i++){ f[13+2*i]=p[off+i]>>4; f[14+2*i]=p[off+i]&15; } f[f.length-1]=0xF7; fr.push(f); } return fr; }
 function effMsg(k,id){ const n=[]; for(let i=0;i<4;i++){ const b=(id>>>(8*i))&255; n.push(b>>4,b&15); }
   return Uint8Array.from([0xF0,0x21,0x25,0x7E,0x47,0x50,0x2D,0x32,0x12,0x14,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,1,6,0,0,0,8,0,0,0,k&15,0,0,7,6,0,2,...n,0xF7]); }
-return {G,abAlign,abUneven,abGet,abPut,abOk,abLanes,abMove,abStart,abGain,abWarn,pairInput,clean,unknowns,DIVS,eff,MODS,NB,CAB,NAM,RD,PR,Catalog,Pedal,PedalError,parseData,buildData,fromPrst,toPrst,prstSum,ascii,legal,isPerm,frames,effMsg,clamp,findLT};
+return {G,abAlign,abUneven,abGet,abPut,abOk,abLanes,abMove,abStart,abGain,abWarn,inputLT,clean,unknowns,DIVS,eff,MODS,NB,CAB,NAM,RD,PR,Catalog,Pedal,PedalError,parseData,buildData,fromPrst,toPrst,prstSum,ascii,legal,isPerm,frames,effMsg,clamp,findLT};
 });
