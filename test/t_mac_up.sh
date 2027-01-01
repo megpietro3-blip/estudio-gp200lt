@@ -2,7 +2,7 @@
 set -u; P="$1"; if [ "$2" = lt ]; then N="Estudio LT"; F=Estudio-LT; E=estudio-lt; K=lt-mac; else N="Estudio GP-200"; F=Estudio-GP200; E=estudio-gp200; K=gp200-mac; fi
 mkdir -p "$P/app" "$P/home" "$P/bin" "$P/feed" "$P/Apps/Google Chrome.app"; python -c "import zipfile,sys;zipfile.ZipFile(sys.argv[2]).extractall(sys.argv[1])" "$P/app" "dist/$F-Mac.zip"; N="$(cd "$P/app" && ls -d *.app)"; N="${N%.app}"; A="$P/app/$N.app/Contents"; E="$(ls "$A/MacOS")"; F="$(cd "$A/Resources" && ls *.html)"; F="${F%.html}"; # em cada idioma os nomes mudam
  T="$A/MacOS/teste.sh"
-sed -e "s#/usr/bin/open#$P/bin/open#" -e "s#/usr/bin/osascript#$P/bin/osa#" -e "s#/usr/bin/xattr#true#" -e "s#/usr/bin/shasum -a 256#sha256sum#" -e "s#/usr/bin/curl#$P/bin/curl#g" -e "s#\"/Applications\"#\"$P/Apps\"#" "$A/MacOS/$E" > "$T"
+sed -e "s#/usr/bin/open#$P/bin/open#" -e "s#/usr/bin/osascript#$P/bin/osa#" -e "s#/usr/bin/shasum -a 256#sha256sum#" -e "s#/usr/bin/curl#$P/bin/curl#g" -e "s#\"/Applications\"#\"$P/Apps\"#" "$A/MacOS/$E" > "$T"
 printf '#!/bin/sh\necho aberto\n' > "$P/bin/open"
 printf '#!/bin/sh\necho "$*" >> "%s/osa.txt"\ncase "$*" in *"Agora n"*|*"Not now"*|*"Ahora no"*) [ -f "%s/sim" ] ;; *"Voltar para"*|*"Go back to"*|*"Volver a la"*) [ -f "%s/volta" ] ;; esac\n' "$P" "$P" "$P" > "$P/bin/osa"
 cat > "$P/bin/curl" <<X

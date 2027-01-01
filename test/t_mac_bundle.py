@@ -10,4 +10,5 @@ for model in ('LT','GP200'):
         assert {16,32,64,128,256,512,1024} <= sizes, sizes
         launcher=z.read(root+'MacOS/'+info['CFBundleExecutable'])
         assert b'open -W -na' in launcher
+        assert b'xattr' not in launcher and b'com.apple.quarantine' not in launcher
         print(model, sorted(sizes))
