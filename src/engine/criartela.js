@@ -74,7 +74,7 @@ function proximo(i){ if(i.tipo==='aidax') return '<div class="row"><button data-
   if(i.tipo==='nam') return '<div class="row"><button data-modo2="nome">Procurar a versão A2</button></div>'; return ''; }
 function passoFeito(){ const f=M.feito; return '<h3>Pronto</h3><p>'+f.texto+'</p>'+(f.k?'<p class="mut">Para deixar no mesmo volume dos outros presets, use <b>Volume igual</b>. Para guardar no preset, clique em <b>Salvar</b>.</p>':'')+'<div class="row">'+(f.desfaz?'<button id="cdz">Desfazer</button>':'')+'<button id="cnv" class="pri">Criar outro</button></div>'; }
 function tela(){ if(!el||M.fim) return; const h=M.ocup?'<p>'+esc(M.ocup)+'</p><div class="bar"><i style="width:100%"></i></div>':M.passo==='bloco'?passoBloco():M.passo==='pedir'?passoPedir():M.passo==='zip'?passoZip():M.passo==='conferir'?passoConferir():passoFeito();
-  el.innerHTML=h; liga(); }
+  HTMLUI.montar(el, h); liga(); }
 /* Outra janela (pergunta, nome, barra de progresso) fecha esta. reabre() volta para onde estava. */
 const reabre=()=>M.fim?abrir(true):tela();
 const vai=f=>Promise.resolve().then(f).catch(e=>{ M.ocup=''; x.toast('Erro: '+e.message,true); reabre(); });
