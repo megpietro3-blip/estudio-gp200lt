@@ -40,7 +40,7 @@ jobs:
           WIN_SIGN_PASSWORD: ${{ secrets.WIN_SIGN_PASSWORD }}
         run: |
           if ($env:WIN_SIGN_PFX -or $env:WIN_SIGN_PASSWORD) { ./host/assinar.ps1 }
-          elseif ($env:GITHUB_REF_NAME -in 'v2.32','v2.33') { Write-Warning "$($env:GITHUB_REF_NAME): Windows sem assinatura digital. Confira SHA-256." }
+          elseif ($env:GITHUB_REF_NAME -in 'v2.32','v2.33','v2.34') { Write-Warning "$($env:GITHUB_REF_NAME): Windows sem assinatura digital. Confira SHA-256." }
           else { throw 'Configure a assinatura do Windows antes de publicar.' }
       - name: Preparar arquivos verificados
         shell: powershell
@@ -79,7 +79,9 @@ jobs:
       - name: Liberar a atualização pelo programa
         shell: pwsh
         run: |
-          $v = $env:GITHUB_REF_NAME.TrimStart('v'); if ((Get-Content dist/atualizacoes/lt-win.txt).Split(' ')[0] -ne $v) { throw 'versao do codigo diferente da etiqueta' }
+          $v = $env:GITHUB_REF_NAME.TrimStart('v')
+          # os 6 arquivos que o programa procura (LT e GP-200, Windows e Mac): falta de qualquer um para tudo
+          foreach ($f in 'lt-win','lt-win-exe','gp200-win','gp200-win-exe','lt-mac','gp200-mac') { $p = "dist/atualizacoes/$f.txt"; if (-not (Test-Path $p)) { throw "falta $f.txt" }; $l = (Get-Content $p).Split(' '); if ($l[0] -ne $v -or -not (Test-Path "dist/atualizacoes/$($l[2])")) { throw "$f.txt nao e da versao $v ou falta o pacote" } }
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git fetch origin atualizacoes 2>$null
           if ($LASTEXITCODE -eq 0) { git worktree add ../at FETCH_HEAD } else { git worktree add --detach ../at; Push-Location ../at; git checkout --orphan nova; git rm -rfq .; Pop-Location }

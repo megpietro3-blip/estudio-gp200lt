@@ -332,3 +332,5 @@ conexão perdida|connection lost|conexión perdida
 As cenas deste preset completo estão com defeito e não foram abertas. O resto abre normalmente.|The scenes in this full preset are damaged and were not opened. Everything else opens normally.|Las escenas de este preset completo están dañadas y no se abrieron. El resto se abre con normalidad.
 Não consegui abrir |Could not open |No pude abrir 
 faixa(s) guardada(s).|saved track(s).|pista(s) guardada(s).
+. Se continuar, use “Montar sem IA”|. If it keeps happening, use “Build without AI”|. Si continúa, usa “Armar sin IA”
+. Tente de novo em alguns minutos|. Try again in a few minutes|. Inténtalo de nuevo en unos minutos

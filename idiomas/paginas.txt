@@ -147,6 +147,9 @@ ANLX v0.4.7 da GP-200LT|ANLX v0.4.7 firmware for the GP-200LT|ANLX v0.4.7 de la 
 Solte o .bin do ANLX aqui|Drop the ANLX .bin here|Suelta el .bin de ANLX aquí
 Este não é o ANLX v0.4.7 (arquivo c3c8b324) da GP-200LT. Firmware da GP-200 comum ou da JR não serve.|This is not ANLX v0.4.7 (file c3c8b324) for the GP-200LT. Firmware for the regular GP-200 or the JR does not work.|Este no es el ANLX v0.4.7 (archivo c3c8b324) de la GP-200LT. El firmware de la GP-200 común o de la JR no sirve.
 GP-200 comum|regular GP-200|GP-200 común
-Atenção:|Note:|Atención:
-esta página monta a 2.17, sem o Tempo global. Para a 2.18, use GP200LT-firmware-completo.html com o firmware oficial 1.8.0.|this page builds 2.17, without Global tempo. For 2.18, use GP200LT-full-firmware.html with the official 1.8.0 firmware.|esta página crea la 2.17, sin el Tempo global. Para la 2.18, usa GP200LT-firmware-completo.html con el firmware oficial 1.8.0.
-esta página monta a 2.17, sem o Tempo global. Para a 2.18, use GP200LT-full-firmware.html com o firmware oficial 1.8.0.|this page builds 2.17, without Global tempo. For 2.18, use GP200LT-full-firmware.html with the official 1.8.0 firmware.|esta página crea la 2.17, sin el Tempo global. Para la 2.18, usa GP200LT-full-firmware.html con el firmware oficial 1.8.0.
+Firmware da GP-200LT 2.17, só para quem já tem o ANLX|GP-200LT firmware 2.17, only for existing ANLX users|Firmware de la GP-200LT 2.17, solo para quien ya tiene ANLX
+Esta página monta a 2.17, não a 2.18.|This page builds 2.17, not 2.18.|Esta página crea la 2.17, no la 2.18.
+A 2.17 não tem o Tempo global. Para a 2.18 há só dois caminhos:|2.17 has no Global tempo. There are only two ways to get 2.18:|La 2.17 no tiene el Tempo global. Para la 2.18 hay solo dos caminos:
+Baixe o montador completo|Download the full builder|Descarga el montador completo
+, e solte nele o firmware oficial 1.8.0 da Valeton.|, and drop the official Valeton 1.8.0 firmware on it.|, y suelta en él el firmware oficial 1.8.0 de Valeton.
+No Estúdio LT, clique em Firmware e depois em Montar o firmware 2.18.|In LT Studio, click Firmware, then Build the firmware 2.18.|En Estudio LT, haz clic en Firmware y luego en Crear el firmware 2.18.
