@@ -67,6 +67,7 @@ function mixin(Pedal,PedalError,{parseData,slot,SC}){
             this._ordAntes(para,orig.get(para).data);
             const r=await this._write(para,fonte.data);
             if(r.bad&&r.bad.length) throw new PedalError('verify','a pedaleira não carregou todos os blocos em '+slot(para));
+            if(this._adoptAll) this._adoptAll(r.now);   // a tela passa a ser o slot gravado: sem isto, a gravacao das cenas usa o nome e o slot de antes
             if(fonte.scn){
               await this._scCarry(fonte.scn); await this._scRefresh();
               if(!this.scn||!this.scn.have||this.scn.st.length!==fonte.scn.st.length) throw new PedalError('verify','as cenas não voltaram em '+slot(para));

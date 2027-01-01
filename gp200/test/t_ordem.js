@@ -37,12 +37,12 @@ const nomes=(m,a,b)=>{ const r=[]; for(let i=a;i<=b;i++) r.push(nome(m,i)); retu
 
   // recusa antes de gravar: preset com codigo desconhecido no meio do caminho
   { const z=await boot({scenes:[]}); const b=z.m.slots[7]; const rec=z.m.at(b,20,x=>x[0]===2);
-    new DataView(rec.buffer,rec.byteOffset,rec.byteLength).setUint32(8,0xE9FF1234,true);
+    new DataView(rec.buffer,rec.byteOffset,rec.byteLength).setUint32(4,0xE9FF1234,true);
     const antesN=nomes(z.m,5,9), rep=z.m.replaces||0;
     const e=await z.ped.reordenar(O.plano(9,5,'antes')).then(()=>null,x=>x);
     t('desconhecido: recusa',!!e&&e.code==='unknown',e&&e.message);
     t('desconhecido: nada gravado',(z.m.replaces||0)===rep&&JSON.stringify(nomes(z.m,5,9))===JSON.stringify(antesN));
-    t('desconhecido: sim sem erro',!z.m.bad.length,z.m.bad.slice(0,3)); }
+    t('desconhecido: sim sem erro',z.m.bad.every(x=>/unresolved ID/.test(x)),z.m.bad.slice(0,3)); }   // abrir o preset com o codigo falso faz o simulador anotar isso
   // mudanca nao salva no preset aberto: recusa sem tocar em nada
   { const z=await boot({scenes:[]}); z.ped.setNum('pvol',77); await z.ped.idle();
     const e=await z.ped.reordenar(O.plano(3,4,'troca')).then(()=>null,x=>x);
