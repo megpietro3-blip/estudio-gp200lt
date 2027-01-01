@@ -111,11 +111,20 @@ const crc32=G.crc32;
 const MBS1=0x3153424D, MBS2=0x3253424D;
 const TXT={name:[7,16],author:[9,16],note:[11,40]};
 /** So portas da GP-200 comum. A LT e a JR falam outro dialeto. */
-const ltPort=n=>/gp-?200[\s_-]*(lt|jr)/i.test(n), okPort=n=>/gp-?200/i.test(n)&&!/subdevice/i.test(n)&&!ltPort(n);
+function pairInput(out,inputs,valid){
+  const key=n=>n.toLowerCase().replace(/^midi\s*(?:in|out)\d*\s*\((.*)\)$/,'$1').replace(/\b(?:midi\s*)?(?:input|output|in|out)\b/g,'').replace(/[^a-z0-9]/g,'');
+  const list=[];
+  inputs.forEach(p=>{ if(p.state!=='disconnected'&&valid(p.name||'')) list.push(p); });
+  for(const group of [list.filter(p=>p.name===out.name),list.filter(p=>key(p.name)===key(out.name)),list]){
+    if(group.length===1) return group[0];
+    if(group.length>1) throw new PedalError('noport','Mais de uma entrada MIDI compatível. Deixe só uma pedaleira conectada e tente novamente.');
+  }
+}
+const ltPort=n=>/gp[ _-]?200[\s_-]*(lt|jr)/i.test(n), okPort=n=>/gp[ _-]?200/i.test(n)&&!/subdevice/i.test(n)&&!ltPort(n);
 /** Escolhe entrada e saida. Devolve {out,inp} ou lanca com a explicacao. */
 function findPorts(acc){ const L=m=>{ const r=[]; m.forEach(p=>{ if(p.state!=='disconnected') r.push(p); }); return r; }, O=L(acc.outputs), I=L(acc.inputs), o=O.filter(p=>okPort(p.name||''));
   if(!o.length){ if(O.some(p=>ltPort(p.name||''))) throw new PedalError('model','esta pedaleira é uma GP-200LT ou JR. Este programa é só para a GP-200 comum'); throw new PedalError('noport','não encontrei a GP-200. Confira o cabo USB e se ela está ligada'); }
-  const i=I.filter(p=>okPort(p.name||'')), out=o[0], inp=i.find(p=>p.name===out.name)||i[0]; if(!inp) throw new PedalError('noport','achei a saída MIDI da GP-200, mas não a entrada. Feche outros programas de MIDI e tente de novo'); return {out,inp}; }
+  const i=I.filter(p=>okPort(p.name||'')), out=o[0], inp=pairInput(out,i,okPort); if(!inp) throw new PedalError('noport','achei a saída MIDI da GP-200, mas não a entrada. Feche outros programas de MIDI e tente de novo'); return {out,inp}; }
 
 /** Eventos: on('change'), on('state'), on('log',txt), ... */
 class Pedal{
