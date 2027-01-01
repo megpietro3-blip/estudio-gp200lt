@@ -221,7 +221,7 @@ async function avalia(e,ctx){ e=e||{}; ctx=Object.assign({},ctx); const mod=ctx.
 function biblioteca(db){ const M=new Map(), B=db||{le:async k=>M.get(k),poe:async(k,v)=>{ M.set(k,v); },chaves:async()=>[...M.keys()],tira:async k=>{ M.delete(k); }}, P='portao:';
   return {async le(h){ try{ return h&&await B.le(P+h)||null; }catch(x){ return null; } },
     async guarda(R,dados){ if(!R||!R.sha256) return; const v=JSON.parse(JSON.stringify(R)); if(R.estado==='bloqueado'&&dados&&dados.length<=4e6) v.quarentena={dados:Uint8Array.from(dados)}; else if(R.estado==='bloqueado'){ const a=await this.le(R.sha256); if(a&&a.quarentena) v.quarentena=a.quarentena; }
-      try{ await B.poe(P+R.sha256,v); }catch(x){} return v; },
+      try{ await B.poe(P+R.sha256,v); }catch(x){ console.warn('relatório não guardado',x); v.naoGuardado=true; } return v; },
     async lista(){ try{ const L=[]; for(const k of await B.chaves()) if(String(k).startsWith(P)){ const v=await B.le(k); if(v) L.push(v); } return L.sort((a,b)=>b.quando-a.quando); }catch(x){ return []; } },
     async quarentena(){ return (await this.lista()).filter(v=>v.estado==='bloqueado'); },
     async tira(h){ try{ if(B.tira) await B.tira(P+h); }catch(x){} }}; }

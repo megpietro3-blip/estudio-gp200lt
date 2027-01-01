@@ -261,7 +261,7 @@
       for (const w of this.waiters.slice()) if (w.module === c.module && w.mid === c.mid && w.cat === c.cat) w.done(true);
     }
 
-    /** Promesse resolue a true des que la pedale confirme (12/0C) le modele `mid`/`cat` du module, false apres `ms`. */
+    /** Promessa que vira true assim que a pedaleira confirma (12/0C) o modelo `mid`/`cat` do bloco, e false depois de `ms`. */
     waitConfirm(moduleIdx, mid, cat, ms) {
       return new Promise(resolve => {
         const w = {
@@ -279,7 +279,7 @@
      * [-2] = categorie) pour tous les modeles sauf Gate 1, Volume (deja charges) et les SnapTone. On attend donc cette confirmation
      * (au lieu des 400 ms a l'aveugle) et on renvoie le changement une fois si elle ne vient pas : des parametres envoyes pendant le
      * chargement sont perdus, c'est ce qui donnait un Time parfois faux. Sans entree MIDI, ou tant que le format de confirmation n'est
-     * pas reconnu, on garde l'attente fixe. Renvoie { confirmed: true | false | null (rien attendu), tries }.
+     * nao reconhecido, mantem a espera fixa. Devolve { confirmed: true | false | null (nada esperado), tries }.
      *   o.alreadyLoaded : la pedale est censee avoir deja ce modele -> pas de confirmation garantie, attente courte, un seul essai.
      */
     async changeEffect(moduleIdx, mid, cat, o) {

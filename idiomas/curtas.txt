@@ -329,3 +329,6 @@ conexão perdida|connection lost|conexión perdida
 . Não foi possível reler:|. Could not read back:|. No se pudo volver a leer:
 . Reconecte antes de editar.|. Reconnect before editing.|. Vuelva a conectar antes de editar.
 . Gravação não confirmada. A tela mostra a releitura da pedaleira.|. Save unconfirmed. The screen shows the preset read back from the unit.|. Grabación sin confirmar. La pantalla muestra el preset leído de nuevo desde la pedalera.
+As cenas deste preset completo estão com defeito e não foram abertas. O resto abre normalmente.|The scenes in this full preset are damaged and were not opened. Everything else opens normally.|Las escenas de este preset completo están dañadas y no se abrieron. El resto se abre con normalidad.
+Não consegui abrir |Could not open |No pude abrir 
+faixa(s) guardada(s).|saved track(s).|pista(s) guardada(s).

@@ -147,3 +147,6 @@ ANLX v0.4.7 da GP-200LT|ANLX v0.4.7 firmware for the GP-200LT|ANLX v0.4.7 de la 
 Solte o .bin do ANLX aqui|Drop the ANLX .bin here|Suelta el .bin de ANLX aquí
 Este não é o ANLX v0.4.7 (arquivo c3c8b324) da GP-200LT. Firmware da GP-200 comum ou da JR não serve.|This is not ANLX v0.4.7 (file c3c8b324) for the GP-200LT. Firmware for the regular GP-200 or the JR does not work.|Este no es el ANLX v0.4.7 (archivo c3c8b324) de la GP-200LT. El firmware de la GP-200 común o de la JR no sirve.
 GP-200 comum|regular GP-200|GP-200 común
+Atenção:|Note:|Atención:
+esta página monta a 2.17, sem o Tempo global. Para a 2.18, use GP200LT-firmware-completo.html com o firmware oficial 1.8.0.|this page builds 2.17, without Global tempo. For 2.18, use GP200LT-full-firmware.html with the official 1.8.0 firmware.|esta página crea la 2.17, sin el Tempo global. Para la 2.18, usa GP200LT-firmware-completo.html con el firmware oficial 1.8.0.
+esta página monta a 2.17, sem o Tempo global. Para a 2.18, use GP200LT-full-firmware.html com o firmware oficial 1.8.0.|this page builds 2.17, without Global tempo. For 2.18, use GP200LT-full-firmware.html with the official 1.8.0 firmware.|esta página crea la 2.17, sin el Tempo global. Para la 2.18, usa GP200LT-full-firmware.html con el firmware oficial 1.8.0.
