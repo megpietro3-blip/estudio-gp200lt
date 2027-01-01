@@ -33,6 +33,15 @@ jobs:
           python -m pip install --quiet pillow
           python mac/build.py
           if ($LASTEXITCODE) { throw 'mac/build.py falhou' }
+      - name: Assinar antes dos pacotes de atualização e SHA-256
+        shell: pwsh
+        env:
+          WIN_SIGN_PFX: ${{ secrets.WIN_SIGN_PFX }}
+          WIN_SIGN_PASSWORD: ${{ secrets.WIN_SIGN_PASSWORD }}
+        run: ./host/assinar.ps1
+      - name: Preparar arquivos verificados
+        shell: powershell
+        run: |
           python mac/pacotes.py
           if ($LASTEXITCODE) { throw 'mac/pacotes.py falhou' }
           foreach ($w in 'lt', 'gp200') { node test/t_programa.js $w; if ($LASTEXITCODE) { throw 'a troca do programa falhou' } }
