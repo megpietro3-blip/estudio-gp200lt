@@ -18,7 +18,7 @@ const LOCK='Os modelos, a ordem e a cadeia A/B valem para todas as cenas: clique
 
 function mixin(Pedal,PedalError){ const D=Pedal.prototype, wrap=(n,f)=>{ const o=D[n]; D[n]=function(...a){ return f.call(this,(...b)=>o.apply(this,b),...a); }; };
   // "nao salvo" separado: o que mudou na Base (_bd) e o que mudou nas cenas (_sd)
-  Object.defineProperty(D,'dirty',{configurable:true,get(){ return !!(this._bd||this._sd); },set(v){ if(!v) this._bd=this._sd=false; else if(this.inScene) this._sd=true; else this._bd=true; }});
+  Object.defineProperty(D,'dirty',{configurable:true,get(){ return !!(this._bd||this._sd); },set(v){ if(!v) this._bd=this._sd=this._sceneEdited=false; else if(this.inScene) this._sd=this._sceneEdited=true; else this._bd=true; }});
   Object.defineProperty(D,'inScene',{configurable:true,get(){ return !!(this.scn&&this.scn.have&&this.scn.act>=0); }});
   Object.defineProperty(D,'baseDirty',{configurable:true,get(){ return !!this._bd; }});
   // salvar em outro slot leva as cenas junto
@@ -84,9 +84,12 @@ function ui(c){ const {ped,cat,C,MODS,$,esc,dlg,ask,toast,fail,free,label,vals}=
   const diff=i=>{ const a=cur(i), b=cur(-1); let on=0, kn=0; if(a&&b) for(let k=0;k<11;k++){ if(a.on(k)!==b.on(k)) on++; for(const q of parms(k)) if(!near(a.v(k,q.s),b.v(k,q.s))) kn++; } return [on,kn]; };
   const pl=(n,a,b)=>n+' '+(n===1?a:b), says=i=>{ const [a,b]=diff(i); return a||b?[a?pl(a,'pedal liga ou desliga','pedais ligam ou desligam'):'',b?pl(b,'knob muda','knobs mudam'):''].filter(Boolean).join(' e '):'igual à Base'; };
   /** Base com mudancas sem gravar antes de abrir uma cena: gravar e seguir, descartar (a pedaleira volta ao preset gravado) e seguir, ou cancelar e ficar como esta. */
-  async function based(){ if(ped.inScene||!ped.baseDirty) return true; const pc=ped.p.pc;
-    const r=await dlg({small:true,title:'Mudanças sem gravar',html:'<p>A Base do preset '+esc(c.slot(pc))+' “'+esc(ped.p.name)+'” tem mudanças que ainda não foram gravadas. Para abrir as cenas, escolha o que fazer com elas.</p><p class="mut"><b>Cancelar</b> deixa tudo como está, sem perder nada.</p>',buttons:[['Cancelar',false],['Descartar e continuar','fora'],['Gravar e continuar',true,'pri']]});
-    if(!r||!ped.isLive||ped.p.pc!==pc) return false; if(r==='fora'){ await ped.select(pc); return !ped.baseDirty; } return !!await c.save(pc); }
+  async function based(){ if(ped.inScene?!ped._sceneEdited:!ped.baseDirty) return true; const pc=ped.p.pc, act=ped.scn&&ped.scn.act, gen=ped.gen;
+    const r=await dlg({small:true,title:'Mudanças sem gravar',html:(ped.inScene?'<p>A cena '+NM[act]+' tem alterações. Descartar recarrega o preset inteiro e perde todas as alterações não gravadas.</p>':'<p>A Base do preset '+esc(c.slot(pc))+' “'+esc(ped.p.name)+'” tem mudanças que ainda não foram gravadas. Para abrir as cenas, escolha o que fazer com elas.</p><p class="mut"><b>Cancelar</b> deixa tudo como está, sem perder nada.</p>'),buttons:[['Cancelar',false],['Descartar e continuar','fora'],['Gravar e continuar',true,'pri']]});
+    if(!r||!ped.isLive||ped.p.pc!==pc||gen!==ped.gen||(ped.scn&&ped.scn.act)!==act) return false;
+    if(r==='fora'){ clearTimeout(ped._ct); await ped.select(pc); }
+    else if(!await c.save(pc)) return false;
+    return ped.isLive&&ped.p.pc===pc&&gen===ped.gen&&!ped.dirty; }
   const guard=async f=>{ if(busy) return false; busy=true; try{ return await f(); }catch(e){ fail(e); return false; }finally{ busy=false; draw(); } };
   const go=async i=>{ if(!ped.scn||!ped.scn.have) return false; if(i===ped.scn.act) return true; if(!free()) return false; const w=open, k=w&&w.k; const ok=await based(); if(k!=null&&!open) reopen=k; if(!ok) return false; await ped.scGo(i); return true; }; let reopen=null;
   const create=n=>guard(async()=>{ if(!free()||!await based()) return; await ped.scCreate(n); toast('Cenas criadas, todas iguais à Base. Abra uma e mude o que quiser.'); });
