@@ -9,6 +9,8 @@ const V=process.argv[2]||'gp8',EXE=process.argv[3]==='exe',base=require('./uibas
   m.pico=[.5,1.3,1.3];T('avisa quando estoura',await until("document.querySelector('[data-vt=s]').textContent==='Estourou'",3000));T('so a saida fica vermelha',await js("document.querySelector('[data-vu=s]').classList.contains('cheio')&&!document.querySelector('[data-vu=e]').classList.contains('cheio')"));await shot('estourou');
   m.pico=[0,0,0];T('o aviso sai sozinho',await until("document.querySelector('[data-vt=s]').textContent===''",6000),await txt('s'));
   m.pico=[NaN,Infinity,-1];await sleep(400);T('valor estragado nao quebra',/Estourou|dB|^$/.test(await txt('s')),await txt('s'));}
+ await js("(()=>{const p=APP.ped;p.live=false;p.emit('state');p._adoptAll(p.p)})()");
+ T('volta ao adotar o patch depois da escrita',!(await some()));
  T('nao suja o preset',(await js('APP.ped.dirty'))===antes);
  await js("document.querySelector('#vu-b').click()");await idle();const n=LT?await js('__m'):m.medido;await sleep(700);T('parado nao pergunta',(LT?await js('__m'):m.medido)===n);T('some a barra e fica o botao',await js("getComputedStyle(document.querySelector('[data-vu=e]')).display==='none'&&document.querySelector('#vu-b').textContent==='Medir volume'"));await shot('parado');
  await js("document.querySelector('#vu-b').click()");T('volta a medir',await until(LT?'__m>'+n:`(${n},true)`,8000)&&(LT||(await sleep(500),m.medido>n)));
