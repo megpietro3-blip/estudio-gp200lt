@@ -38,7 +38,10 @@ jobs:
         env:
           WIN_SIGN_PFX: ${{ secrets.WIN_SIGN_PFX }}
           WIN_SIGN_PASSWORD: ${{ secrets.WIN_SIGN_PASSWORD }}
-        run: ./host/assinar.ps1
+        run: |
+          if ($env:WIN_SIGN_PFX -or $env:WIN_SIGN_PASSWORD) { ./host/assinar.ps1 }
+          elseif ($env:GITHUB_REF_NAME -eq 'v2.32') { Write-Warning 'v2.32: Windows sem assinatura digital. Confira SHA-256.' }
+          else { throw 'Configure a assinatura do Windows antes de publicar.' }
       - name: Preparar arquivos verificados
         shell: powershell
         run: |
@@ -57,7 +60,7 @@ jobs:
           # SHA-256 de cada arquivo: vai num arquivo do post e no fim do texto, para a pessoa conferir que baixou o arquivo certo
           $h = Get-ChildItem saida -File | Sort-Object Name | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name }
           [IO.File]::WriteAllText("$PWD/saida/SHA256SUMS.txt", ($h -join "`n") + "`n")
-          $n = [IO.File]::ReadAllText("$PWD/docs/versoes/$($env:GITHUB_REF_NAME).md") + "`n`n## SHA-256`n`n" + '```' + "`n" + ($h -join "`n") + "`n" + '```' + "`n"
+          $n = [IO.File]::ReadAllText("$PWD/docs/versoes/$($env:GITHUB_REF_NAME).md") + "`n`n<details><summary>SHA-256</summary>`n`n" + '```' + "`n" + ($h -join "`n") + "`n" + '```' + "`n`n</details>`n"
           [IO.File]::WriteAllText("$PWD/notas-do-post.md", $n)
       - name: Testar o abridor do Mac
         shell: bash

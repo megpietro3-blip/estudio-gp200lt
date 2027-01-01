@@ -43,8 +43,6 @@ host/Program.cs¦"Estúdio LT (não oficial)", Key = "EstudioLT"¦"LT Studio (un
 host/Program.cs¦47210 a 47213¦47210 to 47213¦47210 a 47213
 host/Program.cs¦47200 a 47203¦47200 to 47203¦47200 a 47203
 host/Program.cs¦As portas internas ¦The internal ports ¦Los puertos internos 
-host/Program.cs¦ estão em uso por outro programa. Reinicie o computador e tente de novo.¦ are in use by another program. Restart the computer and try again.¦ están en uso por otro programa. Reinicia la computadora e inténtalo de nuevo.
-host/Program.cs¦Não encontrei o Microsoft Edge nem o Google Chrome. Um deles é necessário para abrir a janela.¦Could not find Microsoft Edge or Google Chrome. One of them is needed to open the window.¦No encontré Microsoft Edge ni Google Chrome. Se necesita uno de ellos para abrir la ventana.
 host/Program.cs¦Falha ao iniciar: ¦Failed to start: ¦Error al iniciar: 
 host/Program.cs¦"arquivo grande demais"¦"file too large"¦"archivo demasiado grande"
 host/Program.cs¦"conteúdo inesperado"¦"unexpected content"¦"contenido inesperado"
@@ -88,3 +86,9 @@ gp200/src/app.js¦<b>A</b> e <b>B</b>¦<b>A</b> and <b>B</b>¦<b>A</b> y <b>B</b
 **/engine/cenas.js¦(z.act<0?'a Base':'a '+NM[z.act])¦(z.act<0?'the Base':'scene '+NM[z.act])¦(z.act<0?'la Base':'la escena '+NM[z.act])
 **/engine/efeitotela.js¦<optgroup label="Sugeridos">¦<optgroup label="Suggested">¦<optgroup label="Sugeridos">
 **/engine/efeitotela.js¦<optgroup label="Outros que servem">¦<optgroup label="Others that work">¦<optgroup label="Otros que sirven">
+
+host/Program.cs¦ estão em uso por outro programa. Feche outras janelas do Estúdio e tente novamente. Se persistir, reinicie o Windows.¦ are in use. Close other Studio windows and retry. If needed, restart Windows.¦ están en uso. Cierre las demás ventanas del Estudio y reintente. Si es necesario, reinicie Windows.
+host/Program.cs¦Não consegui abrir a janela. Instale ou atualize o Microsoft Edge ou o Google Chrome pelo site oficial e abra o Estúdio novamente.¦Install or update Edge or Chrome from its official site and reopen Studio.¦Instale o actualice Edge o Chrome desde el sitio oficial y abra el Estudio de nuevo.
+host/Program.cs¦A janela não respondeu. Feche o Estúdio, atualize o Edge ou Chrome e abra novamente. Se persistir, informe a versão do Windows e do navegador.¦Window unresponsive. Update Edge or Chrome and reopen Studio. If this persists, report your Windows and browser versions.¦La ventana no responde. Actualice Edge o Chrome y vuelva a abrir el Estudio. Si continúa, informe las versiones de Windows y del navegador.
+host/Program.cs¦Confira o espaço e a permissão de escrita em¦Check free space and write access in¦Compruebe el espacio y los permisos de escritura en
+host/Program.cs¦Abra o Edge ou Chrome uma vez, feche e tente novamente. Se persistir, envie esta mensagem ao suporte.¦Open Edge or Chrome once, close it and retry. If needed, send this error to support.¦Abra Edge o Chrome, ciérrelo y vuelva a intentarlo. Si persiste, envíe este error a soporte.

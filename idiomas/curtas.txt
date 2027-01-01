@@ -314,3 +314,18 @@ varredura log|log sweep|barrido log
 lecture incomplete ou de taille inattendue (|incomplete or unexpected-size read (|lectura incompleta o de tamaño inesperado (
 Breu|Dark Echo|Eco Oscuro
 Limpar|Clear|Limpiar
+
+Falha ao ler as chaves de cena:|Failed to read scene switches:|No se pudieron leer los interruptores de escena:
+O firmware oficial 1.9.x não serve de base. Na série 1.8.x, use apenas a V1.8.0 do seu modelo. Faça backup antes de instalar. Para voltar, confirme com a Valeton se o retorno à versão anterior é compatível e siga as instruções oficiais do seu modelo.|Official firmware 1.9.x cannot be used as a base. In the 1.8.x series, use only V1.8.0 for your model. Back up first. Before rolling back, confirm compatibility with Valeton and follow the official instructions for your model.|El firmware oficial 1.9.x no sirve como base. De la serie 1.8.x use solo V1.8.0 para su modelo. Haga una copia de seguridad. Antes de volver a una versión anterior, confirme la compatibilidad con Valeton y siga las instrucciones oficiales para su modelo.
+Conectada, mas os ajustes gerais não foram lidos. Tente novamente em Ajustes.|Connected, but global settings could not be read. Retry in Settings.|Conectada, pero no se pudieron leer los ajustes generales. Vuelva a intentarlo en Ajustes.
+Ligue a pedaleira por USB, feche outros editores e permita o acesso MIDI ao conectar.|Connect via USB, close other editors and allow MIDI access.|Conecte por USB, cierre otros editores y permita el acceso MIDI.
+Ligue a pedaleira por USB, feche outros editores, clique em Conectar e permita MIDI.|Connect via USB, close other editors, click Connect and allow MIDI access.|Conecte por USB, cierre otros editores, pulse Conectar y permita el acceso MIDI.
+Mais de uma entrada MIDI compatível. Deixe só uma pedaleira conectada e tente novamente.|Multiple matching MIDI inputs. Connect only one unit and try again.|Hay varias entradas MIDI compatibles. Deje una sola pedalera conectada y vuelva a intentarlo.
+Não consegui atualizar a cena. Confira a conexão MIDI.|Could not refresh the scene. Check the MIDI connection.|No se pudo actualizar la escena. Compruebe la conexión MIDI.
+tem alterações. Descartar recarrega o preset inteiro e perde todas as alterações não gravadas.|has changes. Discard reloads the entire preset and loses all unsaved changes.|tiene cambios. Descartar vuelve a cargar el preset completo y pierde todos los cambios sin guardar.
+Saída encontrada:|Output found:|Salida encontrada:
+. Entrada MIDI da LT ausente. Feche outros editores, reconecte o USB e permita MIDI.|. LT MIDI input missing. Close other editors, reconnect USB and allow MIDI.|. Falta la entrada MIDI de la LT. Cierre otros editores, reconecte el USB y permita MIDI.
+conexão perdida|connection lost|conexión perdida
+. Não foi possível reler:|. Could not read back:|. No se pudo volver a leer:
+. Reconecte antes de editar.|. Reconnect before editing.|. Vuelva a conectar antes de editar.
+. Gravação não confirmada. A tela mostra a releitura da pedaleira.|. Save unconfirmed. The screen shows the preset read back from the unit.|. Grabación sin confirmar. La pantalla muestra el preset leído de nuevo desde la pedalera.
