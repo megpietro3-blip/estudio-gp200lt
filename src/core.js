@@ -330,8 +330,20 @@ class Pedal{
   }
   _cid(k,id){ const d=this.cat.dec(k,id); return this.cat.enc(k,d.f,d.i); }
   /** Salva o preset da tela no slot pc. Resolve {ok, bad:[blocos que nao couberam]}. */
-  save(pc,o={}){ return this.job(null,async()=>{ this._need(); if(!(Number.isInteger(pc)&&pc>=0&&pc<256)) throw new PedalError('arg','slot inválido'); if(!o.data&&this.isLive&&pc===this.p.pc&&this.scn&&this.scn.have) return this._scStore(()=>this._store()); const src=o.data?clean(o.data):buildData(this.p,this.cat); parseData(src); const keep=this.p;
-      let r; try{ this._antes(pc,await this._origOf(pc)); r=await this._write(pc,src); }catch(e){ if(keep&&!o.data){ this.p=keep; this.dirty=true; } throw e; } if(!o.quiet||this.p){ this._adoptAll(r.now); this.dirty=false; } return r; }); }
+  async _saveError(e,g,keep){
+    if(g!==this.gen||!this.link||e.code==='gone') throw e;
+    if(this.live){ if(keep){ this.p=keep; this.dirty=true; } throw e; }
+    this.orig=null;
+    try{
+      const p=await this._load(null);
+      if(!p||!this.isLive) throw Error('conexão perdida');
+    }catch(read){
+      throw new PedalError('verify',e.message+'. Não foi possível reler: '+read.message+'. Reconecte antes de editar.');
+    }
+    throw new PedalError(e.code||'verify',e.message+'. Gravação não confirmada. A tela mostra a releitura da pedaleira.');
+  }
+  save(pc,o={}){ return this.job(null,async()=>{ this._need(); if(!(Number.isInteger(pc)&&pc>=0&&pc<256)) throw new PedalError('arg','slot inválido'); if(!o.data&&this.isLive&&pc===this.p.pc&&this.scn&&this.scn.have) return this._scStore(()=>this._store()); const src=o.data?clean(o.data):buildData(this.p,this.cat); parseData(src); const keep=this.p, g=this.gen;
+      let r; try{ this._antes(pc,await this._origOf(pc)); r=await this._write(pc,src); }catch(e){ return this._saveError(e,g,!o.data&&keep); } if(!o.quiet||this.p){ this._adoptAll(r.now); this.dirty=false; } return r; }); }
 }
 // ------------------------------------------------------------- cenas (docs/CENAS_LT.md): mensagem 0x1003 versao 2
 SC.mixin(Pedal,PedalError); LP.mixin(Pedal,PedalError);
