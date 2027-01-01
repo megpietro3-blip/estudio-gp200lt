@@ -225,7 +225,7 @@ class Pedal{
   /** Confere, parado, se algo mudou na propria pedaleira. */
   poll(){ if(!this.isLive||(this.run&&!this.med)||this.q.length||this.busy) return Promise.resolve(); return this.job('poll',async()=>{ const p=this.p, now=await this._active(); if(this.q.length||p!==this.p||!this.live) return; if(now.pc!==p.pc) return this._load(); if(sig(now,false,true)===sig(p,false,true)) return; const d=sig(now,true,true)!==sig(p,true,true); this._adopt(now); if(d){ this.dirty=true; this.emit('change'); } }).catch(()=>null); }
   /** Scenes do preset aberto: {pc, mode, bank} ou null se nao der para saber. */
-  async _scenes(){ if(!this.has('snap')) return null; const h=await this._snap(1).catch(()=>null); return h&&{pc:h.pc,mode:h.mode,bank:h.pres!==0}; }
+  async _scenes(){ if(!this.has('snap')) return null; const h=await this._snap(1); return h&&{pc:h.pc,mode:h.mode,bank:h.pres!==0}; }
   scenes(){ return this.job(null,()=>this._scenes()); }
 
   // ----- controles simples

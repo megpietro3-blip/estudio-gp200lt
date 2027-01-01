@@ -63,7 +63,13 @@ function mixin(Pedal,PedalError){ const D=Pedal.prototype, wrap=(n,f)=>{ const o
       if(n.have!==s.have||(s.have&&n.n&&n.n!==s.st.length)) return this._scRefresh(); if(!s.have) return;
       if(n.act!==s.act){ const b=this._bd, d=this._sd, q=await this._scLive(); if(q.pc!==p.pc) return this._load(); this.scn.act=n.act; this._adopt(q); this._bd=b; this._sd=d; this._ev=false; this.emit('cena'); this.emit('change'); }
       else if(this._scDiff&&!this._ev){ const q=await this._scLive(); if(this.q.length||s.cap||s!==this.scn||q.pc!==p.pc||!this._scDiff(q)) return; if((await this._scNow()).act!==s.act) return; this._adopt(q); this.dirty=true; this._scTouch(); this.emit('change'); }
-      else if(this._ev){ this._ev=false; this.dirty=true; this._scTouch(); this.emit('change'); } }).catch(()=>null); }
+      else if(this._ev){ this._ev=false; this.dirty=true; this._scTouch(); this.emit('change'); } }).then(()=>{ this._scAlert=false; return true; },e=>{
+        if(this.isLive&&e.code!=='gone'&&!this._scAlert){
+          this._scAlert=true;
+          this.emit('warn','Não consegui atualizar a cena. Confira a conexão MIDI. '+e.message);
+        }
+        return false;
+      }); }
   });
 }
 
@@ -141,7 +147,7 @@ function ui(c){ const {ped,cat,C,MODS,$,esc,dlg,ask,toast,fail,free,label,vals}=
 
   // ---- janela: pedais x cenas, e os knobs do pedal escolhido
   function table(k0){ let k=k0!=null?k0:c.sel(); const heads=s=>[-1,...s.st.keys()], me={k}; const v=dlg({title:'Cenas: pedais e knobs',html:'<div id="sct"></div>',foco:'[data-go].on',buttons:[['Fechar',null],['Salvar no preset','save','pri']],collect:()=>{ guard(()=>c.save(ped.p.pc)); return false; },open:bd=>{ const el=bd.querySelector('#sct');
-      const volta=()=>{ if(reopen!=null&&!open){ const r=reopen; reopen=null; table(r); } }, edit=(i,f)=>guard(async()=>{ await ped.scPoll(); if(!await go(i)) return; f(); }).then(volta);
+      const volta=()=>{ if(reopen!=null&&!open){ const r=reopen; reopen=null; table(r); } }, edit=(i,f)=>guard(async()=>{ if(await ped.scPoll()===false) return; if(!await go(i)) return; f(); }).then(volta);
       me.draw=()=>{ const s=ped.scn; if(!s||!s.have||!ped.p){ el.innerHTML='<p>Este preset não tem cenas.</p>'; return; } if(me.ty) return; const H=heads(s), top=el.parentNode.scrollTop, nm=k=>{ const d=ped.info(k).d; return d?label(d.f,d.i):'?'; };
         const th=H.map(i=>'<th><button data-go="'+i+'" class="'+(i===s.act?'on':'')+'" title="Ouvir">'+(i<0?'Base':NM[i])+'</button></th>').join(''), B=cur(-1), n=ped.scSize();
         const P=parms(k).map(q=>C.eff(q,ped.p.blocks[k].fl)), GR=grupos(), MG=GR.find(g=>g.includes(k));
