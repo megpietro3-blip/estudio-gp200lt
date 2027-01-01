@@ -15,4 +15,11 @@ const V=process.argv[2]||'gp8',EXE=process.argv[3]==='exe',base=require('./uibas
  await js("document.querySelector('#vu-b').click()");await idle();const n=LT?await js('__m'):m.medido;await sleep(700);T('parado nao pergunta',(LT?await js('__m'):m.medido)===n);T('some a barra e fica o botao',await js("getComputedStyle(document.querySelector('[data-vu=e]')).display==='none'&&document.querySelector('#vu-b').textContent==='Medir volume'"));await shot('parado');
  await js("document.querySelector('#vu-b').click()");T('volta a medir',await until(LT?'__m>'+n:`(${n},true)`,8000)&&(LT||(await sleep(500),m.medido>n)));
  if(!LT){const t0=m.medido;await sleep(2000);const r=(m.medido-t0)/2;T('no maximo 12 perguntas por segundo',r<=12,r);T('um pedido por vez nao trava os knobs',await js("(async()=>{const t=performance.now();await APP.ped.lerLuz();return performance.now()-t<1500;})()"));}
+ if(!LT){
+   await js("APP.ped.ab()||document.querySelector('#ab-on').click()");await idle();
+   T('cadeia A/B ligada',await js("document.querySelector('#ab-on').classList.contains('on')"),await js('[APP.ped.abOk,APP.ped.ab(),APP.ped.p.fx]'));
+   await js("APP.ped.setAB({...APP.ped.ab(),blend:10})");await idle();
+   const count=m.medido;await sleep(700);
+   T('medidor visível e recebendo após A/B',!await some()&&m.medido>count);
+ }
  fim();})();
