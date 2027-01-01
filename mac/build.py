@@ -1,7 +1,7 @@
 # para cada pedaleira: junta tudo em um HTML so e monta o .app dentro de um zip com permissao de execucao.  uso: python mac/build.py
 import json,os,re,base64,zipfile,io,plistlib,hashlib,sys,time
 from PIL import Image
-VER='2.34'; os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs('dist',exist_ok=True); rd=lambda p:open(p,encoding='utf8').read()
+VER='2.35'; os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs('dist',exist_ok=True); rd=lambda p:open(p,encoding='utf8').read()
 def source(model, name):
     shared=os.path.join("common",name)
     return shared if os.path.isfile(shared) else os.path.join(model,name)

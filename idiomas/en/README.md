@@ -8,22 +8,22 @@ Unofficial editors for the GP-200 and GP-200LT pedals, on Windows and Mac. Edit 
 
 **Community** · [Discord](https://discord.gg/8e6azmEMV) · [Instagram @gp200.studio](https://www.instagram.com/gp200.studio/) · [Fluxer](https://fluxer.gg/CzT1NcuO) — Get help in voice chat, share presets and follow updates for your model.
 
-**Current versions** · App 2.34 · GP-200LT firmware 2.18.
+**Current versions** · App 2.35 · GP-200LT firmware 2.18.
 
-**Highlights** · Scenes, A/B routing, NAM/IR/SnapTone, TONE3000 via Create/Import on the LT, VFX effects and AI tone building. Version 2.34 supports dragging presets with Undo and setting LED colors by function.
+**Highlights** · Scenes, A/B routing, NAM/IR/SnapTone, TONE3000 via Create/Import on the LT, VFX effects and AI tone building. Version 2.35 supports dragging presets with Undo and setting LED colors by function.
 
 ![GP-200LT · Editor](docs/prints/lt-conectada-editor.jpg)
 
 ![GP-200LT · Studio](docs/prints/lt-conectada-estudio.jpg)
 
-Full-window screenshots of the connected GP-200LT in app 2.30. Downloads below are version 2.34.
+Full-window screenshots of the connected GP-200LT in app 2.30. Downloads below are version 2.35.
 
 ## Download yours
 
 | Your pedal | Windows | Mac |
 |---|---|---|
-| **GP-200** (regular) | [GP-200-Windows-2.34.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.34/GP-200-Windows-2.34.exe) | [GP-200-Mac-2.34.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.34/GP-200-Mac-2.34.zip) |
-| **GP-200LT** | [GP-200LT-Windows-2.34.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.34/GP-200LT-Windows-2.34.exe) | [GP-200LT-Mac-2.34.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.34/GP-200LT-Mac-2.34.zip) |
+| **GP-200** (regular) | [GP-200-Windows-2.35.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.35/GP-200-Windows-2.35.exe) | [GP-200-Mac-2.35.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.35/GP-200-Mac-2.35.zip) |
+| **GP-200LT** | [GP-200LT-Windows-2.35.exe](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.35/GP-200LT-Windows-2.35.exe) | [GP-200LT-Mac-2.35.zip](https://github.com/megpietro3-blip/gp200lt-studio/releases/download/v2.35/GP-200LT-Mac-2.35.zip) |
 
 All four files are in **[Releases](https://github.com/megpietro3-blip/gp200lt-studio/releases/latest)**.
 
@@ -300,7 +300,7 @@ If the browser holds the download, open the download list and choose **Keep**.
 
 ### Check that the file is the right one
 
-Version 2.34 lists the **SHA-256** of each download in the **digest** field of the [GitHub release](https://api.github.com/repos/megpietro3-blip/gp200lt-studio/releases/tags/v2.34).
+Version 2.35 lists the **SHA-256** of each download in the **digest** field of the [GitHub release](https://api.github.com/repos/megpietro3-blip/gp200lt-studio/releases/tags/v2.35).
 
 - **Windows:** open PowerShell in your Downloads folder and type `Get-FileHash .\` followed by the name of your file.
 - **Mac:** open Terminal and type `shasum -a 256 ~/Downloads/` followed by the name of your file.
